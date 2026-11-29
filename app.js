@@ -1966,7 +1966,7 @@
           B("US sports \u00b7 NCMP", function (t) { return t.sport !== "Football"; }, { color: G, sub: "NBA, NFL, NHL and college" }) +
           B("Match results", isRes, { color: G, sub: "Win, draw or money line" }) +
           B("Handicaps", isHcp, { color: G, sub: "Asian handicaps and spreads" }) +
-          B("Totals", isTot, { color: G, sub: "Goals and points over or under" }) +
+          B("Over / Under", isTot, { color: G, sub: "Goals and points over or under" }) +
           B("Last 7 days", last7, { color: G, sub: "Recent form" })
           : m.id === "combo" ?
           B("DM Pro", function (t) { return t.tier === "pro"; }, { tier: "pro", color: MPF.combo[0], sub: "Doubles priced 4.00 and up" }) +
@@ -1984,7 +1984,7 @@
           B("Tennis \u00b7 NCM", function (t) { return t.sport === "Tennis"; }, { color: G, sub: "NCM tennis tips" }) +
           B("Other sports \u00b7 NCM", function (t) { return !/^(Football|Basketball|Tennis)$/.test(t.sport || ""); }, { color: G, sub: "NFL, NHL, handball, volleyball, eSports, racing before 19 Nov and more" }) +
           B("Handicaps", isHcp, { color: G, sub: "Asian handicaps and spreads" }) +
-          B("Totals", isTot, { color: G, sub: "Goals and points over or under" });
+          B("Over / Under", isTot, { color: G, sub: "Goals and points over or under" });
         var upAll = inPlay.concat(nextUp), upShow = upAll.slice(0, ROWS);
         var upList = upShow.length ? '<ul class="res-list up-list">' + upShow.map(function (t) { return isLive(t) ? upRow(t).replace('<span class="up-when">', '<span class="up-when"><span class="res live">In play</span>') : upRow(t); }).join("") + "</ul>" : '<p class="empty">No open tips right now.</p>';
         upList += '<p class="m-more">' + (upAll.length > ROWS ? '<a href="/tips">+ ' + (upAll.length - ROWS) + " more open tips</a>" : "&nbsp;") + "</p>";
