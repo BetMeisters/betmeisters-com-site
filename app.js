@@ -88,8 +88,8 @@
   /* Keith 29 Nov 13:17: every Meister shows Pro and Free as two shades of its own colour (NCM teal, NCMP purple, NCMR brown, DM blue) */
   var MPF = { cruncher: ["#0E8C84", "#5FD3CB"], ncmp: ["#6B46C1", "#B9A2F5"], ncmr: ["#B5651D", "#E0B48A"], combo: ["#1A7DB5", "#8CCBEF"] };
   var NCM_PRO = MPF.cruncher[0], NCM_FREE = MPF.cruncher[1];
-  var TIER_COLOR = { free: "#3ECFC6", pro: "#FFC629", nap: "#FF6B3D", hnap: "#5B8CFF", value: "#A9BDFF", special: "#D4EE3C", propick: "#B48CFF", premium: "#4DA3FF", mm: "#8B95A8" };
-  var MCOLOR = { combo: "#2196D3", ncmp: "#6B46C1", tomret: "#9AA3B5", ncmrold: "#9AA3B5", tomold: "#9AA3B5", meister: "#D99A00", cruncher: "#119C93", ncmr: "#B5651D", margins: "#5B74D6", removed: "#7A8396", close: "#9A6BD1" };
+  var TIER_COLOR = { free: "#8E9AB0", pro: "#D99A00", nap: "#FF6B3D", hnap: "#5B8CFF", value: "#A9BDFF", special: "#D4EE3C", propick: "#B48CFF", premium: "#4DA3FF", mm: "#8B95A8" };
+  var MCOLOR = { combo: "#1A7DB5", ncmp: "#6B46C1", tomret: "#9AA3B5", ncmrold: "#9AA3B5", tomold: "#9AA3B5", meister: "#D99A00", cruncher: "#0E8C84", ncmr: "#B5651D", margins: "#5B74D6", removed: "#7A8396", close: "#9A6BD1" };
   var MSHORT = { combo: "Doubles Meister", ncmp: "NCM Premium Events", tomret: "The Original Meister (TOM, retired)", ncmrold: "NCM Racing Old (NCMROLD, retired)", tomold: "AI Hybrid TOM (AHT, retired)", meister: "The Original Meister", cruncher: "Number Cruncher Meister", ncmr: "NCM Racing Meister", margins: "Fine Margins Meister", removed: "The Drift Meister", close: "The Close Meister" };
   var MSUB = { combo: "Doubles with edge · own record", ncmp: "Big games, small edges · always positive · own record", meister: "The Original Meister's own tips", cruncher: "AI-assisted · stats and maths · best taken early", ncmr: "Number Cruncher racing · exchange method · own record", margins: "Edge of +2% to +5%", removed: "Withdrawn tips: shortened (old rule) or drifted", close: "Near misses, notional 0.5 pt" };
   var CM = { id: "close", name: "The Close Meister", short: "The Close Meister", initials: "CM" };
@@ -709,7 +709,7 @@
     ["news", "/news/", "News", [["News home", "/news/", "nhome"], ["Previews", "/news/previews.html", "nprev"], ["Guides", "/news/guides.html", "nguide"], ["Industry news", "/news/news.html", "nnews"]]],
     /* Owner 25 Nov 15:24: reviews are their own section, not under News */ ["reviews", "/news/bookie-reviews.html", "Reviews", [["Bookmaker reviews", "/news/bookie-reviews.html", "nrev"], ["How we score", "/news/how-we-score.html", "nhow"]]]];
   var activeNav = window.BM_MERGE ? page : ({ article: "news", review: "reviews", propicks: "tips" }[page] || page);
-  function brand() { return '<a class="brand" href="/" aria-label="BetMeisters home">' + shield(TIER_COLOR.pro) + '<span class="brand-word"><span>BET</span>MEISTERS<small class="brand-tag">TRUST THE MEISTERS</small></span></a>'; }
+  function brand() { return '<a class="brand" href="/" aria-label="BetMeisters home">' + shield("#FFC629") + '<span class="brand-word"><span>BET</span>MEISTERS<small class="brand-tag">TRUST THE MEISTERS</small></span></a>'; }
   function header() {
     var seg = function (key, opts, cur) { return '<span class="seg" role="group">' + opts.map(function (o) { return '<button type="button" data-' + key + '="' + o[0] + '" aria-pressed="' + (o[0] === cur) + '">' + o[1] + "</button>"; }).join("") + "</span>"; };
     return '<div class="utility"><div class="wrap util-grid"><span class="rg"><b class="util-free">Pro tips free until 1 Jan 2027</b><span class="util-rg"><span class="util-dot"> · </span>18+<span class="util-only"> only</span> · Bet responsibly</span></span>' +
@@ -1069,7 +1069,7 @@
     var mb = $("[data-dp-all]", el); if (mb) mb.addEventListener("click", function () { dp.all = !dp.all; dataPanel(el); });
   }
   /* Owner 12 Nov 14:01: News and Reviews in the card style (header band, one tag row, fixed-height text, CTA) */
-  var NEWS_COL = { Method: "#5AA9FF", Industry: "#A9B4C8", Preview: "#7CE38B", BetMeisters: "#FFC629" };
+  var NEWS_COL = { Method: "#FFC629", Industry: "#FFC629", Preview: "#FFC629", BetMeisters: "#FFC629" };
   function newsCard(s) {
     var col = NEWS_COL[s.category] || "#A9B4C8", d = new Date(s.date + "T12:00:00+03:00");
     var ds = d.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
@@ -1082,7 +1082,7 @@
     el.innerHTML = '<ul class="ccards c3">' + list.map(newsCard).join("") + "</ul>";
   }
   /* Owner 18 Nov 11:30: .com = tips; news and reviews come from BetMeisters.news (news_feed.js, refreshed at every .news batch) */
-  var FEED_COL = { Guide: "#FFC629", News: "#A9B4C8", "Racing card": "#7CE38B", Football: "#5AA9FF", "Other sports": "#FF9F5A", "Big match preview": "#C79BFF", FPL: "#38E1C6", Preview: "#7CE38B" };
+  var FEED_COL = new Proxy({}, { get: function () { return "#FFC629"; } }) /* one accent for news labels */;
   function feedCard(a) {
     var col = FEED_COL[a.label] || "#A9B4C8", d = new Date(a.date), ds = d.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: SITE_TZ });
     return '<li class="ccard nf" style="border-top-color:' + col + '"><a class="ccard-a" href="' + esc(a.href) + '"><div class="ccard-hd"><p class="hc-label" style="color:' + col + '">' + esc(a.label) + "<small>" + ds + (a.read ? " · " + a.read + " min read" : "") + "</small></p></div>" +
@@ -1091,6 +1091,7 @@
   function feedNews(el) {
     var F = BM.NEWSFEED || { articles: [] }, L = F.articles || [];
     if ($("#news-more") && F.base) $("#news-more").href = F.base;
+    if (el.id === "news-block") L = L.slice(0, 4); /* Keith 29 Nov: 4 stories on the homepage */
     el.innerHTML = L.length ? '<ul class="ccards c3 nf-grid">' + L.map(feedCard).join("") + "</ul>" : '<p class="empty">News, previews and guides are on <a href="' + esc(F.base || "#") + '" target="_blank" rel="noopener">BetMeisters.news</a>.</p>';
   }
   function feedReviews(el) {
@@ -1203,7 +1204,7 @@
     }).join("");
   }
   function filterBar(el, onChange) {
-    var tiers = [["all", "All tiers", null], ["free", "NCM Free", NCM_FREE], ["pro", "NCM Pro", NCM_PRO], ["pfree", "NCMP Free", "#C9B6FF"], ["ppro", "NCMP Pro", "#6B46C1"], ["racing", "NCMR", "#B5651D"], ["dfree", "DM Free", "#A9DCF5"], ["dpro", "DM Pro", "#2196D3"], ["nap", "NAP", TIER_COLOR.nap]]; /* Owner 26 Nov: Pro Picks and Meister Special filters retired */ /* Owner 20 Nov 20:21: Premium League filter */
+    var tiers = [["all", "All tiers", null], ["free", "NCM Free", NCM_FREE], ["pro", "NCM Pro", NCM_PRO], ["pfree", "NCMP Free", "#B9A2F5"], ["ppro", "NCMP Pro", "#6B46C1"], ["racing", "NCMR", "#B5651D"], ["dfree", "DM Free", "#8CCBEF"], ["dpro", "DM Pro", "#1A7DB5"], ["nap", "NAP", TIER_COLOR.nap]]; /* Owner 26 Nov: Pro Picks and Meister Special filters retired */ /* Owner 20 Nov 20:21: Premium League filter */
     /* Owner 5 Nov 11:47: Phase 2 has three Meisters; the Drift and Close Meister and Best Value filters are gone (their records stay in the data) */
     if (["allwith", "removed", "close"].indexOf(filt.meister) >= 0) filt.meister = "all";
     if (filt.tier === "value") filt.tier = "all";
@@ -1232,10 +1233,10 @@
   /* Owner 25 Nov 12:24: one short dated list, the same as 'About these numbers' on the Performance page */
   var CHANGE_NOTE = '<p class="change-note"><b>5 November:</b> the record starts. Every tip is published before the start with its price and stake, and stays on the record.<br><b>10 November:</b> AI tips published 5 to 9 November under TOM moved to the Number Cruncher. No result, price or stake changed; only the Meister label.<br><b>16 November:</b> the Combo Meister (now the Doubles Meister) starts as a trial.<br><b>19 November:</b> the NCM Racing Meister starts its own record, with the exchange method; earlier racing tips stay in the full record.<br><b>25 November:</b> The Original Meister (TOM) and the Acca Meister retire; their tips, combos and accas stay in our full ledger and are left out of these numbers. TOM stays with us as a human voice. The Combo Meister becomes a full Meister and NCM Premium Events starts: four Meisters, the Number Cruncher first.<br><b>29 November:</b> the Combo Meister is renamed the Doubles Meister and sells doubles only. Trebles are taken off the site (kept in our private records, never deleted or edited); every Doubles Meister figure here is doubles only.</p>';
   var P2M = ["cruncher", "ncmp", "ncmr", "combo"]; /* Owner 25 Nov 10:46: Combo Meister joins as the 4th Meister */ /* Owner 25 Nov 09:50: NCM Premium Events, own record, in site totals */ /* Owner 25 Nov: TOM retired */ /* Owner 20 Nov 10:53: NCM Racing Meister, own record, still in site totals */ /* Owner 9 Nov 08:15: Fine Margins retired; its tips stay in the site totals and the data, but it has no lines, cards, charts or open-tip rows of its own */
-  var SPORTC = { F: "#2E9E5B", R: "#B5651D", T: "#B8A200", B: "#FF8A00", U: "#C8102E", O: "#8A5CD1", E: "#0E9AA7" };
+  var SPORTC = { F: "#33415E", R: "#5A6782", T: "#7D88A0", B: "#4A5670", U: "#6B7690", O: "#8E98AE", E: "#A9B1C3" } /* Keith 29 Nov 13:55: sports in greys + line style; colour = Meister, Pro/Free or result only */;
   var SPK = ["F", "R", "T", "B", "U", "O", "E"]; /* Owner 10 Nov 08:57: basketball is its own sport; NBA and college games also carry a US tag */ /* Owner 8 Nov 19:11: eSports is its own sport */
   var SPORTN = { F: "Football", R: "Racing", T: "Tennis", B: "Basketball", U: "US sports", O: "Other sports", E: "eSports" };
-  var SPORTDASH = { F: "", R: "7 4", T: "2 4", O: "10 3 2 3" };
+  var SPORTDASH = { F: "", R: "7 4", T: "2 4", B: "10 3", U: "4 2 1 2", O: "10 3 2 3", E: "1 3" };
   var MCODE = { combo: "DM", ncmp: "NCMP", tomret: "TOM", ncmrold: "NCMROLD", tomold: "AHT", meister: "TOM", cruncher: "NCM", ncmr: "NCMR", margins: "FMM" };
   function p2() { return TIPS.filter(function (t) { return isP2(t) && !isRemoved(t) && !isRetired(t); }); } /* Owner 16 Nov 07:41: every total counts LIVE Meisters only (retired FMM left out everywhere) */
   function p2Set() { return p2().filter(function (t) { return t.result !== "open"; }).sort(byStart); }
@@ -1277,12 +1278,36 @@
       h += tile("Average odds · NCM Pro", oddsTxt(pr), pr ? pr.n + " NCM Pro tips" : "No NCM Pro tips yet", "") + tile("Average odds · NCM Free", oddsTxt(fr), fr ? fr.n + " NCM Free tips" : "No NCM Free tips yet", "");
       var dec = m.won + m.lost; h += tile("Strike rate", dec ? pct(m.won / dec) : "–", m.won + " won of " + dec + " decided (voids out) · average odds " + oddsTxt(avgOdds(list)), "");
     }
+    if (opt && opt.four) { /* Keith 29 Nov 13:55: Performance keeps 4 boxes; the table below has the rest */
+      var dec4 = m.won + m.lost;
+      h = tile("Running profit", pts(m.profit) + "<small>pts</small>", m.settled + " settled (voids not counted) · ROI " + pct(m.roi, true), cls(m.profit)) +
+        tile("Beat the closing price", m.beat == null ? "–" : pct(m.beat), m.closeN ? m.closeN + " tips with a closing price" : "", m.beat == null ? "" : m.beat >= 0.5 ? "pos" : "neg") +
+        tile("Average edge", m.avgEdge == null ? "–" : pct(m.avgEdge, true), "Our chance × the price, minus 1, at publication", "") +
+        tile("Strike rate", dec4 ? pct(m.won / dec4) : "–", m.won + " won of " + dec4 + " decided · average odds " + oddsTxt(avgOdds(list)), "");
+      el.innerHTML = '<div class="hl-grid hl4">' + h + "</div>"; return;
+    }
     el.innerHTML = '<div class="hl-grid' + (opt && opt.odds ? " hl7" : " hl6") + '">' + h + "</div>";
   }
   function oddsTable(list) {
     var cols = [["All", function () { return true; }], ["NCM Pro", isNP], ["NCM Free", isNF]].concat(SPK.map(function (k) { return [SPORTN[k], function (t) { return sportK(t) === k; }]; }));
     cols = cols.filter(function (c, i) { return i === 0 || list.some(c[1]); });
     return '<div class="odds-row"><p class="eyebrow">Average odds</p><div class="odds-cells' + (cols.length > 7 ? " many" : "") + '" style="--n:' + cols.length + '">'  + cols.map(function (c) { var a = avgOdds(list.filter(c[1])); return '<div class="oc"><span>' + c[0] + "</span><b>" + oddsTxt(a) + "</b><small>" + (a ? a.n + (a.n === 1 ? " tip" : " tips") : "none yet") + "</small></div>"; }).join("") + "</div></div>";
+  }
+  /* Keith 29 Nov 14:09: Performance shows ONE table of every Meister's Pro and Free (the boxes stay on the Meisters page) */
+  function perfTierTable(el) {
+    if (!el) return;
+    var L = p2();
+    var form = function (l) { return '<span class="ptt-f">' + l.filter(function (t) { return t.result !== "open" && t.result !== "void"; }).sort(byStart).slice(-10).map(function (t) { return '<i class="' + (/won/.test(t.result) ? "w" : "l") + '"></i>'; }).join("") + "</span>"; };
+    var row = function (lab, l, col, cls0) { var m = stats(l), c = clvStats(l), n = m.settled;
+      if (!n && !l.length) return "";
+      return '<tr class="' + (cls0 || "") + '"><th scope="row">' + (col ? '<i class="gl-dot" style="background:' + col + '"></i>' : "") + lab + '</th><td>' + n + "</td><td>" + m.won + "–" + m.lost + '</td><td class="pts ' + cls(m.profit) + '"><b>' + pts(m.profit) + "</b></td><td>" + pct(m.roi, true) + "</td><td>" + (m.strike == null ? "–" : pct(m.strike)) + '</td><td class="pts ' + (c.avg == null ? "" : cls(c.avg)) + '">' + clvTxt(c.avg) + "</td><td>" + form(l) + "</td></tr>"; };
+    var body = P2M.map(function (id) { var ml = L.filter(function (t) { return t.meister === id; });
+      var r = '<tr class="ptt-m"><th scope="row" colspan="8"><i class="gl-dot" style="background:' + MPF[id][0] + '"></i><a href="/meisters#' + id + '">' + esc(MSHORT[id] || GL_NAME[id]) + "</a></th></tr>" + /* totals are in Meister v Meister above */
+        row(MCODE[id] + " Pro", ml.filter(function (t) { return t.tier === "pro"; }), MPF[id][0], "ptt-t") +
+        row(MCODE[id] + " Free", ml.filter(function (t) { return t.tier !== "pro"; }), MPF[id][1], "ptt-t");
+      if (id === "ncmr") { var nl = ml.filter(function (t) { return t.nap; }); if (nl.some(function (t) { return t.result !== "open"; })) r += row("Racing NAP", nl, TIER_COLOR.nap, "ptt-t"); }
+      return r; }).join("");
+    el.innerHTML = '<div class="panel gl-panel"><div class="gl-wrap"><table class="glance ptt"><thead><tr><th scope="col">Meister and tier</th><th scope="col">Tips</th><th scope="col">Won – lost</th><th scope="col">Points</th><th scope="col">Return</th><th scope="col">Strike</th><th scope="col">CLV</th><th scope="col">Last 10</th></tr></thead><tbody>' + body + '</tbody></table></div><p class="gl-note">Settled tips at the advised stake; voids not counted. Each Meister\u2019s boxes, sports and every result are on <a href="/meisters">the Meisters page</a>.</p></div>';
   }
   function p2Board(el) {
     var L = p2();
@@ -1321,7 +1346,7 @@
       meisterCard("cruncher") +
       SC("NCM Pro", L.filter(isNP), { tier: "pro", color: NCM_PRO, sub: "Our elite tips: prices 2.00 to 5.99" }) +
       SC("NCM Free", L.filter(isNF), { tier: "free", color: NCM_FREE, sub: "Open to everyone" }) +
-      SC("Football \u00b7 NCM", NC(function (t) { return sportK(t) === "F"; }), { color: SPORTC.F, sub: "NCM football tips" }) +
+      /* Keith 29 Nov 13:55: sport boxes live on the Meisters page */
       endG() +
       /* Owner 25 Nov: TOM retired, his group removed (record kept in data.js and the Ledger) */
       /* Owner 20 Nov 18:27: NCMR = exchange method from 19 Nov only (old method retired as NCMROLD) */
@@ -1330,7 +1355,7 @@
       meisterCard("ncmp") +
       SC("NCMP Pro", L.filter(function (t) { return t.meister === "ncmp" && t.tier === "pro"; }), { tier: "pro", color: MPF.ncmp[0], sub: "Edge 4.5% to 13.49%" }) +
       SC("NCMP Free", L.filter(function (t) { return t.meister === "ncmp" && t.tier !== "pro"; }), { tier: "free", color: MPF.ncmp[1], sub: "Edge 3% to 4.49%" }) +
-      SC("Football \u00b7 NCMP", L.filter(function (t) { return t.meister === "ncmp" && sportK(t) === "F"; }), { color: SPORTC.F, sub: "Top leagues and European competitions" }) +
+      /* Keith 29 Nov 13:55: sport boxes live on the Meisters page */
       endG() +
       grp("NCMR", MCOLOR.ncmr, "NCM Racing Meister only", "The Number Cruncher's horse racing, as its own Meister. Its record starts on 19 November, with the exchange method.") +
       '<div class="score-grid g4">' +
@@ -1420,7 +1445,7 @@
       var out = '<line x1="10" x2="' + (W - 10) + '" y1="' + zero.toFixed(1) + '" y2="' + zero.toFixed(1) + '" stroke="currentColor" opacity=".3"/>';
       if (ref != null) { var ry = zero - ref * sc; out += '<line x1="10" x2="' + (W - 10) + '" y1="' + ry.toFixed(1) + '" y2="' + ry.toFixed(1) + '" stroke="currentColor" stroke-dasharray="4 4" opacity=".35"/>'; }
       out += vals.map(function (a, i) { var k = ks[i], x = 10 + i * slot + (slot - bw) / 2, hg = Math.abs(a) * sc, y = a >= 0 ? zero - hg : zero, good = ref != null ? a >= ref : a >= 0;
-        return '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(1, hg).toFixed(1) + '" rx="3" fill="' + (good ? "var(--pos, #1f8f4e)" : "var(--neg, #c0392b)") + '"><title>' + dayLabel(k) + ": " + fmt(a) + " over " + by[k].length + ' tips</title></rect>' +
+        return '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(1, hg).toFixed(1) + '" rx="3" fill="' + (good ? "#6CB33F" : "#D9534F") + '"><title>' + dayLabel(k) + ": " + fmt(a) + " over " + by[k].length + ' tips</title></rect>' +
           '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (a >= 0 ? y - 5 : y + hg + 14).toFixed(1) + '" text-anchor="middle" font-size="14" font-weight="600" fill="currentColor">' + fmt(a) + "</text>" +
           '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle" font-size="13" fill="currentColor" opacity=".7">' + k.slice(8) + "/" + k.slice(5, 7) + "</text>"; }).join("");
       return '<svg viewBox="0 0 ' + W + " " + H + '" width="100%" role="img" aria-label="' + label + '">' + out + "</svg>";
@@ -1431,10 +1456,11 @@
       .concat(["F", "T", "B", "U"].map(function (k) { return [SPORTN[k], function (t) { return sportK(t) === k; }]; }));
     var rows = groups.map(function (g) { var c = clvStats(L.filter(g[1])); return "<tr><td>" + esc(g[0]) + '</td><td class="n">' + c.n + '</td><td class="n pts ' + (c.avg == null ? "" : cls(c.avg)) + '">' + clvTxt(c.avg) + '</td><td class="n">' + (c.beat == null ? "\u2013" : pct(c.beat)) + "</td></tr>"; }).join("");
     var R = L.filter(function (t) { return sportK(t) === "R" && t.racingMethod === "v2" && typeof t.close === "number" && t.close > 1 && t.result !== "void"; }), rb = R.filter(function (t) { return t.price > 1 + (t.close - 1) * 0.98; }).length; /* Owner 19 Nov: racing v2 measured against Betfair SP (net of 2% commission) */
-    el.innerHTML = '<div class="hl-grid hl6">' + h + "</div>" +
-      '<div class="two-col" style="margin-top:16px"><div class="panel"><h3>Average CLV by day</h3><p class="panel-sub">Above the line = our prices were better than the closing price.</p>' + svg + (svg2 ? '<h3 style="margin-top:18px">Beat the close by day</h3><p class="panel-sub">Share of tips priced above the close. Dashed line = 50%.</p>' + svg2 : "") + "</div>" +
-      '<div class="panel"><h3>CLV by group</h3><p class="panel-sub">Tips with a matched closing price.</p><div class="table-box"><table class="data"><thead><tr><th>Group</th><th class="n">Tips</th><th class="n">CLV</th><th class="n">Beat</th></tr></thead><tbody>' + rows + "</tbody></table></div>" +
-      (R.length ? '<p class="panel-sub" style="margin-top:10px">Racing v2 (from 19 Nov; v Betfair starting price, net of 2% commission, not part of CLV): beat BSP on <b>' + rb + " of " + R.length + "</b>.</p>" : "") + "</div></div>" +
+    var hb = h.split(/(?=<div class="hl-tile)|(?=<a class="hl-tile)|(?=<section class="hl)/).filter(Boolean); /* Keith 29 Nov 13:55: 3 key figures, the by-day charts folded away */
+    el.innerHTML = '<div class="hl-grid hl3">' + (hb.length > 3 ? hb.slice(0, 3).join("") : h) + "</div>" +
+      '<div class="panel" style="margin-top:16px"><h3>CLV by group</h3><p class="panel-sub">Tips with a matched closing price.</p><div class="table-box"><table class="data"><thead><tr><th>Group</th><th class="n">Tips</th><th class="n">CLV</th><th class="n">Beat</th></tr></thead><tbody>' + rows + "</tbody></table></div>" +
+      (R.length ? '<p class="panel-sub" style="margin-top:10px">Racing v2 (from 19 Nov; v Betfair starting price, net of 2% commission, not part of CLV): beat BSP on <b>' + rb + " of " + R.length + "</b>.</p>" : "") + "</div>" +
+      '<details class="pf2-more" style="margin-top:16px"><summary>Open the day-by-day closing price charts</summary><div class="two-col" style="margin-top:12px"><div class="panel"><h3>Average CLV by day</h3><p class="panel-sub">Above the line = our prices were better than the closing price.</p>' + svg + "</div>" + (svg2 ? '<div class="panel"><h3>Beat the close by day</h3><p class="panel-sub">Share of tips priced above the close. Dashed line = 50%.</p>' + svg2 + "</div>" : "") + "</div></details>" +
       '<p class="rec-key"><b>CLV (closing line value)</b> = our published price \u00d7 Pinnacle\u2019s fair chance just before the start \u2212 1. Positive means the edge was still there when the market closed: the best early sign that tips are genuinely good value, long before profit settles down. Official from 14 Nov; earlier days come from the snapshots we already had (none for 12\u201313 Nov). Left out: markets Pinnacle doesn\u2019t price the same way (team totals, three-way handicaps, set betting, youth and women\u2019s games) and any close beyond \u00b130%, which usually means a mismatched market.</p>';
   }
   /* Owner 26 Nov 11:06: Pro v Free running profit for one Meister (Meister pages and Performance) */
@@ -1448,7 +1474,7 @@
   }
   function p2Meisters(el) {
     var ser = P2M.map(function (id) { return { name: MSHORT[id], color: MCOLOR[id], test: function (t) { return t.meister === id; } }; });
-    ser.push({ name: "NCM at closing prices", color: "#5FC4BA", dash: "6 3", faint: true, pf: closeProfit, test: function (t) { return t.meister === "cruncher"; } });
+    ser.push({ name: "NCM at closing prices", color: "#0E8C84", dash: "6 3", faint: true, pf: closeProfit, test: function (t) { return t.meister === "cruncher"; } });
     /* Owner 15 Nov 09:42: second dashed line for TOM at closing prices */
     multiChart(el, ser, p2());
     /* Owner 10 Nov 14:10: beat-the-close figures under the chart (NCM, settled tips with a recorded closing price) */
@@ -1481,11 +1507,26 @@
     el.innerHTML = '<div class="pf-in"><div class="pf-l"><h1>Every tip priced. <span>Every result kept.</span></h1>' +
       '<p class="pf-sub">Four Meisters. Every tip published before the start, with its price and our chance. Winners and losers stay on the record.</p>' +
       '<div class="pf-stats">' + st(pts(m.profit), "points since 5 Nov", m.profit >= 0 ? "g" : "") + st(pct(m.roi, true), "return on stakes") +
-      (m.beat != null ? st(Math.round(m.beat * 100) + "%", "beat the closing price") : "") + st(p2Set().length, "settled tips") + "</div>" +
+      (m.beat != null ? st(Math.round(m.beat * 100) + "%", "beat the closing price") : "") + st(p2Set().filter(function (t) { return t.result !== "void"; }).length, "settled tips, voids not counted") + "</div>" +
       '<div class="pf-acts"><a class="pf-cta" href="/tips">See today\'s tips →</a><a class="pf-cta2" href="/meisters">Meet the Meisters</a></div><p class="pf-founders" style="margin-top:12px;font-size:14px;color:#DCE4F5">Pro tips are free until 1 January 2027.<br><a href="https://docs.google.com/forms/d/e/1FAIpQLSeefz8GJgWK0Nay8UJoVZfAM_P7JVHZBPhp-Wxxow_Vs_21cg/viewform" target="_blank" rel="noopener" style="color:#FFC629;font-weight:800;white-space:nowrap;display:inline-block;margin-top:2px">Reserve a founders\u2019 place&nbsp;→</a></p></div>' +
-      (lead ? '<div class="pf-news"><p class="pf-nk">Latest news</p><a class="pf-lead" href="' + esc(lead.href) + '"><span class="pf-lab">' + esc(lead.label) + " · " + shortDay(lead.date) + "</span><b>" + esc(lead.title) + "</b><span class=\"pf-dek\">" + esc(lead.dek) + "</span></a>" +
-        A.slice(1).map(function (a) { return '<a class="pf-more" href="' + esc(a.href) + '"><span class="pf-lab">' + esc(a.label) + "</span>" + esc(a.title) + "</a>"; }).join("") +
-        '<a class="pf-all" href="' + esc(F.base || "/news/") + '">All news →</a></div>' : "") + "</div>";
+      /* Keith 29 Nov 13:55: the hero's news panel (news is lower down) becomes 'How it works' for newcomers */
+      '<div class="pf-news pf-how"><p class="pf-nk">How it works</p><ol class="pf-steps">' +
+        '<li><b>We price every game</b><span>Our chance comes from the sharp betting market with the bookmaker margin removed.</span></li>' +
+        '<li><b>We tip only where the price is bigger</b><span>Every tip goes out before the start with its price, our chance and the stake.</span></li>' +
+        '<li><b>Every result stays on the record</b><span>Winners and losers, settled from two sources and never edited.</span></li>' +
+      '</ol><a class="pf-all" href="/meisters">How the Meisters work →</a></div>' + "</div>";
+  }
+  /* Keith 29 Nov 13:55: Free v Pro explained on the homepage (Pro goes members-only on 1 Jan 2027) */
+  function freeVPro(el) {
+    if (!el) return;
+    var L = p2(), P = L.filter(function (t) { return t.tier === "pro"; }), F = L.filter(function (t) { return t.tier !== "pro"; });
+    var mp = measures(P.filter(function (t) { return t.result !== "open"; })), mf = measures(F.filter(function (t) { return t.result !== "open"; }));
+    var n = function (l) { return l.filter(function (t) { return t.result !== "open" && t.result !== "void"; }).length; };
+    var card = function (k, title, line, m, cnt, extra) { return '<div class="fvp-c fvp-' + k + '"><p class="fvp-k">' + title + '</p><p class="fvp-line">' + line + '</p><p class="fvp-n"><b class="pts ' + cls(m.profit) + '">' + pts(m.profit) + ' pts</b><span>' + cnt + ' settled tips · return ' + pct(m.roi, true) + '</span></p>' + extra + "</div>"; };
+    el.innerHTML = '<section aria-labelledby="h-fvp"><div class="sec-head"><div><p class="eyebrow">Two tiers, one record</p><h2 class="sec-title" id="h-fvp">Free v Pro</h2></div><a class="more" href="/performance#h-pvf">Pro v Free charts</a></div>' +
+      '<div class="fvp">' + card("free", "Free", "Open to everyone, always. Every Meister has Free tips.", mf, n(F), "") +
+      card("pro", "Pro", "Each Meister\u2019s strongest tips by its own rules. Free for everyone until 1 January 2027, then for members.", mp, n(P), '<a class="fvp-cta" href="https://docs.google.com/forms/d/e/1FAIpQLSeefz8GJgWK0Nay8UJoVZfAM_P7JVHZBPhp-Wxxow_Vs_21cg/viewform" target="_blank" rel="noopener">Reserve a founders\u2019 place →</a>') +
+      "</div></section>";
   }
   function meistersGlance(el, chartEl) {
     if (!el) return;
@@ -1517,13 +1558,13 @@
   /* Owner 25 Nov 11:50: home preview news + reviews in the new style (lead story like the header news card, headline list beside it; compact review cards) */
   function newsHome2(el) {
     if (!el) return;
-    var F = BM.NEWSFEED || { articles: [] }, A = (F.articles || []).slice(0, 6), lead = A[0];
+    var F = BM.NEWSFEED || { articles: [] }, A = (F.articles || []).slice(0, 4), lead = A[0]; /* Keith 29 Nov: 4 stories */
     if (!lead) return;
     var meta = function (a) { return '<span class="nh-meta"><i style="background:' + (FEED_COL[a.label] || "#A9B4C8") + '"></i>' + esc(a.label) + " · " + shortDay(a.date) + (a.read ? " · " + a.read + " min read" : "") + "</span>"; };
     var big = function (a) { return '<a class="nh-lead" href="' + esc(a.href) + '">' + meta(a) + (a.kicker ? '<span class="nh-kick">' + esc(a.kicker) + "</span>" : "") + "<b>" + esc(a.title) + '</b><span class="nh-dek">' + esc(a.dek) + '</span><span class="nh-go">Read the story →</span></a>'; };
     /* Owner 25 Nov 11:55: two lead stories stacked (no empty space), the rest as headlines */
-    el.innerHTML = '<div class="nh"><div class="nh-leads">' + A.slice(0, 2).map(big).join("") + "</div>" +
-      '<div class="nh-list">' + A.slice(2).map(function (a) { return '<a class="nh-item" href="' + esc(a.href) + '">' + meta(a) + "<b>" + esc(a.title) + '</b><span class="nh-idek">' + esc(a.dek) + "</span></a>"; }).join("") + "</div></div>";
+    el.innerHTML = '<div class="nh"><div class="nh-leads">' + A.slice(0, 1).map(big).join("") + "</div>" + /* Keith 29 Nov: one lead + three headlines */
+      '<div class="nh-list">' + A.slice(1).map(function (a) { return '<a class="nh-item" href="' + esc(a.href) + '">' + meta(a) + "<b>" + esc(a.title) + '</b><span class="nh-idek">' + esc(a.dek) + "</span></a>"; }).join("") + "</div></div>";
   }
   function reviewsHome2(el) {
     if (!el) return;
@@ -1537,14 +1578,14 @@
     var keyH = '<div class="sm-key">' + P2M.map(function (id) { return '<span><i style="background:' + MCOLOR[id] + '"></i><b>' + MCODE[id] + '</b> ' + MSHORT[id] + "</span>"; }).join("") + "</div>", kEl = el.id ? $("#" + el.id + "-key") : null;
     if (kEl) kEl.innerHTML = keyH;
     /* Owner 7 Nov 09:44: five sport charts left a gap; the Sport v sport chart moves up into the sixth cell, Pro v Free goes full width below */
-    el.innerHTML = (kEl ? "" : keyH) + '<div class="sm-grid">' + ["F", "R", "T", "U", "B", "E", "O", "A"].map(function (k) { return '<div class="sm-cell' + (k === "A" ? ' sm-all' : '') + '" style="--sc:' + (SPORTC[k] || "#22356b") + '"><p class="sm-h">' + (k === "A" ? "Sport v sport" : k === "P" ? "TOM: personal v stats" : SPORTN[k]) + ' <b class="pts" data-smt="' + k + '"></b></p><div data-sm="' + k + '" data-h="210"></div></div>'; }).join("") + "</div>";
+    el.innerHTML = (kEl ? "" : keyH) + '<div class="sm-grid">' + ["F", "R", "T", "U", "B", "E", "O", "A"].map(function (k) { return '<div class="sm-cell' + (k === "A" ? ' sm-all' : '') + '" style="--sc:' + (SPORTC[k] || "#0B1A3A") + '"><p class="sm-h">' + (k === "A" ? "Sport v sport" : k === "P" ? "TOM: personal v stats" : SPORTN[k]) + ' <b class="pts" data-smt="' + k + '"></b></p><div data-sm="' + k + '" data-h="210"></div></div>'; }).join("") + "</div>";
     ["F", "R", "T", "U", "B", "E", "O", "A"].forEach(function (k) {
       var pool = p2().filter(function (t) { return k === "A" || sportK(t) === k; }), tot = 0;
       if (k === "A") { pool.forEach(function (t) { if (t.result !== "open") tot += profit(t); }); var ta = $('[data-smt="A"]', el); ta.textContent = pts(tot); ta.className = "pts " + cls(tot); p2Sports($('[data-sm="A"]', el)); return; }
       pool.forEach(function (t) { if (t.result !== "open") tot += profit(t); });
       var tb = $('[data-smt="' + k + '"]', el); tb.textContent = pts(tot); tb.className = "pts " + cls(tot);
       /* Owner 10 Nov 09:21: faint grey line for the retired FMM so TOM + NCM + FMM add up to the header total */
-      var ser = P2M.map(function (id) { return { name: MCODE[id], color: MCOLOR[id], test: function (t) { return t.meister === id; } }; });
+      var ser = P2M.filter(function (id) { return pool.some(function (t) { return t.meister === id; }); }).map(function (id) { return { name: MCODE[id], color: MCOLOR[id], test: function (t) { return t.meister === id; } }; }); /* Keith 29 Nov: only Meisters that tip this sport (no flat 0.00 lines) */
       if (pool.some(function (t) { return t.meister === "margins"; })) ser.push({ name: "FMM (retired)", color: "#9AA3B5", dash: "4 4", faint: true, test: function (t) { return t.meister === "margins"; } });
       multiChart($('[data-sm="' + k + '"]', el), ser, pool);
     });
@@ -1734,9 +1775,9 @@
     ].join("");
     /* charts */
     var run = 0, ex = 0, cl = 0, aP = [], eP = [], cP = []; A.forEach(function (t) { run += profit(t); ex += t.result === "void" ? 0 : t.stake * (edgeOf(t) || 0); cl += closeProfit(t); aP.push(run); eP.push(ex); cP.push(cl); });
-    var ch1 = pfSvgLine([{ name: "Actual points", pts: aP, col: "#22356b", w: 2.6 }, { name: "Expected (edge × stake)", pts: eP, col: "#2FAE6A", dash: "6 5" }, { name: "At closing prices", pts: cP, col: "#D99A00", dash: "2 4" }]);
+    var ch1 = pfSvgLine([{ name: "Actual points", pts: aP, col: "#0B1A3A", w: 2.6 }, { name: "Expected (edge × stake)", pts: eP, col: "#8E9AB0", dash: "6 5" }, { name: "At closing prices", pts: cP, col: "#D99A00", dash: "2 4" }]);
     var bc = 0, bn = 0, bcs = []; withC.forEach(function (t) { bn++; if (t.close < t.price) bc++; bcs.push(bc / bn); });
-    var ch2 = bcs.length ? pfSvgLine([{ name: "Share of tips beating the close (cumulative)", pts: bcs, col: "#119C93" }, { name: "50% line", pts: bcs.map(function () { return 0.5; }), col: "#A9B4C8", dash: "4 4", w: 1.4, noEnd: true }], { pct: true, h: 220 }) : '<p class="empty">No closing prices yet.</p>';
+    var ch2 = bcs.length ? pfSvgLine([{ name: "Share of tips beating the close (cumulative)", pts: bcs, col: "#0E8C84" }, { name: "50% line", pts: bcs.map(function () { return 0.5; }), col: "#A9B4C8", dash: "4 4", w: 1.4, noEnd: true }], { pct: true, h: 220 }) : '<p class="empty">No closing prices yet.</p>';
     var mser = P2M.map(function (id) { var r = 0, arr = []; A.forEach(function (t) { if (t.meister === id) r += profit(t); arr.push(r); }); return { name: MSHORT[id], pts: arr, col: MCOLOR[id] }; });
     var ch3 = pfSvgLine(mser, { h: 240 });
     var sser = SPK.filter(function (k) { return A.some(function (t) { return sportK(t) === k; }); }).map(function (k) { var r = 0, arr = []; A.forEach(function (t) { if (sportK(t) === k) r += profit(t); arr.push(r); }); return { name: SPORTN[k], pts: arr, col: SPORTC[k] }; });
@@ -1757,26 +1798,28 @@
     var compTop = pfBars(byComp.slice(0, 8)), compBot = pfBars(byComp.slice(-8).reverse());
     var msBars = pfBars([].concat.apply([], P2M.map(function (id) { return SPK.map(function (k) { var l = A.filter(function (t) { return t.meister === id && sportK(t) === k; }); if (!l.length) return null; var s = stats(l); return { label: MCODE[id] + " · " + SPORTN[k], v: s.profit, sub: l.length + " tips" }; }).filter(Boolean); })).sort(function (a, b) { return b.v - a.v; }));
     el.innerHTML =
-      pfPanel("Stat board", "Every settled tip since 5 November, advised stakes at the published price", '<div class="pf-boxes">' + boxes + "</div>", "#FFC629") +
-      pfPanel("Actual v expected v closing price", "Running points: what we made, what our edges said we should make, and the same tips at the closing price", ch1, "#22356b") +
-      '<div class="pf-two">' + pfPanel("Beating the closing price", "Share of tips whose price was bigger than the close, as it builds up", ch2, "#119C93") + pfPanel("Every Meister", "Running points by Meister", ch3, "#D99A00") + "</div>" +
-      pfPanel("Every sport", "Running points by sport", ch4, "#2E9E5B") +
-      pfPanel("Sport by sport", "Each sport on its own: points, record, return, expected, edge, beating the close and longest runs", '<div class="pf-sports">' + sportCards + "</div>", "#2E9E5B") +
+      pfPanel("Stat board", "Every settled tip since 5 November, advised stakes at the published price", '<div class="pf-boxes">' + boxes + "</div>", "#0B1A3A") +
+      pfPanel("Actual v expected v closing price", "Running points: what we made, what our edges said we should make, and the same tips at the closing price", ch1, "#0B1A3A") +
+      '<div class="pf-two">' + pfPanel("Beating the closing price", "Share of tips whose price was bigger than the close, as it builds up", ch2, "#0E8C84") + pfPanel("Every Meister", "Running points by Meister", ch3, "#0B1A3A") + "</div>" +
+      pfPanel("Every sport", "Running points by sport", ch4, "#0B1A3A") +
+      pfPanel("Sport by sport", "Each sport on its own: points, record, return, expected, edge, beating the close and longest runs", '<div class="pf-sports">' + sportCards + "</div>", "#0B1A3A") +
       pfPanel("Day by day", "Points by the day the games started (UK)", dayBars, "#5AA9FF") +
-      '<div class="pf-two">' + pfPanel("Meister × sport", "Points for every Meister in every sport", msBars, "#D99A00") + pfPanel("By bet type", "Bet types with 3+ tips", byBet, "#8A5CD1") + "</div>" +
-      '<div class="pf-two">' + pfPanel("Best competitions", "3+ tips, most points first", compTop, "#2FAE6A") + pfPanel("Worst competitions", "3+ tips, fewest points first", compBot, "#d4553f") + "</div>" +
+      '<div class="pf-two">' + pfPanel("Meister × sport", "Points for every Meister in every sport", msBars, "#0B1A3A") + pfPanel("By bet type", "Bet types with 3+ tips", byBet, "#0B1A3A") + "</div>" +
+      '<div class="pf-two">' + pfPanel("Best competitions", "3+ tips, most points first", compTop, "#6CB33F") + pfPanel("Worst competitions", "3+ tips, fewest points first", compBot, "#D9534F") + "</div>" +
       '<div class="pf-two">' + pfPanel("By weekday", "Day of the start (UK)", byWd, "#5AA9FF") + pfPanel("By time of day", "Start time (UK)", byHour, "#5AA9FF") + "</div>" +
-      pfPanel("By edge band", "Return by the edge we had at publication", bandTable("edge"), "#2FAE6A") + pfPanel("By price band", "Return by the published price", bandTable("price"), "#FFC629") +
-      pfPanel("Are our chances right?", "Each settled tip grouped by the chance we gave it. If our chances are right, actual winners land close to expected winners in every band; a small sample swings either way.", chanceTable(), "#119C93") +
-      pfPanel("Meister × tier", "", tierMatrix(), "#D99A00") +
-      pfPanel("Every section", "Expected = the profit our edges said we should make on the settled tips. We judge a section only after about 50 tips.", sectionTable(), "#2E9E5B") +
+      pfPanel("By edge band", "Return by the edge we had at publication", bandTable("edge"), "#0B1A3A") + pfPanel("By price band", "Return by the published price", bandTable("price"), "#0B1A3A") +
+      pfPanel("Are our chances right?", "Each settled tip grouped by the chance we gave it. If our chances are right, actual winners land close to expected winners in every band; a small sample swings either way.", chanceTable(), "#0E8C84") +
+      pfPanel("Meister × tier", "", tierMatrix(), "#0B1A3A") +
+      pfPanel("Every section", "Expected = the profit our edges said we should make on the settled tips. We judge a section only after about 50 tips.", sectionTable(), "#0B1A3A") +
       pfPanel("By published time", "Settled tips grouped by how long before the start they were published. Early tips get the best prices but the thinnest markets.", leadTable(), "#5AA9FF") +
       pfPanel("Daily record", "", dayTable(), "#A9B4C8");
   }
   /* ---------- pages ---------- */
   var RENDER = {
     home: function () {
-      (function () { var e = $("#nap"); if (e) e.innerHTML = ""; })(); /* Owner 25 Nov 10:26: top Free/Pro/NAP/Specials row removed; NAP, Specials and Pro Picks show as tags on the Next tips boxes */
+      (function () { var e = $("#nap"); if (!e) return; /* Keith 29 Nov 13:55: the Racing NAP gets its own spot when one is open */
+        var N = (BM.TIPS || []).filter(function (t) { return t.nap && t.meister === "ncmr" && !t.hidden && t.result === "open" && new Date(t.start) > Date.now(); }).sort(byStart);
+        e.innerHTML = N.length ? '<section class="nap-home" aria-labelledby="h-nap"><div class="sec-head"><div><p class="eyebrow">Racing · our strongest horse today</p><h2 class="sec-title" id="h-nap">NAP of the day</h2></div><a class="more" href="/tips#nap">All NAPs</a></div><ul class="htips one">' + homeTip(N[0]) + "</ul></section>" : ""; })(); /* Owner 25 Nov 10:26: top Free/Pro/NAP/Specials row removed; NAP, Specials and Pro Picks show as tags on the Next tips boxes */
       (function () { var e = $("#propicks-home"); if (e) e.innerHTML = ""; })(); /* Owner 22 Nov 18:09: Pro Picks join the single top row */
       nextTips($("#next-tips"), 6);
       var c = upcoming().length; $("#open-count").textContent = "All " + c + " open tips";
@@ -1819,7 +1862,7 @@
         var L = p2Set().slice(-30), tot = 0, w = 0, l = 0; L.forEach(function (t) { tot += profit(t); if (/won|placed/.test(t.result)) w++; else if (/lost/.test(t.result)) l++; });
         $("#latest-list").insertAdjacentHTML("beforeend", '<div class="form30"><p class="mve-ck">Form, last 30 settled tips <span>oldest → newest</span></p><div class="f30">' + L.map(function (t) { var r = /won|placed/.test(t.result) ? "w" : /lost/.test(t.result) ? "l" : "v"; return '<i class="' + r + '" title="' + esc(t.selection + " · " + MCODE[t.meister] + " · " + pts(profit(t))) + '" style="--mc:' + ((MPF[t.meister] || [])[t.tier === "pro" ? 0 : 1] || MCOLOR[t.meister]) + '"></i>'; }).join("") + '</div><p class="f30-sum">' + w + " won · " + l + ' lost · <b class="pts ' + cls(tot) + '">' + pts(tot) + "</b> pts · the lower band is the Meister, dark for Pro and light for Free</p><p class='f30-key'>" + [["NCM", "cruncher"], ["NCMP", "ncmp"], ["NCMR", "ncmr"], ["DM", "combo"]].map(function (k) { return '<span><i style="background:' + MPF[k[1]][0] + '"></i><i style="background:' + MPF[k[1]][1] + '"></i>' + k[0] + ' Pro / Free</span>'; }).join("") + "</p></div>");
       })();
-      if (window.BM_HOME2) { newsHome2($("#news-block")); reviewsHome2($("#review-cards")); proofStrip($("#proof")); meistersGlance($("#glance"), $("#glance-chart")); madeVExpected($("#mve")); }
+      if (window.BM_HOME2) { newsHome2($("#news-block")); reviewsHome2($("#review-cards")); proofStrip($("#proof")); meistersGlance($("#glance"), $("#glance-chart")); freeVPro($("#fvp")); madeVExpected($("#mve")); }
       /* Owner 26 Nov 11:04: second homepage chart, Pro v Free running profit (the main sales hook) */
       if ($("#pvf-chart")) multiChart($("#pvf-chart"), [{ name: "Pro", color: TIER_COLOR.pro, test: function (t) { return t.tier === "pro"; } }, { name: "Free", color: TIER_COLOR.free, test: function (t) { return t.tier === "free"; } }], p2()); /* Keith 29 Nov 12:58: DM Pro/Free doubles count in the site-wide Pro v Free */
     },
@@ -1841,16 +1884,17 @@
     },
     performance: function () {
       /* Owner 12 Nov 12:20: the numbers and the charts moved off the home page */
-      todayStrip($("#pf-today"));
-      headline($("#p2-headline"), p2(), { odds: true });
-      p2Board($("#scorecards"));
+      if ($("#pf-today")) todayStrip($("#pf-today")); /* Keith 29 Nov: Today removed from Performance */
+      headline($("#p2-headline"), p2(), { four: true });
+      if (window.BM_PERF2) perfTierTable($("#scorecards")); else p2Board($("#scorecards"));
       if (window.BM_PERF2) { meistersGlance($("#glance"), $("#glance-chart")); madeVExpected($("#mve")); }
       if ($("#pf-mrec")) meisterRecord($("#pf-mrec"));
       if ($("#pf-pvf")) ["cruncher", "ncmp", "ncmr", "combo"].forEach(function (id) { pvfChart($('[data-pvfp="' + id + '"]'), id); }); /* Owner 26 Nov 11:06 */
       if ($("#pf-clv")) clvBoard($("#pf-clv"));
       p2Meisters($("#all-meisters-chart"));
       p2Sections($("#sections-chart"));
-      p2Tiers($("#tiers-chart"));
+      if ($("#tiers-chart")) p2Tiers($("#tiers-chart"));
+      if ($("#pvf-chart") && window.BM_PERF2) multiChart($("#pvf-chart"), [{ name: "Pro", color: TIER_COLOR.pro, test: function (t) { return t.tier === "pro"; } }, { name: "Free", color: TIER_COLOR.free, test: function (t) { return t.tier !== "pro"; } }], p2()); /* Keith 29 Nov: site-wide Pro v Free moved here from the homepage */
       if ($("#pf-x")) { if (window.BM_PERF2 && $("#pf-x-d")) { var xd = $("#pf-x-d"); if (xd.open) perfX($("#pf-x")); else if (!xd.__bm) { xd.__bm = 1; xd.addEventListener("toggle", function () { if (xd.open && !$("#pf-x").innerHTML) perfX($("#pf-x")); }); } } else perfX($("#pf-x")); }
     },
     propicks: function () {
@@ -1903,27 +1947,44 @@
         var allK = setK(mine), EMPTY = [];
         var C = function (t, f, o) { var l = mine.filter(f), k = setK(l); if (!k) { if (l.length || !/ \u00b7 /.test(t)) EMPTY.push(t); return ""; } if (k === allK) return ""; return scoreCard(t, l, o); };
         var sportCards = function (keys) { return keys.map(function (k) { return C(SPORTN[k] + " \u00b7 " + MCODE[m.id], function (t) { return sportK(t) === k; }, { color: SPORTC[k], sub: m.name + ", " + (/^(US|eS)/.test(SPORTN[k]) ? SPORTN[k] : SPORTN[k].toLowerCase()) }); }).join(""); };
+        /* Keith 29 Nov 14:24: fixed boxes, 8 for NCM and NCMP, 4 for NCMR and DM, always shown (no gaps) */
+        var B = function (t, f, o) { return scoreCard(t, mine.filter(f), o); };
+        var bt = function (t) { return ((t.betType || "") + " " + (t.market || "")).toLowerCase(); };
+        var isHcp = function (t) { return /handicap|spread/.test(bt(t)); }, isTot = function (t) { return !isHcp(t) && /total|over|under/.test(bt(t)); };
+        var isRes = function (t) { return !isHcp(t) && !isTot(t); };
+        var wk = Date.now() - 7 * 864e5, last7 = function (t) { return new Date(t.start).getTime() >= wk; };
+        var G = "#5A6782";
         var cards = m.id === "ncmr" ?
-          C("Racing NAP", function (t) { return t.nap; }, { tier: "nap", sub: "When one qualifies" }) +
-          C("NCMR Pro", function (t) { return t.tier === "pro"; }, { tier: "pro", color: MPF.ncmr[0], sub: "Edge 7%+, 2+ bookmakers (from 29 Nov)" }) +
-          C("NCMR Free", function (t) { return t.tier !== "pro"; }, { tier: "free", color: MPF.ncmr[1], sub: "All other racing tips" }) +
-          C("1\u20132 h before", function (t) { return lead(t) < 120; }, { color: SPORTC.R, sub: "Published 1 to 2 hours before the off" }) +
-          C("2\u20134 h before", function (t) { return lead(t) >= 120; }, { color: SPORTC.R, sub: "Published 2 to 4 hours before the off" })
+          B("NCMR Pro", function (t) { return t.tier === "pro"; }, { tier: "pro", color: MPF.ncmr[0], sub: "Edge 7%+, 2+ bookmakers (from 29 Nov)" }) +
+          B("NCMR Free", function (t) { return t.tier !== "pro"; }, { tier: "free", color: MPF.ncmr[1], sub: "All other racing tips" }) +
+          B("Racing NAP", function (t) { return t.nap; }, { tier: "nap", sub: "Our strongest horse of the day" }) +
+          B("Priced 6.00 and over", function (t) { return t.price >= 6; }, { color: G, sub: "Longer prices, half stakes" })
           : m.id === "ncmp" ?
-          C("NCMP Pro", function (t) { return t.tier === "pro"; }, { tier: "pro", color: MPF.ncmp[0], sub: "Edge 4.5% to 13.49%" }) +
-          C("NCMP Free", function (t) { return t.tier !== "pro"; }, { tier: "free", color: MPF.ncmp[1], sub: "Edge 3% to 4.49%" }) +
-          sportCards(["F", "B", "U", "T", "O"])
+          B("NCMP Pro", function (t) { return t.tier === "pro"; }, { tier: "pro", color: MPF.ncmp[0], sub: "Edge 4.5% to 13.49%" }) +
+          B("NCMP Free", function (t) { return t.tier !== "pro"; }, { tier: "free", color: MPF.ncmp[1], sub: "Edge 3% to 4.49%" }) +
+          B("Football \u00b7 NCMP", function (t) { return t.sport === "Football"; }, { color: G, sub: "Top leagues and European competitions" }) +
+          B("US sports \u00b7 NCMP", function (t) { return t.sport !== "Football"; }, { color: G, sub: "NBA, NFL, NHL and college" }) +
+          B("Match results", isRes, { color: G, sub: "Win, draw or money line" }) +
+          B("Handicaps", isHcp, { color: G, sub: "Asian handicaps and spreads" }) +
+          B("Totals", isTot, { color: G, sub: "Goals and points over or under" }) +
+          B("Last 7 days", last7, { color: G, sub: "Recent form" })
           : m.id === "combo" ?
-          C("Doubles", function (t) { return t.legs && t.legs.length === 2; }, { color: MCOLOR.combo, sub: "Two-leg combos, 1 point" }) +
-          sportCards(["F", "R", "B", "T", "U", "O", "E"])
+          B("DM Pro", function (t) { return t.tier === "pro"; }, { tier: "pro", color: MPF.combo[0], sub: "Doubles priced 4.00 and up" }) +
+          B("DM Free", function (t) { return t.tier !== "pro"; }, { tier: "free", color: MPF.combo[1], sub: "Doubles priced under 4.00" }) +
+          B("Both legs football", function (t) { return (t.legs || []).every(function (l) { return /football/i.test(l.sport || "Football") && !/american/i.test(l.sport || ""); }); }, { color: G, sub: "Two football legs" }) +
+          B("Mixed sports", function (t) { return !(t.legs || []).every(function (l) { return /football/i.test(l.sport || "Football") && !/american/i.test(l.sport || ""); }); }, { color: G, sub: "Legs from different sports" })
           : m.id === "meister" ?
           C("NAP \u00b7 TOM", function (t) { return t.humanNap; }, { tier: "hnap", sub: "TOM's NAP, from 19 Nov" }) +
-          C("Meister Special", function (t) { return t.special; }, { tier: "special", sub: "TOM's Specials" }) +
           sportCards(["R", "F", "T", "B", "U", "O", "E"])
           :
-          C("NCM Pro", isNP, { tier: "pro", color: NCM_PRO, sub: "Prices 2.00 to 5.99" }) +
-          C("NCM Free", isNF, { tier: "free", color: NCM_FREE, sub: "Open to everyone" }) +
-          sportCards(["F", "T", "B", "U", "O", "E"]);
+          B("NCM Pro", isNP, { tier: "pro", color: NCM_PRO, sub: "Prices 2.00 to 5.99" }) +
+          B("NCM Free", isNF, { tier: "free", color: NCM_FREE, sub: "Open to everyone" }) +
+          B("Football \u00b7 NCM", function (t) { return t.sport === "Football"; }, { color: G, sub: "NCM football tips" }) +
+          B("Basketball \u00b7 NCM", function (t) { return t.sport === "Basketball"; }, { color: G, sub: "Including NBA and college" }) +
+          B("Tennis \u00b7 NCM", function (t) { return t.sport === "Tennis"; }, { color: G, sub: "NCM tennis tips" }) +
+          B("Other sports \u00b7 NCM", function (t) { return !/^(Football|Basketball|Tennis)$/.test(t.sport || ""); }, { color: G, sub: "NFL, NHL, handball, volleyball, eSports, racing before 19 Nov and more" }) +
+          B("Handicaps", isHcp, { color: G, sub: "Asian handicaps and spreads" }) +
+          B("Totals", isTot, { color: G, sub: "Goals and points over or under" });
         var upAll = inPlay.concat(nextUp), upShow = upAll.slice(0, ROWS);
         var upList = upShow.length ? '<ul class="res-list up-list">' + upShow.map(function (t) { return isLive(t) ? upRow(t).replace('<span class="up-when">', '<span class="up-when"><span class="res live">In play</span>') : upRow(t); }).join("") + "</ul>" : '<p class="empty">No open tips right now.</p>';
         upList += '<p class="m-more">' + (upAll.length > ROWS ? '<a href="/tips">+ ' + (upAll.length - ROWS) + " more open tips</a>" : "&nbsp;") + "</p>";
@@ -1932,7 +1993,7 @@
         var mc = MCOLOR[m.id], P = function (t, sub, body, extra) { return '<section class="pf-panel' + (extra || "") + '" style="border-top-color:' + mc + '"><div class="pf-hd"><h3>' + t + "</h3>" + (sub ? "<p>" + sub + "</p>" : "") + '</div><div class="pf-body">' + body + "</div></section>"; };
         return '<section class="m-tab" id="' + m.id + '" data-mtab="' + m.id + '" aria-labelledby="h-' + m.id + '" style="--mc:' + mc + '">' +
           '<div class="m-hero" style="border-top-color:' + mc + '"><span class="avatar ' + m.id + '" aria-hidden="true">' + esc(m.initials) + '</span><div class="m-hero-t"><h2 id="h-' + m.id + '">' + esc(m.name) + '</h2><p>' + esc(m.who) + " \u00b7 " + esc(m.role) + '</p></div><div class="m-hero-r"><span class="m-hero-l">Record</span><b>' + s.won + "\u2013" + s.lost + '</b><b class="pts ' + cls(s.profit) + '">' + pts(s.profit) + ' pts</b><span>ROI ' + pct(s.roi, true) + "</span></div></div>" +
-          P("The numbers", "Every " + MCODE[m.id] + " tip since " + (m.id === "meister" ? "12 November" : m.id === "ncmr" ? "19 November" : m.id === "ncmp" ? "25 November" : m.id === "combo" ? "16 November" : "5 November") + ", advised stakes at the published price", '<div class="m-hl" data-mhl="' + m.id + '"></div><div class="m-odds">' + oddsTable(p2().filter(function (t) { return t.meister === m.id; })) + "</div>") +
+          P("The numbers", "Every " + MCODE[m.id] + " tip since " + (m.id === "meister" ? "12 November" : m.id === "ncmr" ? "19 November" : m.id === "ncmp" ? "25 November" : m.id === "combo" ? "16 November" : "5 November") + ", advised stakes at the published price", '<div class="m-hl" data-mhl="' + m.id + '"></div>') /* Keith 29 Nov 14:09: average-odds row removed (in Stat land) */ +
           (function () { var n0 = (cards.match(/<section class="score/g) || []).length; if (!n0) return P("Every section", "", '<p class="perf-empty" style="margin:0"><b>The record starts with the first result.</b> ' + mine.filter(function (t) { return t.result === "open"; }).length + " tips are open now; every box fills in as they settle.</p>"); return ""; })() +
           ((cards.match(/<section class="score/g) || []).length ? P(m.id === "combo" ? "By type and sport" : m.id === "ncmp" ? "By tier and sport" : m.id === "ncmr" ? "By NAP, tier and timing" : "By tier and sport", "Points, record and the last 12 results in every section" + (EMPTY.length ? ". No settled tips yet: " + esc(EMPTY.join(" \u00b7 ")) : ""), (function () { /* Owner 20 Nov 09:39: fill every row: 10 cards = 2 rows of 5, 12 = 3 rows of 4 */ var n = (cards.match(/<section class="score/g) || []).length, c = n % 5 === 0 ? 5 : n % 4 === 0 ? 4 : n % 3 === 0 ? 3 : 0; return '<div class="score-grid g4 m-g4">' + cards + "</div>"; })()) : "") + /* Owner 25 Nov 13:00: every Meister's boxes four across, the same size as on Performance */
           /* Owner 25 Nov 13:00: numbers first, then the boxes, the chart, next up and results; the About text moves to the end */
@@ -1944,21 +2005,27 @@
           "</section>";
       }).join("");
       /* Owner 12 Nov 15:21: one Meister at a time, chosen with tabs (deep links #meister / #cruncher still work) */
-      $("#meister-list").innerHTML = '<section aria-labelledby="h-mvm"><div class="sec-head"><div><p class="eyebrow">Every Meister side by side</p><h2 class="sec-title" id="h-mvm">Meister v Meister</h2></div><a class="more" href="/performance#h-mvm">Charts on Performance</a></div><div class="panel gl-panel"><div id="m-glance"></div></div></section>' + /* Owner 25 Nov 12:05: Meister v Meister at the top of the Meisters page */
+      $("#meister-list").innerHTML = '<section aria-labelledby="h-mvm"><div class="sec-head"><div><p class="eyebrow">Four Meisters, one record</p><h2 class="sec-title" id="h-mvm">Choose a Meister</h2></div><a class="more" href="/performance#h-mvm">Side by side on Performance</a></div><div id="m-glance"></div></section>' + /* Owner 25 Nov 12:05: Meister v Meister at the top of the Meisters page */
         '<div id="m-tabs"></div>' + CHANGE_NOTE.replace('class="', 'class="pf-note ') + html;
-      meistersGlance($("#m-glance"));
+      (function (el) { if (!el) return; /* Keith 29 Nov 13:55: four Meister cards here; the full table is on Performance */
+        var WHAT = { cruncher: "Value tips across every sport, priced against the sharp market.", ncmp: "The biggest events, where markets are tightest.", ncmr: "Horse racing, priced against the exchanges.", combo: "Doubles with an edge on every leg." };
+        el.innerHTML = '<div class="mcards">' + P2M.map(function (id) { var l = p2().filter(function (t) { return t.meister === id; }), m = glanceFig(l), n = l.filter(function (t) { return t.result !== "open" && t.result !== "void"; }).length;
+          return '<a class="mcard" data-mc="' + id + '" href="#' + id + '" style="--mc:' + MPF[id][0] + '"><span class="mc-code">' + MCODE[id] + '</span><h3>' + esc(GL_NAME[id] === "Racing" ? "Racing Meister" : GL_NAME[id]) + '</h3><p class="mc-what">' + WHAT[id] + '</p><p class="mc-pts pts ' + cls(m.profit) + '">' + pts(m.profit) + ' pts</p><p class="mc-sub">' + n + " settled tips · return " + pct(m.roi, true) + '</p><span class="mc-go">Show this record ↓</span></a>'; }).join("") + "</div>";
+      })($("#m-glance"));
       var mcur = (location.hash || "").slice(1); if (!MS.some(function (m) { return m.id === mcur; })) mcur = MS[0].id;
       var showM = function () {
         tabBar($("#m-tabs"), "Meister", MS.map(function (m) { var st = stats(p2().filter(function (t) { return t.meister === m.id; })); return [m.id, m.name, MCOLOR[m.id], pts(st.profit)]; }), mcur, function (t) { mcur = t; try { history.replaceState(null, "", "#" + t); } catch (e) { } showM(); });
         $$("[data-mtab]").forEach(function (sec) { sec.hidden = sec.getAttribute("data-mtab") !== mcur; });
+        $$(".mcard").forEach(function (c) { c.classList.toggle("on", c.getAttribute("data-mc") === mcur); });
         MS.forEach(function (m) { if (m.id === mcur) { var mine = p2().filter(function (t) { return t.meister === m.id; }); multiChart($('[data-pc="' + m.id + '"]'), [{ name: "All", color: MCOLOR[m.id], test: function () { return true; } }].concat(SPK.filter(function (k) { return mine.some(function (t) { return t.result !== "open" && sportK(t) === k; }); }).map(function (k) { return { name: SPORTN[k], color: SPORTC[k], dash: "5 3", test: function (t) { return sportK(t) === k; } }; })), mine); pvfChart($('[data-pvf="' + m.id + '"]'), m.id); } });
       };
       MS.forEach(function (m) {
         var mine = p2().filter(function (t) { return t.meister === m.id; });
-        headline($('[data-mhl="' + m.id + '"]'), mine);
+        headline($('[data-mhl="' + m.id + '"]'), mine, { four: true }); /* Keith 29 Nov 14:09: 4 boxes, not 6 + odds */
         multiChart($('[data-pc="' + m.id + '"]'), [{ name: "All", color: MCOLOR[m.id], test: function () { return true; } }].concat(SPK.filter(function (k) { return mine.some(function (t) { return t.result !== "open" && sportK(t) === k; }); }).map(function (k) { return { name: SPORTN[k], color: SPORTC[k], dash: "5 3", test: function (t) { return sportK(t) === k; } }; })), mine);
         pvfChart($('[data-pvf="' + m.id + '"]'), m.id);
       });
+      $$(".mcard").forEach(function (c) { c.addEventListener("click", function (e) { e.preventDefault(); mcur = c.getAttribute("data-mc"); try { history.replaceState(null, "", "#" + mcur); } catch (x) { } showM(); var t = $("#" + mcur); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); }); }); /* Keith 29 Nov: the Meister cards are the switcher */
       showM();
     },
     news: function () {

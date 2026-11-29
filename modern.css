@@ -394,3 +394,51 @@ body[data-page="home"] .home-bar{display:none}
 .f30-key span { display: inline-flex; align-items: center; gap: 3px; }
 .f30-key i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; }
 .f30-key i + i { margin-right: 4px; }
+
+/* ===== Keith 29 Nov 13:55: homepage simplification ===== */
+.pf-how .pf-steps { list-style: none; margin: 6px 0 14px; padding: 0; counter-reset: st; display: grid; gap: 14px; }
+.pf-how .pf-steps li { counter-increment: st; display: grid; grid-template-columns: 34px 1fr; column-gap: 12px; row-gap: 2px; align-items: start; }
+.pf-how .pf-steps li::before { content: counter(st); grid-row: 1 / 3; width: 30px; height: 30px; border-radius: 50%; background: #FFC629; color: #0B1A3A; font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: 15px; }
+.pf-how .pf-steps b { color: #fff; font-size: 16px; line-height: 1.3; }
+.pf-how .pf-steps span { color: #B9C5DE; font-size: 14px; line-height: 1.45; }
+/* simpler tip cards on the homepage: edge only; chance, bookmaker % and fair price stay on the Tips page */
+body[data-page="home"] #next-tips .acca-chip, body[data-page="home"] #next-tips .vc-line, body[data-page="home"] #next-tips .vcheck, body[data-page="home"] #nap .vc-line, body[data-page="home"] #nap .vcheck { display: none !important; }
+body[data-page="home"] .ls-boxes { display: none !important; }
+/* Free v Pro */
+.fvp { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.fvp-c { background: #fff; border-radius: 14px; padding: 18px 20px; border-top: 5px solid #8E9AB0; box-shadow: 0 1px 2px rgba(14,22,48,.06), 0 0 0 1px #E3E8F1; }
+.fvp-c.fvp-pro { border-top-color: #D99A00; }
+.fvp-k { margin: 0 0 4px; font-weight: 800; font-size: 20px; color: #0E1630; }
+.fvp-line { margin: 0 0 12px; color: #33415E; font-size: 15px; line-height: 1.45; }
+.fvp-n { margin: 0; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.fvp-n b { font-size: 26px; } .fvp-n span { color: #5A6782; font-size: 14px; }
+.fvp-cta { display: inline-block; margin-top: 12px; font-weight: 800; color: #0E1630; background: #FFC629; padding: 8px 14px; border-radius: 9px; text-decoration: none; }
+@media (max-width: 700px) { .fvp { grid-template-columns: 1fr; } }
+.nap-home .htips.one { max-width: 520px; }
+body[data-page="home"] #glance-chart svg { max-height: 300px; }
+.hl-grid.hl4 { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+.hl-grid.hl3 { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+@media (max-width: 700px) { .hl-grid.hl4 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } .hl-grid.hl3 { grid-template-columns: 1fr !important; } }
+/* Meisters page: four Meister cards instead of the table (Keith 29 Nov) */
+.mcards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.mcard { display: block; text-decoration: none; color: inherit; background: #fff; border-radius: 14px; padding: 16px 18px; border-top: 5px solid var(--mc); box-shadow: 0 1px 2px rgba(14,22,48,.06), 0 0 0 1px #E3E8F1; }
+.mcard:hover { box-shadow: 0 4px 14px rgba(14,22,48,.10), 0 0 0 1px #D3DAE8; }
+.mcard .mc-code { display: inline-block; background: var(--mc); color: #fff; font-weight: 800; font-size: 12px; letter-spacing: .04em; padding: 2px 8px; border-radius: 6px; }
+.mcard h3 { margin: 8px 0 2px; font-size: 18px; color: #0E1630; }
+.mcard .mc-what { margin: 0 0 10px; color: #5A6782; font-size: 13.5px; line-height: 1.4; min-height: 38px; }
+.mcard .mc-pts { margin: 0; font-size: 24px; font-weight: 800; }
+.mcard .mc-sub { margin: 2px 0 0; color: #5A6782; font-size: 13px; }
+.mcard .mc-go { display: inline-block; margin-top: 10px; font-weight: 700; color: #1A4FD6; font-size: 14px; }
+@media (max-width: 900px) { .mcards { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 480px) { .mcards { grid-template-columns: 1fr; } }
+@media (min-width: 901px) { .score-grid:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } }
+body[data-page="meisters"] #m-tabs { display: none; }
+.mcard.on { box-shadow: 0 0 0 2px var(--mc), 0 6px 18px rgba(14,22,48,.10); background: #FBFCFE; }
+.mcard.on .mc-go { color: #0E1630; }
+body .avatar.cruncher { background: #0E8C84 !important; color: #fff !important; }
+@media (max-width: 760px) { body[data-page="home"] #fvp { order: 6; } .pf-how .pf-steps span { display: none; } .pf-how .pf-steps { gap: 8px; margin-bottom: 8px; } .pf-how .pf-steps b { font-size: 15px; } .pf-how .pf-steps li::before { width: 24px; height: 24px; font-size: 13px; } .pf-how .pf-steps li { grid-template-columns: 28px 1fr; align-items: center; } }
+.ptt tr.ptt-m th, .ptt tr.ptt-m td { border-top: 2px solid #D3DAE8; font-weight: 700; }
+.ptt tr.ptt-t th { padding-left: 28px; font-weight: 500; color: #33415E; }
+.ptt-f { display: inline-flex; gap: 2px; vertical-align: middle; }
+.ptt-f i { width: 8px; height: 14px; border-radius: 2px; display: inline-block; }
+.ptt-f i.w { background: #6CB33F; } .ptt-f i.l { background: #D9534F; }
