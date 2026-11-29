@@ -442,3 +442,6 @@ body .avatar.cruncher { background: #0E8C84 !important; color: #fff !important; 
 .ptt-f { display: inline-flex; gap: 2px; vertical-align: middle; }
 .ptt-f i { width: 8px; height: 14px; border-radius: 2px; display: inline-block; }
 .ptt-f i.w { background: #6CB33F; } .ptt-f i.l { background: #D9534F; }
+/* Keith 29 Nov 15:30: country tag on every horse - neutral slate, same family as the sport tags */
+.sec-tag.ctry { --sec-c: #7D88A0; background: #F1F3F7; color: #33415E; letter-spacing: .04em; }
+.sec-tag.ctry b { font-weight: 800; }

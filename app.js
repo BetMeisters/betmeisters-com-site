@@ -350,11 +350,22 @@
     var k = t.sport === "Football" ? "F" : t.sport === "Horse racing" ? "R" : t.sport === "Tennis" ? "T" : t.sport === "Basketball" ? "B" : /(^|\u00b7 )(NBA|NHL|NFL|MLB|NCAA|WNBA)/.test(t.comp || "") ? "U" : "O"; /* Owner 7 Nov 08:49: US sports is its own category */
     return SEC_PRE[t.meister] + k;
   }
+  /* Keith 29 Nov 15:30: country tag on EVERY horse (UK / IRE / FR); neutral grey like the sport tags. t.country is set at publish
+     from the racecard region; older tips are worked out from the course. */
+  var IRE_COURSES = /^(fairyhouse|punchestown|leopardstown|navan|naas|cork|limerick|gowran|thurles|clonmel|down royal|downpatrick|dundalk|tipperary|wexford|tramore|galway|listowel|killarney|ballinrobe|bellewstown|curragh|the curragh|roscommon|sligo|kilbeggan|laytown)/i;
+  var FR_COURSES = /^(auteuil|longchamp|chantilly|deauville|saint-cloud|st cloud|pau|compiegne|fontainebleau|vincennes|lyon|cagnes|toulouse|marseille|enghien|clairefontaine|strasbourg|maisons-laffitte|le lion|angers|nantes|bordeaux|vichy|dax|chateaubriant|craon|mauquenchy|pornichet|salon)/i;
+  function ctryOf(t) {
+    if (!t || !/racing/i.test(t.sport || "")) return "";
+    if (t.country) return t.country;
+    var c = String(t.comp || t.event || "").trim();
+    return IRE_COURSES.test(c) ? "Ireland" : FR_COURSES.test(c) || /\(FR\)/.test(c) ? "France" : "UK";
+  }
+  function ctryTag(t) { var c = ctryOf(t); if (!c) return ""; var k = c === "Ireland" ? "IRE" : c === "France" ? "FR" : "UK"; return '<span class="sec-tag ctry" title="Racing in ' + esc(c) + '"><b>' + k + "</b></span>"; }
   function secTag(t) {
     if (t.phase !== 2) return "";
     var c = secOf(t); if (!c) return "";
     var k = t.sport === "Esports" ? "E" : c.slice(-1);
-    return '<span class="sec-tag sec-' + k + '" title="' + esc(c) + ": " + esc(meisterById(t.meister).name) + ", " + SEC_SPORT[k] + '">' + (window.BM_PUBLIC ? "" : "<b>" + esc(c) + "</b>") + SEC_SPORT[k] + "</span>" + (t.usTag ? '<span class="sec-tag sec-U us-tag" title="Also counts as a US game"><b>US</b></span>' : "");
+    return '<span class="sec-tag sec-' + k + '" title="' + esc(c) + ": " + esc(meisterById(t.meister).name) + ", " + SEC_SPORT[k] + '">' + (window.BM_PUBLIC ? "" : "<b>" + esc(c) + "</b>") + SEC_SPORT[k] + "</span>" + (t.usTag ? '<span class="sec-tag sec-U us-tag" title="Also counts as a US game"><b>US</b></span>' : "") + ctryTag(t);
   }
   function whoTag(id) {
     var m = meisterById(id);
