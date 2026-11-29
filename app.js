@@ -1335,8 +1335,8 @@
       grp("NCMR", MCOLOR.ncmr, "NCM Racing Meister only", "The Number Cruncher's horse racing, as its own Meister. Its record starts on 19 November, with the exchange method.") +
       '<div class="score-grid g4">' +
       meisterCard("ncmr") +
-      SC("NCMR Pro", NR(function (t) { return t.tier === "pro"; }), { tier: "pro", color: MPF.ncmr[0], sub: "Racing Pro tips" }) +
-      SC("NCMR Free", NR(function (t) { return t.tier !== "pro"; }), { tier: "free", color: MPF.ncmr[1], sub: "Racing Free tips" }) +
+      SC("NCMR Pro", NR(function (t) { return t.tier === "pro"; }), { tier: "pro", color: MPF.ncmr[0], sub: "Edge 7%+, 2+ bookmakers (from 29 Nov)" }) +
+      SC("NCMR Free", NR(function (t) { return t.tier !== "pro"; }), { tier: "free", color: MPF.ncmr[1], sub: "All other racing tips" }) +
       /* Owner 26 Nov 10:01: four boxes per Meister (Meister, Pro, Free + one); the racing NAP takes the fourth box (shown even before its first result) */
       scoreCard("Racing NAP", NR(function (t) { return t.nap; }), { tier: "nap", sub: "1.5 pt, racing only, from 26 Nov" }) +
       endG() +
@@ -1905,8 +1905,8 @@
         var sportCards = function (keys) { return keys.map(function (k) { return C(SPORTN[k] + " \u00b7 " + MCODE[m.id], function (t) { return sportK(t) === k; }, { color: SPORTC[k], sub: m.name + ", " + (/^(US|eS)/.test(SPORTN[k]) ? SPORTN[k] : SPORTN[k].toLowerCase()) }); }).join(""); };
         var cards = m.id === "ncmr" ?
           C("Racing NAP", function (t) { return t.nap; }, { tier: "nap", sub: "When one qualifies" }) +
-          C("NCMR Pro", function (t) { return t.tier === "pro"; }, { tier: "pro", color: MPF.ncmr[0], sub: "Racing Pro tips" }) +
-          C("NCMR Free", function (t) { return t.tier !== "pro"; }, { tier: "free", color: MPF.ncmr[1], sub: "Racing Free tips" }) +
+          C("NCMR Pro", function (t) { return t.tier === "pro"; }, { tier: "pro", color: MPF.ncmr[0], sub: "Edge 7%+, 2+ bookmakers (from 29 Nov)" }) +
+          C("NCMR Free", function (t) { return t.tier !== "pro"; }, { tier: "free", color: MPF.ncmr[1], sub: "All other racing tips" }) +
           C("1\u20132 h before", function (t) { return lead(t) < 120; }, { color: SPORTC.R, sub: "Published 1 to 2 hours before the off" }) +
           C("2\u20134 h before", function (t) { return lead(t) >= 120; }, { color: SPORTC.R, sub: "Published 2 to 4 hours before the off" })
           : m.id === "ncmp" ?
