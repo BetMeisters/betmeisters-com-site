@@ -46,7 +46,12 @@
      becomes a tip of meister "combo" here (data.js and the Ledger keep them in BM.COMBOS / the Combos sheets): price = the legs multiplied,
      chance = the leg chances multiplied, result from the legs, start = the first leg. It counts in every list, total, page and box like any Meister.
      Owner 25 Nov 10:53: the Racing Combo Meister (rcm) is merged into the Combo Meister: racing combos are CM tips too (racing keeps its own leg rules). */
-  BM.COMBOS_CM = (BM.COMBOS || []).filter(function (a) { return a.legs && a.legs.length >= 2 && !a.hidden; });
+  /* Keith 29 Nov 12:36: the Combo Meister is renamed the Doubles Meister (DM; internal id "combo" and the page URL kept). TREBLES are taken off the site,
+     exactly as accas went to BM.ACCAS_AM: every treble (settled and open) stays in data.js, the Ledger and 'Combo legs' (open ones settled there as normal)
+     but is never shown or counted on the site again. Nothing on a treble is edited. Doubles only from here on. */
+  BM.COMBOS_TREBLES = (BM.COMBOS || []).filter(function (a) { return a.legs && a.legs.length >= 3; }); BM.COMBOS_TREBLES.forEach(function (a) { a.meisterRetired = "treble"; });
+  BM.COMBOS = (BM.COMBOS || []).filter(function (a) { return !(a.legs && a.legs.length >= 3); });
+  BM.COMBOS_CM = (BM.COMBOS || []).filter(function (a) { return a.legs && a.legs.length === 2 && !a.hidden; });
   BM.COMBOS_CM.forEach(function (a) {
     var L = a.legs.slice().sort(function (x, y) { return new Date(x.start) - new Date(y.start); });
     var P = L.reduce(function (m, l) { return m * l.price; }, 1), C = L.reduce(function (m, l) { return m * (l.chance || 0); }, 1);
@@ -82,8 +87,8 @@
   function hasAccess(meisterId) { return access === "full" || access === "sub:" + meisterId; }
   var TIER_COLOR = { free: "#3ECFC6", pro: "#FFC629", nap: "#FF6B3D", hnap: "#5B8CFF", value: "#A9BDFF", special: "#D4EE3C", propick: "#B48CFF", premium: "#4DA3FF", mm: "#8B95A8" };
   var MCOLOR = { combo: "#2196D3", ncmp: "#6B46C1", tomret: "#9AA3B5", ncmrold: "#9AA3B5", tomold: "#9AA3B5", meister: "#D99A00", cruncher: "#119C93", ncmr: "#B5651D", margins: "#5B74D6", removed: "#7A8396", close: "#9A6BD1" };
-  var MSHORT = { combo: "Combo Meister", ncmp: "NCM Premium Events", tomret: "The Original Meister (TOM, retired)", ncmrold: "NCM Racing Old (NCMROLD, retired)", tomold: "AI Hybrid TOM (AHT, retired)", meister: "The Original Meister", cruncher: "Number Cruncher Meister", ncmr: "NCM Racing Meister", margins: "Fine Margins Meister", removed: "The Drift Meister", close: "The Close Meister" };
-  var MSUB = { combo: "Doubles and trebles with edge · own record", ncmp: "Big games, small edges · always positive · own record", meister: "The Original Meister's own tips", cruncher: "AI-assisted · stats and maths · best taken early", ncmr: "Number Cruncher racing · exchange method · own record", margins: "Edge of +2% to +5%", removed: "Withdrawn tips: shortened (old rule) or drifted", close: "Near misses, notional 0.5 pt" };
+  var MSHORT = { combo: "Doubles Meister", ncmp: "NCM Premium Events", tomret: "The Original Meister (TOM, retired)", ncmrold: "NCM Racing Old (NCMROLD, retired)", tomold: "AI Hybrid TOM (AHT, retired)", meister: "The Original Meister", cruncher: "Number Cruncher Meister", ncmr: "NCM Racing Meister", margins: "Fine Margins Meister", removed: "The Drift Meister", close: "The Close Meister" };
+  var MSUB = { combo: "Doubles with edge · own record", ncmp: "Big games, small edges · always positive · own record", meister: "The Original Meister's own tips", cruncher: "AI-assisted · stats and maths · best taken early", ncmr: "Number Cruncher racing · exchange method · own record", margins: "Edge of +2% to +5%", removed: "Withdrawn tips: shortened (old rule) or drifted", close: "Near misses, notional 0.5 pt" };
   var CM = { id: "close", name: "The Close Meister", short: "The Close Meister", initials: "CM" };
   function meisterById(id) { for (var i = 0; i < MEISTERS.length; i++) if (MEISTERS[i].id === id) return MEISTERS[i]; if (id === "close") return CM; return { name: id, initials: "?", id: id }; }
 
@@ -262,7 +267,7 @@
   function comboLiveRow(a) {
     var now = Date.now(), P = a.legs.reduce(function (m, l) { return m * l.price; }, 1);
     var won = a.legs.filter(function (l) { return /won|void/.test(l.result || ""); }).length, playing = a.legs.filter(function (l) { return (!l.result || l.result === "open") && new Date(l.start).getTime() <= now; }).length, toCome = a.legs.filter(function (l) { return new Date(l.start).getTime() > now; }).length;
-    return '<a class="ip-acca ip-combo" href="/tips#' + esc(a.id) + '"><span class="live-dot" aria-hidden="true"></span><span class="ip-a-t"><b>' + (a.legs.length === 2 ? "Double" : "Treble") + " @ " + accaOdds(P) + '</b><small>' + won + " landed · " + playing + " in play · " + toCome + " to come · still alive</small></span>" + '<span class="badge combo' + (isOCM(a) ? " tom" : "") + '" title="' + (isOCM(a) ? "Original Combo Meister" : "Combo Meister") + '">' + (isOCM(a) ? "OC" : "CM") + '</span><span class="ip-a-go">Every leg →</span></a>';
+    return '<a class="ip-acca ip-combo" href="/tips#' + esc(a.id) + '"><span class="live-dot" aria-hidden="true"></span><span class="ip-a-t"><b>' + (a.legs.length === 2 ? "Double" : "Treble") + " @ " + accaOdds(P) + '</b><small>' + won + " landed · " + playing + " in play · " + toCome + " to come · still alive</small></span>" + '<span class="badge combo' + (isOCM(a) ? " tom" : "") + '" title="' + (isOCM(a) ? "Original Combo Meister" : "Doubles Meister") + '">' + (isOCM(a) ? "OC" : "DM") + '</span><span class="ip-a-go">Every leg →</span></a>';
   }
   function accaLiveRow(a) {
     var now = Date.now(), P = a.legs.reduce(function (m, l) { return m * l.price; }, 1);
@@ -281,7 +286,7 @@
     /* Owner 12 Nov 12:45: nothing vanishes between the off and the result; the home strip shows the first few and expands in place */
     var tipsH = l.length ? (max && l.length > max ? inPlayList(l.slice(0, max)) + '<div class="ip-rest" hidden>' + inPlayList(l.slice(max)) + '</div><button type="button" class="inplay-more ip-toggle">Show all ' + l.length + " tips in play ▾</button>" : inPlayList(l)) : "";
     var accH = A.length ? '<div class="ip-accas"><p class="ip-sub">Accas in play · ' + A.length + "</p>" + A.map(accaLiveRow).join("") + "</div>" : "";
-    var cmbH = C.length ? '<div class="ip-accas ip-combos"><p class="ip-sub">Combos in play · ' + C.length + "</p>" + C.map(comboLiveRow).join("") + "</div>" : "";
+    var cmbH = C.length ? '<div class="ip-accas ip-combos"><p class="ip-sub">Doubles in play · ' + C.length + "</p>" + C.map(comboLiveRow).join("") + "</div>" : "";
     if (multi && l.length) tipsH = '<p class="ip-sub ip-sub-tips">Tips in play · ' + l.length + "</p>" + tipsH;
     el.innerHTML = tipsH + cmbH + accH;
     var tg = el.querySelector(".ip-toggle");
@@ -295,7 +300,7 @@
 
   /* ---------- shared bits ---------- */
   /* Owner 20 Nov 09:34: NCM is the product we sell, so NCM tips say NCM Free / NCM Pro; TOM tips stay Free */
-  function tierWord(t) { var w = t.tier === "pro" ? "Pro" : "Free"; return t.meister === "cruncher" ? "NCM " + w : t.meister === "ncmr" ? "NCMR " + w : t.meister === "ncmp" ? "NCMP " + w : t.meister === "combo" ? "Combo" : w; }
+  function tierWord(t) { var w = t.tier === "pro" ? "Pro" : "Free"; return t.meister === "cruncher" ? "NCM " + w : t.meister === "ncmr" ? "NCMR " + w : t.meister === "ncmp" ? "NCMP " + w : t.meister === "combo" ? "Double" : w; }
   function tierPills(t) {
     var h = '<span class="tier ' + t.tier + (t.meister === "ncmr" ? " ncmr" : t.meister === "ncmp" ? " ncmp" : t.meister === "combo" ? " combo" : "") + '">' + miniShield() + tierWord(t) + "</span>";
     if (t.nap) h += ' <span class="tier nap">' + miniShield() + "NAP</span>";
@@ -607,8 +612,8 @@
     return '<li><span class="res ' + (LEG_RES[r] || "open") + '">' + esc(r.replace("-", " ")) + '</span><div style="min-width:0"><span class="sel">' + esc(l.sel) + '</span><span class="sub">' + esc(l.event) + " · " + fmtTime(l.start).eat + " UK" + (l.score ? " · " + esc(l.score) : "") + '</span></div><span class="num">' + fmtOdds(l.price) + '<small class="leg-edge ' + cls(l.price * l.chance - 1) + '">edge ' + pct(l.price * l.chance - 1, true) + '</small><small class="sub">chance ' + Math.round(l.chance * 100) + "%</small></span></li>";
   }
   function accaWho(a) { /* Owner 21 Nov 02:30: every combo/acca card names its Meister */
-    var W = { combo: ["Combo Meister", "#0E7FB8"], tom: ["Original Combo Meister", "#D99A00"], rcm: ["Racing Combo Meister", "#B5651D"] };
-    var w = /^ACCA-/.test(a.id || "") ? (a.meister === "tom" || a.meister === "meister" ? ["Original Acca Meister", "#D99A00"] : ["Acca Meister", "#5B74D6"]) : (W[a.meister] || ["Combo Meister", "#0E7FB8"]); /* Owner 23 Nov: OAM accas named correctly */
+    var W = { combo: ["Doubles Meister", "#0E7FB8"], tom: ["Original Combo Meister", "#D99A00"], rcm: ["Racing Combo Meister", "#B5651D"] };
+    var w = /^ACCA-/.test(a.id || "") ? (a.meister === "tom" || a.meister === "meister" ? ["Original Acca Meister", "#D99A00"] : ["Acca Meister", "#5B74D6"]) : (W[a.meister] || ["Doubles Meister", "#0E7FB8"]); /* Owner 23 Nov: OAM accas named correctly */
     return '<span class="acca-who" style="color:' + w[1] + '"><span class="mdot" style="background:' + w[1] + '"></span>' + w[0] + '</span>';
   }
   function accaList(list, extraCls, slotLabel) {
@@ -725,7 +730,7 @@
     return '<footer class="foot"><div class="wrap"><div class="foot-grid"><div>' + brand() +
       '<p>Independent tips from the Number Cruncher Meisters: every tip priced against the sharp market, and only tipped when the price has an edge. Every tip is published before the event, priced, and kept on the record whether it wins or loses.</p><p class="foot-contact">Contact: <a href="mailto:tom@betmeisters.com">tom@betmeisters.com</a></p><div class="foot-follow"><span>Follow us</span><a href="https://x.com/TheBetMeisters" target="_blank" rel="noopener" aria-label="BetMeisters on X"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M18.9 2H22l-6.8 7.8L23 22h-6.2l-4.8-6.3L6.4 22H3.3l7.3-8.3L1 2h6.3l4.4 5.8L18.9 2zm-1.1 18h1.7L6.3 3.9H4.5L17.8 20z"/></svg><b>X</b></a><a href="https://www.youtube.com/channel/UCr1opmSykVQ3hsCgVbYBMqA" target="_blank" rel="noopener" aria-label="BetMeisters on YouTube"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9l5.8 3.1-5.8 3.1z"/></svg><b>YouTube</b></a></div></div>' +
       '<div><h4>Tips</h4><ul><li><a href="/tips">All open tips</a></li><li><a href="/tips#nap">NAP of the day</a></li><li><a href="/non-runners">Non-runners today</a></li><li><a href="/results">Results & record</a></li><li><a href="/performance">Performance</a></li></ul></div>' +
-      '<div><h4>BetMeisters</h4><ul><li><a href="/meisters">The Meisters</a></li><li><a href="/meisters#combo">Combo Meister</a></li><li><a href="/article-price-first">How we price a tip</a></li>' + (window.BM_PUBLIC ? '<li><a href="/privacy">Privacy and cookies</a></li><li><a href="#" onclick="window.bmCookies&&window.bmCookies();return false">Cookie settings</a></li>' : '') + '</ul></div>' +
+      '<div><h4>BetMeisters</h4><ul><li><a href="/meisters">The Meisters</a></li><li><a href="/meisters#combo">Doubles Meister</a></li><li><a href="/article-price-first">How we price a tip</a></li>' + (window.BM_PUBLIC ? '<li><a href="/privacy">Privacy and cookies</a></li><li><a href="#" onclick="window.bmCookies&&window.bmCookies();return false">Cookie settings</a></li>' : '') + '</ul></div>' +
       '' + (window.BM_MERGE ? '<div class="foot-rev"><h4>News</h4><ul><li><a href="/news/">News home</a></li><li><a href="/news/previews.html">Previews</a></li><li><a href="/news/guides.html">Guides</a></li></ul></div><div class="foot-rev"><h4>Reviews</h4><ul><li><a href="/news/bookie-reviews.html">Bookmaker reviews</a></li><li><a href="/news/which-uk-bookmaker-has-the-best-odds.html">Best odds index</a></li><li><a href="/news/how-we-score.html">How we score</a></li><li><a href="https://docs.google.com/forms/d/e/1FAIpQLSeefz8GJgWK0Nay8UJoVZfAM_P7JVHZBPhp-Wxxow_Vs_21cg/viewform" target="_blank" rel="noopener">Founders\u2019 places</a></li></ul></div><div class="foot-rev"><h4>Tips by sport</h4><ul><li><a href="/football-tips">Football</a></li><li><a href="/horse-racing-tips">Horse racing</a></li><li><a href="/tennis-tips">Tennis</a></li><li><a href="/basketball-tips">Basketball</a></li><li><a href="/nfl-tips">NFL</a></li><li><a href="/ice-hockey-tips">Ice hockey</a></li><li><a href="/darts-tips">Darts</a></li><li><a href="/snooker-tips">Snooker</a></li></ul></div>' : '<div class="foot-rev"><h4>BetMeisters.news</h4><ul><li><a href="' + esc((BM.NEWSFEED && BM.NEWSFEED.base) || "#") + '" target="_blank" rel="noopener">News, previews and guides ↗</a></li><li><a href="' + esc((BM.NEWSFEED && BM.NEWSFEED.base) || "#") + '" target="_blank" rel="noopener">Bookmaker reviews ↗</a></li></ul></div>') + '</div>' +
       '<div class="rg-box"><span class="age">18+</span><p>Only bet what you can afford to lose. Our tips are opinions, not guarantees, and past results do not predict future ones. If gambling stops being fun, get free, confidential help from <a href="https://www.gambleaware.org/" target="_blank" rel="noopener">GambleAware.org</a> or the National Gambling Helpline on <span class="mono">0808 8020 133</span> (UK).</p></div>' +
       '<div class="foot-small"><span>© 2026 BetMeisters.</span><span>' + (window.BM_PUBLIC ? "Times shown in UK time (GMT/BST), with your local time alongside if you are outside the UK." : "Times shown in UK time (GMT/BST), with your local time alongside if you are outside the UK.") + '</span><span>Contact <a href="mailto:tom@betmeisters.com">tom@betmeisters.com</a></span></div></div></footer>';
@@ -958,15 +963,15 @@
         if (!isC(x) && isT(x)) return '<div class="acca-hd"><span class="shield">' + shield(ACCA_COL) + '</span><p class="hc-label">OAM ' + x.legs.length + '-fold<small>' + dlOf(x) + ' \u00b7 Original Acca Meister \u00b7 not tips</small></p><a class="who hc-who" href="/acca#' + esc(x.id) + '"><span class="badge acca tom" title="Original Acca Meister">OA</span></a></div>'; /* Owner 22 Nov 19:30 */
         if (!isC(x)) { var sl = SLOTS.filter(function (z) { return x.legs.length >= z[1] && x.legs.length <= z[2]; })[0];
           return '<div class="acca-hd"><span class="shield">' + shield(ACCA_COL) + '</span><p class="hc-label">' + (sl ? sl[0] : "Acca") + '<small>' + dlOf(x) + ' \u00b7 ' + x.legs.length + ' legs \u00b7 not tips</small></p><a class="who hc-who" href="/acca#' + esc(x.id) + '"><span class="badge acca" title="Acca Meister">AM</span></a></div>'; }
-        return '<div class="acca-hd"><span class="shield">' + shield("#7FD3FF") + '</span><p class="hc-label">' + esc(x.title) + '<small>' + dlOf(x) + " \u00b7 " + (isT(x) ? "Original Combo Meister" : "Combo Meister") + '</small></p><a class="who hc-who" href="/tips#' + esc(x.id) + '"><span class="badge acca combo' + (isT(x) ? " tom" : "") + '" title="' + (isT(x) ? "Original Combo Meister" : "Combo Meister") + '">' + (isT(x) ? "OC" : "CM") + "</span></a></div>"; };
+        return '<div class="acca-hd"><span class="shield">' + shield("#7FD3FF") + '</span><p class="hc-label">' + esc(x.title) + '<small>' + dlOf(x) + " \u00b7 " + (isT(x) ? "Original Combo Meister" : "Doubles Meister") + '</small></p><a class="who hc-who" href="/tips#' + esc(x.id) + '"><span class="badge acca combo' + (isT(x) ? " tom" : "") + '" title="' + (isT(x) ? "Original Combo Meister" : "Doubles Meister") + '">' + (isT(x) ? "OC" : "DM") + "</span></a></div>"; };
       var items = MX.map(function (x) {
         var h = accaList([x], "", labC).replace(/^<ul[^>]*>/, "").replace(/<\/ul>$/, "");
         if (isC(x)) h = h.split("/acca#").join("combo.html#").replace(/<span class="badge acca" title="Acca Meister">AM<\/span>/g, "");
         return h; }).join("");
-      cEl.innerHTML = MX.length ? '<section class="acca-home combo-home mixed-ca" aria-label="Combos and accas"><div class="sec-head acca-home-head"><div><p class="eyebrow">Not tips \u00b7 separate records</p><h2 class="sec-title">Combos &amp; Accas</h2></div><span class="more-pair"><a class="more" href="/tips">All combos (' + CL.length + ')</a><a class="more" href="/acca">All accas (' + AL.length + ')</a></span></div>' +
+      cEl.innerHTML = MX.length ? '<section class="acca-home combo-home mixed-ca" aria-label="Doubles"><div class="sec-head acca-home-head"><div><p class="eyebrow">Not tips \u00b7 separate records</p><h2 class="sec-title">Doubles</h2></div><span class="more-pair"><a class="more" href="/tips">All combos (' + CL.length + ')</a><a class="more" href="/acca">All accas (' + AL.length + ')</a></span></div>' +
           '<ul class="res-list acca-list two home-accas">' + items + "</ul></section>" +
           '<div class="home-bar">' + accaBar(MX, isC) + "</div>" :
-        '<div class="hero-none" style="border-top-color:#7FD3FF"><span class="shield">' + shield("#7FD3FF") + '</span><p><b>Combos</b><small>None to back right now. New ones are added at the next pass.</small></p><span class="more-pair"><a class="more" href="/tips">All combos</a><a class="more" href="/acca">All accas</a></span></div>';
+        '<div class="hero-none" style="border-top-color:#7FD3FF"><span class="shield">' + shield("#7FD3FF") + '</span><p><b>Doubles</b><small>None to back right now. New ones are added at the next pass.</small></p><span class="more-pair"><a class="more" href="/tips">All combos</a><a class="more" href="/acca">All accas</a></span></div>';
     }
   }
   function heroIds() { return heroPicks().map(function (g) { return g.list[0] && g.list[0].id; }).filter(Boolean); }
@@ -1002,7 +1007,7 @@
       var P = a.legs.reduce(function (m, l) { return m * l.price; }, 1), C = a.legs.reduce(function (m, l) { return m * l.chance; }, 1);
       var legs = a.legs.slice().sort(function (x, y) { return new Date(x.start) - new Date(y.start); });
       var cm = isCmb && isCmb(a);
-      var r = { lbl: (cm ? a.title : a.legs.length + "-fold acca") + " @ " + accaOdds(P), sub: (cm ? (a.meister === "tom" || a.meister === "meister" ? "Original Combo Meister" : "Combo Meister") : (a.meister === "tom" || a.meister === "meister") ? "Original Acca Meister" : "Acca Meister") + " · first leg " + fmtTime(legs[0].start).eat + " UK · our chance 1 in " + Math.round(1 / C).toLocaleString("en-GB"), event: esc(a.type), price: P, prob: C, edge: P * C - 1 };
+      var r = { lbl: (cm ? a.title : a.legs.length + "-fold acca") + " @ " + accaOdds(P), sub: (cm ? (a.meister === "tom" || a.meister === "meister" ? "Original Combo Meister" : "Doubles Meister") : (a.meister === "tom" || a.meister === "meister") ? "Original Acca Meister" : "Acca Meister") + " · first leg " + fmtTime(legs[0].start).eat + " UK · our chance 1 in " + Math.round(1 / C).toLocaleString("en-GB"), event: esc(a.type), price: P, prob: C, edge: P * C - 1 };
       rows.push(r);
       return '<div class="data-rows">' + priceRowHTML(r) + '</div><details class="dp-legs"><summary>Show the ' + legs.length + " legs</summary>" + '<div class="data-rows">' + legs.map(function (l) { return priceRowHTML({ lbl: esc(l.sel), sub: fmtTime(l.start).eat + " UK", event: l.event, price: l.price, prob: l.chance, edge: l.price * l.chance - 1 }); }).join("") + "</div></details>";
     }).join("");
@@ -1195,7 +1200,7 @@
     }).join("");
   }
   function filterBar(el, onChange) {
-    var tiers = [["all", "All tiers", null], ["free", "NCM Free", TIER_COLOR.free], ["pro", "NCM Pro", TIER_COLOR.pro], ["pfree", "NCMP Free", "#C9B6FF"], ["ppro", "NCMP Pro", "#6B46C1"], ["racing", "NCMR", "#B5651D"], ["combo", "Combo", "#2196D3"], ["nap", "NAP", TIER_COLOR.nap]]; /* Owner 26 Nov: Pro Picks and Meister Special filters retired */ /* Owner 20 Nov 20:21: Premium League filter */
+    var tiers = [["all", "All tiers", null], ["free", "NCM Free", TIER_COLOR.free], ["pro", "NCM Pro", TIER_COLOR.pro], ["pfree", "NCMP Free", "#C9B6FF"], ["ppro", "NCMP Pro", "#6B46C1"], ["racing", "NCMR", "#B5651D"], ["combo", "Doubles", "#2196D3"], ["nap", "NAP", TIER_COLOR.nap]]; /* Owner 26 Nov: Pro Picks and Meister Special filters retired */ /* Owner 20 Nov 20:21: Premium League filter */
     /* Owner 5 Nov 11:47: Phase 2 has three Meisters; the Drift and Close Meister and Best Value filters are gone (their records stay in the data) */
     if (["allwith", "removed", "close"].indexOf(filt.meister) >= 0) filt.meister = "all";
     if (filt.tier === "value") filt.tier = "all";
@@ -1222,13 +1227,13 @@
 
   /* ---------- Phase 2 views (rebuild, 6 Nov) ---------- */
   /* Owner 25 Nov 12:24: one short dated list, the same as 'About these numbers' on the Performance page */
-  var CHANGE_NOTE = '<p class="change-note"><b>5 November:</b> the record starts. Every tip is published before the start with its price and stake, and stays on the record.<br><b>10 November:</b> AI tips published 5 to 9 November under TOM moved to the Number Cruncher. No result, price or stake changed; only the Meister label.<br><b>16 November:</b> the Combo Meister starts as a trial.<br><b>19 November:</b> the NCM Racing Meister starts its own record, with the exchange method; earlier racing tips stay in the full record.<br><b>25 November:</b> The Original Meister (TOM) and the Acca Meister retire; their tips, combos and accas stay in our full ledger and are left out of these numbers. TOM stays with us as a human voice. The Combo Meister becomes a full Meister and NCM Premium Events starts: four Meisters, the Number Cruncher first.</p>';
+  var CHANGE_NOTE = '<p class="change-note"><b>5 November:</b> the record starts. Every tip is published before the start with its price and stake, and stays on the record.<br><b>10 November:</b> AI tips published 5 to 9 November under TOM moved to the Number Cruncher. No result, price or stake changed; only the Meister label.<br><b>16 November:</b> the Combo Meister (now the Doubles Meister) starts as a trial.<br><b>19 November:</b> the NCM Racing Meister starts its own record, with the exchange method; earlier racing tips stay in the full record.<br><b>25 November:</b> The Original Meister (TOM) and the Acca Meister retire; their tips, combos and accas stay in our full ledger and are left out of these numbers. TOM stays with us as a human voice. The Combo Meister becomes a full Meister and NCM Premium Events starts: four Meisters, the Number Cruncher first.<br><b>29 November:</b> the Combo Meister is renamed the Doubles Meister and sells doubles only. Trebles are taken off the site (kept in our private records, never deleted or edited); every Doubles Meister figure here is doubles only.</p>';
   var P2M = ["cruncher", "ncmp", "ncmr", "combo"]; /* Owner 25 Nov 10:46: Combo Meister joins as the 4th Meister */ /* Owner 25 Nov 09:50: NCM Premium Events, own record, in site totals */ /* Owner 25 Nov: TOM retired */ /* Owner 20 Nov 10:53: NCM Racing Meister, own record, still in site totals */ /* Owner 9 Nov 08:15: Fine Margins retired; its tips stay in the site totals and the data, but it has no lines, cards, charts or open-tip rows of its own */
   var SPORTC = { F: "#2E9E5B", R: "#B5651D", T: "#B8A200", B: "#FF8A00", U: "#C8102E", O: "#8A5CD1", E: "#0E9AA7" };
   var SPK = ["F", "R", "T", "B", "U", "O", "E"]; /* Owner 10 Nov 08:57: basketball is its own sport; NBA and college games also carry a US tag */ /* Owner 8 Nov 19:11: eSports is its own sport */
   var SPORTN = { F: "Football", R: "Racing", T: "Tennis", B: "Basketball", U: "US sports", O: "Other sports", E: "eSports" };
   var SPORTDASH = { F: "", R: "7 4", T: "2 4", O: "10 3 2 3" };
-  var MCODE = { combo: "CM", ncmp: "NCMP", tomret: "TOM", ncmrold: "NCMROLD", tomold: "AHT", meister: "TOM", cruncher: "NCM", ncmr: "NCMR", margins: "FMM" };
+  var MCODE = { combo: "DM", ncmp: "NCMP", tomret: "TOM", ncmrold: "NCMROLD", tomold: "AHT", meister: "TOM", cruncher: "NCM", ncmr: "NCMR", margins: "FMM" };
   function p2() { return TIPS.filter(function (t) { return isP2(t) && !isRemoved(t) && !isRetired(t); }); } /* Owner 16 Nov 07:41: every total counts LIVE Meisters only (retired FMM left out everywhere) */
   function p2Set() { return p2().filter(function (t) { return t.result !== "open"; }).sort(byStart); }
   function sportK(t) { if (t.sport === "Esports") return "E"; var c = secOf(t); return c ? c.slice(-1) : "O"; }
@@ -1332,11 +1337,10 @@
       /* Owner 26 Nov 10:01: four boxes per Meister (Meister, Pro, Free + one); the racing NAP takes the fourth box (shown even before its first result) */
       scoreCard("Racing NAP", NR(function (t) { return t.nap; }), { tier: "nap", sub: "1.5 pt, racing only, from 26 Nov" }) +
       endG() +
-      grp("CM", MCOLOR.combo, "Combo Meister only", "Doubles and trebles, every leg priced above our fair price. A separate trial from 16 November, a full Meister from 25 November.") +
+      grp("DM", MCOLOR.combo, "Doubles Meister only", "Doubles, every leg priced above our fair price. A separate trial from 16 November, a full Meister from 25 November; doubles only from 29 November.") +
       '<div class="score-grid g4">' +
       meisterCard("combo") +
       SC("Doubles", L.filter(function (t) { return t.meister === "combo" && t.legs && t.legs.length === 2; }), { color: "#2196D3", sub: "Two-leg combos, 1 point" }) +
-      SC("Trebles", L.filter(function (t) { return t.meister === "combo" && t.legs && t.legs.length === 3; }), { color: "#2196D3", sub: "Three-leg combos, half a point" }) +
       SC("Football combos", L.filter(function (t) { return t.meister === "combo" && t.sport === "Football"; }), { color: SPORTC.F, sub: "Every leg football" }) +
       endG() +
       /* Owner 26 Nov 10:01: "From any Meister" group removed with Meister Specials */
@@ -1458,7 +1462,7 @@
       (CT.length ? (function () { var bt = CT.filter(function (t) { return t.close < t.price; }).length; return '<p class="cs2-main" style="margin-top:10px">TOM beat the closing price on <b>' + bt + " of " + CT.length + "</b> tips (" + Math.round(bt / CT.length * 100) + "%), by <b>" + fmt(av(CT)) + "</b> on average.</p>"; })() : "");
   }
   /* Owner 25 Nov 11:28: homepage preview (home-new.html): compact proof strip split with the lead story, Meisters at a glance, made v expected */
-  var GL_NAME = { cruncher: "Number Cruncher", ncmp: "Premium Events", ncmr: "Racing", combo: "Combo Meister" };
+  var GL_NAME = { cruncher: "Number Cruncher", ncmp: "Premium Events", ncmr: "Racing", combo: "Doubles Meister" };
   function glanceFig(list) {
     var S = list.filter(function (t) { return t.result !== "open"; }), m = measures(S), wk = Date.now() - 7 * 864e5, p7 = 0, n7 = 0;
     S.forEach(function (t) { if (new Date(t.start).getTime() >= wk) { p7 += profit(t); n7++; } });
@@ -1609,7 +1613,7 @@
     S.forEach(function (t) { var k = pk(t); if (days.indexOf(k) < 0) days.push(k); });
     days.sort();
     var run = 0;
-    return '<div class="table-box"><table class="data"><thead><tr><th>Day played</th><th class="n">Tips</th><th class="n">Won–Lost</th><th class="n">NCM</th><th class="n">NCMP</th><th class="n">NCMR</th><th class="n">CM</th><th class="n">Day P/L</th><th class="n">Running</th></tr></thead><tbody>' +
+    return '<div class="table-box"><table class="data"><thead><tr><th>Day played</th><th class="n">Tips</th><th class="n">Won–Lost</th><th class="n">NCM</th><th class="n">NCMP</th><th class="n">NCMR</th><th class="n">DM</th><th class="n">Day P/L</th><th class="n">Running</th></tr></thead><tbody>' +
       days.map(function (k) { var l = S.filter(function (t) { return pk(t) === k; }), s = stats(l); run += s.profit;
         var by = function (id) { var p = 0; l.forEach(function (t) { if (t.meister === id) p += profit(t); }); return '<td class="n pts ' + cls(p) + '">' + pts(p) + "</td>"; };
         return "<tr><td>" + dayLabel(k) + '</td><td class="n">' + l.length + '</td><td class="n">' + s.won + "–" + s.lost + "</td>" + by("cruncher") + by("ncmp") + by("ncmr") + by("combo") + '<td class="n pts ' + cls(s.profit) + '"><b>' + pts(s.profit) + '</b></td><td class="n pts ' + cls(run) + '">' + pts(run) + "</td></tr>"; }).join("") +
@@ -1623,7 +1627,7 @@
       /* Owner 25 Nov 11:10: six boxes, each headed by the exact tier pill used on the tips, showing where today's card comes from */
       [["NCM Free", "free", "", function (t) { return t.meister === "cruncher" && t.tier !== "pro"; }], ["NCM Pro", "pro", "", function (t) { return t.meister === "cruncher" && t.tier === "pro"; }],
        ["NCMP Free", "free", " ncmp", function (t) { return t.meister === "ncmp" && t.tier !== "pro"; }], ["NCMP Pro", "pro", " ncmp", function (t) { return t.meister === "ncmp" && t.tier === "pro"; }],
-       ["NCMR", "pro", " ncmr", function (t) { return t.meister === "ncmr"; }], ["Combo", "combo", " combo", function (t) { return t.meister === "combo"; }]].map(function (b) {
+       ["NCMR", "pro", " ncmr", function (t) { return t.meister === "ncmr"; }], ["Doubles", "combo", " combo", function (t) { return t.meister === "combo"; }]].map(function (b) {
         return '<div class="ts-m"><p class="hl-label ts-mlab"><span class="tier ' + b[1] + b[2] + '">' + miniShield() + b[0] + '</span></p><p class="ts-big">' + c(b[3]) + "</p></div>"; }).join("") +
       /* Owner 22 Nov 13:51: shorter strip wording (no repeated 'today', voids shown) */
       /* Owner 20 Nov 11:06: NAP / Specials box removed (it only spaced the bar); with NCMR the bar is 8 boxes on one line */
@@ -1908,7 +1912,6 @@
           sportCards(["F", "B", "U", "T", "O"])
           : m.id === "combo" ?
           C("Doubles", function (t) { return t.legs && t.legs.length === 2; }, { color: MCOLOR.combo, sub: "Two-leg combos, 1 point" }) +
-          C("Trebles", function (t) { return t.legs && t.legs.length === 3; }, { color: MCOLOR.combo, sub: "Three-leg combos, half a point" }) +
           sportCards(["F", "R", "B", "T", "U", "O", "E"])
           : m.id === "meister" ?
           C("NAP \u00b7 TOM", function (t) { return t.humanNap; }, { tier: "hnap", sub: "TOM's NAP, from 19 Nov" }) +
