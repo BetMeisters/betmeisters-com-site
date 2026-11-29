@@ -287,8 +287,8 @@ table.glance.mve th, table.glance.mve td { padding: 8px 8px; }
 .form30 .mve-ck span { font-weight: 500; text-transform: none; letter-spacing: 0; margin-left: 6px; }
 .f30 { display: grid; grid-template-columns: repeat(30, minmax(0, 1fr)); gap: 3px; margin: 8px 0 6px; }
 .f30 i { display: block; height: 44px; border-radius: 3px; position: relative; overflow: hidden; }
-.f30 i::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 42%; background: var(--mc); border-top: 2px solid #fff; } /* Keith 29 Nov 13:34: Meister band taller, exact Pro/Free shade */
-.f30 i.w { background: #2E9E5B; } .f30 i.l { background: #D9534F; } .f30 i.v { background: #B8C0CF; }
+.f30 i::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 30%; background: var(--mc); border-top: 1px solid rgba(255,255,255,.55); } /* Keith 29 Nov 13:34: Meister band taller, exact Pro/Free shade */
+.f30 i.w { background: #6CB33F; } /* Keith 29 Nov 13:44 option C2: fresher win green in the form strip only, away from NCM teal */ .f30 i.l { background: #D9534F; } .f30 i.v { background: #B8C0CF; }
 .f30-sum { margin: 0; font-size: 14px; color: var(--ink-2); }
 @media (max-width: 560px) { .f30 { gap: 2px; } .f30 i { height: 34px; } }
 /* Owner 25 Nov 11:50: home preview news + reviews */
