@@ -62,7 +62,7 @@
     var CC = L.every(function (l) { return typeof l.closeChance === "number" && l.closeChance > 0; }) ? L.reduce(function (m, l) { return m * l.closeChance; }, 1) : null;
     var sports = {}; L.forEach(function (l) { sports[l.sport || "Football"] = 1; }); var sp = Object.keys(sports).length === 1 ? Object.keys(sports)[0] : "Multiple sports";
     BM.TIPS.push({ id: a.id, published: a.publishedAt || a.published || L[0].start, meister: "combo", phase: 2, combo: true, legs: L, comboRet: lost ? 0 : f,
-      tier: "combo", sport: sp, comp: L.map(function (l) { return l.comp || ""; }).join(" + "),
+      tier: (Math.round(P * 100) / 100 >= 4.5 ? "pro" : "free") /* Keith 29 Nov 12:56: DM Free = doubles under 4.50, DM Pro = 4.50+ */, sport: sp, comp: L.map(function (l) { return l.comp || ""; }).join(" + "),
       selection: L.length === 2 ? "Double" : "Treble",
       market: (L.length === 2 ? "Double" : "Treble") + " (" + L.length + " legs)", betType: "Multiple", event: L.map(function (l) { return l.sel + " (" + l.event + ")"; }).join(" + "),
       start: L[0].start, lastStart: L[L.length - 1].start, price: Math.round(P * 100) / 100, minPrice: null, prob: C, stake: a.stake || 1, bookie: "", result: res, note: a.note || "", nap: false, value: false, close: CC ? Math.round(1 / CC * 100) / 100 : null, closeChance: CC, clv: CC ? Math.round((P * CC - 1) * 10000) / 10000 : undefined });
@@ -300,7 +300,7 @@
 
   /* ---------- shared bits ---------- */
   /* Owner 20 Nov 09:34: NCM is the product we sell, so NCM tips say NCM Free / NCM Pro; TOM tips stay Free */
-  function tierWord(t) { var w = t.tier === "pro" ? "Pro" : "Free"; return t.meister === "cruncher" ? "NCM " + w : t.meister === "ncmr" ? "NCMR " + w : t.meister === "ncmp" ? "NCMP " + w : t.meister === "combo" ? "Double" : w; }
+  function tierWord(t) { var w = t.tier === "pro" ? "Pro" : "Free"; return t.meister === "cruncher" ? "NCM " + w : t.meister === "ncmr" ? "NCMR " + w : t.meister === "ncmp" ? "NCMP " + w : t.meister === "combo" ? "DM " + w : w; }
   function tierPills(t) {
     var h = '<span class="tier ' + t.tier + (t.meister === "ncmr" ? " ncmr" : t.meister === "ncmp" ? " ncmp" : t.meister === "combo" ? " combo" : "") + '">' + miniShield() + tierWord(t) + "</span>";
     if (t.nap) h += ' <span class="tier nap">' + miniShield() + "NAP</span>";
@@ -1200,7 +1200,7 @@
     }).join("");
   }
   function filterBar(el, onChange) {
-    var tiers = [["all", "All tiers", null], ["free", "NCM Free", TIER_COLOR.free], ["pro", "NCM Pro", TIER_COLOR.pro], ["pfree", "NCMP Free", "#C9B6FF"], ["ppro", "NCMP Pro", "#6B46C1"], ["racing", "NCMR", "#B5651D"], ["combo", "Doubles", "#2196D3"], ["nap", "NAP", TIER_COLOR.nap]]; /* Owner 26 Nov: Pro Picks and Meister Special filters retired */ /* Owner 20 Nov 20:21: Premium League filter */
+    var tiers = [["all", "All tiers", null], ["free", "NCM Free", TIER_COLOR.free], ["pro", "NCM Pro", TIER_COLOR.pro], ["pfree", "NCMP Free", "#C9B6FF"], ["ppro", "NCMP Pro", "#6B46C1"], ["racing", "NCMR", "#B5651D"], ["dfree", "DM Free", "#A9DCF5"], ["dpro", "DM Pro", "#2196D3"], ["nap", "NAP", TIER_COLOR.nap]]; /* Owner 26 Nov: Pro Picks and Meister Special filters retired */ /* Owner 20 Nov 20:21: Premium League filter */
     /* Owner 5 Nov 11:47: Phase 2 has three Meisters; the Drift and Close Meister and Best Value filters are gone (their records stay in the data) */
     if (["allwith", "removed", "close"].indexOf(filt.meister) >= 0) filt.meister = "all";
     if (filt.tier === "value") filt.tier = "all";
@@ -1221,7 +1221,7 @@
   }
   function applyFilt(list) {
     return list.filter(function (t) {
-      return (filt.tier === "all" || (filt.tier === "nap" ? t.nap : filt.tier === "hnap" ? t.humanNap : filt.tier === "value" ? t.value : filt.tier === "special" ? t.special : filt.tier === "premium" ? isPremium(t) : filt.tier === "propick" ? t.proPick : filt.tier === "human" ? t.human : filt.tier === "free" ? isNF(t) : filt.tier === "pro" ? isNP(t) : filt.tier === "pfree" ? (t.meister === "ncmp" && t.tier !== "pro") : filt.tier === "ppro" ? (t.meister === "ncmp" && t.tier === "pro") : filt.tier === "racing" ? t.meister === "ncmr" : filt.tier === "combo" ? t.meister === "combo" : t.tier === filt.tier)) && (filt.meister === "all" ? !isRemoved(t) : filt.meister === "allwith" ? true : t.meister === filt.meister) && (!filt.edge || (edgeOf(t) != null && edgeOf(t) * 100 >= filt.edge - 1e-9));
+      return (filt.tier === "all" || (filt.tier === "nap" ? t.nap : filt.tier === "hnap" ? t.humanNap : filt.tier === "value" ? t.value : filt.tier === "special" ? t.special : filt.tier === "premium" ? isPremium(t) : filt.tier === "propick" ? t.proPick : filt.tier === "human" ? t.human : filt.tier === "free" ? isNF(t) : filt.tier === "pro" ? isNP(t) : filt.tier === "pfree" ? (t.meister === "ncmp" && t.tier !== "pro") : filt.tier === "ppro" ? (t.meister === "ncmp" && t.tier === "pro") : filt.tier === "racing" ? t.meister === "ncmr" : filt.tier === "dfree" ? (t.meister === "combo" && t.tier !== "pro") : filt.tier === "dpro" ? (t.meister === "combo" && t.tier === "pro") : filt.tier === "combo" ? t.meister === "combo" : t.tier === filt.tier)) && (filt.meister === "all" ? !isRemoved(t) : filt.meister === "allwith" ? true : t.meister === filt.meister) && (!filt.edge || (edgeOf(t) != null && edgeOf(t) * 100 >= filt.edge - 1e-9));
     });
   }
 
@@ -1340,8 +1340,8 @@
       grp("DM", MCOLOR.combo, "Doubles Meister only", "Doubles, every leg priced above our fair price. A separate trial from 16 November, a full Meister from 25 November; doubles only from 29 November.") +
       '<div class="score-grid g4">' +
       meisterCard("combo") +
-      SC("Doubles", L.filter(function (t) { return t.meister === "combo" && t.legs && t.legs.length === 2; }), { color: "#2196D3", sub: "Two-leg combos, 1 point" }) +
-      SC("Football combos", L.filter(function (t) { return t.meister === "combo" && t.sport === "Football"; }), { color: SPORTC.F, sub: "Every leg football" }) +
+      SC("DM Pro", L.filter(function (t) { return t.meister === "combo" && t.tier === "pro"; }), { tier: "pro", sub: "Doubles priced 4.50 and up" }) +
+      SC("DM Free", L.filter(function (t) { return t.meister === "combo" && t.tier !== "pro"; }), { tier: "free", sub: "Doubles priced under 4.50" }) +
       endG() +
       /* Owner 26 Nov 10:01: "From any Meister" group removed with Meister Specials */
       REC_KEY;
@@ -1627,7 +1627,7 @@
       /* Owner 25 Nov 11:10: six boxes, each headed by the exact tier pill used on the tips, showing where today's card comes from */
       [["NCM Free", "free", "", function (t) { return t.meister === "cruncher" && t.tier !== "pro"; }], ["NCM Pro", "pro", "", function (t) { return t.meister === "cruncher" && t.tier === "pro"; }],
        ["NCMP Free", "free", " ncmp", function (t) { return t.meister === "ncmp" && t.tier !== "pro"; }], ["NCMP Pro", "pro", " ncmp", function (t) { return t.meister === "ncmp" && t.tier === "pro"; }],
-       ["NCMR", "pro", " ncmr", function (t) { return t.meister === "ncmr"; }], ["Doubles", "combo", " combo", function (t) { return t.meister === "combo"; }]].map(function (b) {
+       ["NCMR", "pro", " ncmr", function (t) { return t.meister === "ncmr"; }], ["DM Free", "free", " combo", function (t) { return t.meister === "combo" && t.tier !== "pro"; }], ["DM Pro", "pro", " combo", function (t) { return t.meister === "combo" && t.tier === "pro"; }]].map(function (b) {
         return '<div class="ts-m"><p class="hl-label ts-mlab"><span class="tier ' + b[1] + b[2] + '">' + miniShield() + b[0] + '</span></p><p class="ts-big">' + c(b[3]) + "</p></div>"; }).join("") +
       /* Owner 22 Nov 13:51: shorter strip wording (no repeated 'today', voids shown) */
       /* Owner 20 Nov 11:06: NAP / Specials box removed (it only spaced the bar); with NCMR the bar is 8 boxes on one line */
@@ -1843,7 +1843,7 @@
       p2Board($("#scorecards"));
       if (window.BM_PERF2) { meistersGlance($("#glance"), $("#glance-chart")); madeVExpected($("#mve")); }
       if ($("#pf-mrec")) meisterRecord($("#pf-mrec"));
-      if ($("#pf-pvf")) ["cruncher", "ncmp", "ncmr"].forEach(function (id) { pvfChart($('[data-pvfp="' + id + '"]'), id); }); /* Owner 26 Nov 11:06 */
+      if ($("#pf-pvf")) ["cruncher", "ncmp", "ncmr", "combo"].forEach(function (id) { pvfChart($('[data-pvfp="' + id + '"]'), id); }); /* Owner 26 Nov 11:06 */
       if ($("#pf-clv")) clvBoard($("#pf-clv"));
       p2Meisters($("#all-meisters-chart"));
       p2Sections($("#sections-chart"));

@@ -2065,6 +2065,14 @@ body[data-page="propicks"] .pp-line a { display: none; }
 .pvf-panel { margin-top: 20px; }
 .pvf-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.pvf-grid .panel h3{margin:0 0 6px}@media (max-width:900px){.pvf-grid{grid-template-columns:1fr}}
 
+/* Keith 29 Nov 12:56: Doubles Meister Free / Pro pills (Pro = the DM blue, Free = light blue), like NCMP */
+.tier.combo, .tier.pro.combo { background: #2196D3 !important; color: #fff !important; border-color: #2196D3 !important; } .tier.pro.combo svg path { fill: #fff; }
+.tier.free.combo { background: #A9DCF5 !important; color: #0B3A57 !important; border-color: #A9DCF5 !important; } .tier.free.combo svg path { fill: #0B3A57; }
+/* Keith 29 Nov 12:56: DM Free + DM Pro boxes make 7 tier boxes (9 cells with the label and today-so-far) */
+@media (min-width:1101px){.today-strip{grid-template-columns:1.3fr repeat(7,minmax(0,1fr)) 1.3fr !important}}
+@media (min-width:901px) and (max-width:1100px){.today-strip{grid-template-columns:repeat(5,minmax(0,1fr)) !important}}
+@media (min-width:901px){.pvf-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 #cc{position:fixed;left:12px;right:12px;bottom:12px;z-index:99;max-width:640px;margin:0 auto;background:#0B1A3A;color:#EAF0FB;border:1px solid #2A4478;border-radius:10px;padding:14px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;font:500 15px/1.45 Barlow,Arial,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.35)}
 #cc p{margin:0;flex:1 1 280px}#cc a{color:#FFC629}#cc div{display:flex;gap:8px}
 #cc button{font:700 14px Barlow,Arial,sans-serif;border-radius:6px;padding:9px 16px;cursor:pointer;border:1px solid #FFC629}
