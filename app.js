@@ -62,7 +62,7 @@
     var CC = L.every(function (l) { return typeof l.closeChance === "number" && l.closeChance > 0; }) ? L.reduce(function (m, l) { return m * l.closeChance; }, 1) : null;
     var sports = {}; L.forEach(function (l) { sports[l.sport || "Football"] = 1; }); var sp = Object.keys(sports).length === 1 ? Object.keys(sports)[0] : "Multiple sports";
     BM.TIPS.push({ id: a.id, published: a.publishedAt || a.published || L[0].start, meister: "combo", phase: 2, combo: true, legs: L, comboRet: lost ? 0 : f,
-      tier: (Math.round(P * 100) / 100 >= 4.5 ? "pro" : "free") /* Keith 29 Nov 12:56: DM Free = doubles under 4.50, DM Pro = 4.50+ */, sport: sp, comp: L.map(function (l) { return l.comp || ""; }).join(" + "),
+      tier: (Math.round(P * 100) / 100 >= 4 ? "pro" : "free") /* Keith 29 Nov 13:02: DM Free = doubles under 4.00, DM Pro = 4.00+ (confirmed) */, sport: sp, comp: L.map(function (l) { return l.comp || ""; }).join(" + "),
       selection: L.length === 2 ? "Double" : "Treble",
       market: (L.length === 2 ? "Double" : "Treble") + " (" + L.length + " legs)", betType: "Multiple", event: L.map(function (l) { return l.sel + " (" + l.event + ")"; }).join(" + "),
       start: L[0].start, lastStart: L[L.length - 1].start, price: Math.round(P * 100) / 100, minPrice: null, prob: C, stake: a.stake || 1, bookie: "", result: res, note: a.note || "", nap: false, value: false, close: CC ? Math.round(1 / CC * 100) / 100 : null, closeChance: CC, clv: CC ? Math.round((P * CC - 1) * 10000) / 10000 : undefined });
@@ -1340,8 +1340,8 @@
       grp("DM", MCOLOR.combo, "Doubles Meister only", "Doubles, every leg priced above our fair price. A separate trial from 16 November, a full Meister from 25 November; doubles only from 29 November.") +
       '<div class="score-grid g4">' +
       meisterCard("combo") +
-      SC("DM Pro", L.filter(function (t) { return t.meister === "combo" && t.tier === "pro"; }), { tier: "pro", sub: "Doubles priced 4.50 and up" }) +
-      SC("DM Free", L.filter(function (t) { return t.meister === "combo" && t.tier !== "pro"; }), { tier: "free", sub: "Doubles priced under 4.50" }) +
+      SC("DM Pro", L.filter(function (t) { return t.meister === "combo" && t.tier === "pro"; }), { tier: "pro", sub: "Doubles priced 4.00 and up" }) +
+      SC("DM Free", L.filter(function (t) { return t.meister === "combo" && t.tier !== "pro"; }), { tier: "free", sub: "Doubles priced under 4.00" }) +
       endG() +
       /* Owner 26 Nov 10:01: "From any Meister" group removed with Meister Specials */
       REC_KEY;
@@ -1791,7 +1791,7 @@
         var box = function (lab, big, sub, c) { return '<div class="ls-box"><p class="hl-label">' + lab + '</p><p class="ls-big ' + (c || "") + '">' + big + '</p><p class="hl-sub">' + sub + "</p></div>"; };
         $("#latest-list").insertAdjacentHTML("beforeend", '<div class="ls-boxes">' +
           box("Last six", pts(tot), w + " won · " + l + " lost", "pts " + cls(tot)) +
-          (window.BM_HOME2 ? box("By Meister", P2M.map(function (id) { var k = n(function (t) { return t.meister === id; }); return k ? k + " " + MCODE[id] : ""; }).filter(Boolean).join(" · "), "in the last six", "ls-small") + box("Pro v Free", n(function (t) { return t.tier === "pro"; }) + " / " + n(function (t) { return t.tier === "free"; }), "NCM and NCMP, in the last six") :
+          (window.BM_HOME2 ? box("By Meister", P2M.map(function (id) { var k = n(function (t) { return t.meister === id; }); return k ? k + " " + MCODE[id] : ""; }).filter(Boolean).join(" · "), "in the last six", "ls-small") + box("Pro v Free", n(function (t) { return t.tier === "pro"; }) + " / " + n(function (t) { return t.tier === "free"; }), "every Meister, in the last six") :
           box("NCM Pro v Free", pro + " / " + fr, "in the last six") +
           box("NCM v NCMR", ncm + " / " + ncr, "in the last six")) + "</div>");
       })();
@@ -1818,7 +1818,7 @@
       })();
       if (window.BM_HOME2) { newsHome2($("#news-block")); reviewsHome2($("#review-cards")); proofStrip($("#proof")); meistersGlance($("#glance"), $("#glance-chart")); madeVExpected($("#mve")); }
       /* Owner 26 Nov 11:04: second homepage chart, Pro v Free running profit (the main sales hook) */
-      if ($("#pvf-chart")) multiChart($("#pvf-chart"), [{ name: "Pro", color: TIER_COLOR.pro, test: function (t) { return t.tier === "pro" && !t.legs; } }, { name: "Free", color: TIER_COLOR.free, test: function (t) { return t.tier === "free" && !t.legs; } }], p2());
+      if ($("#pvf-chart")) multiChart($("#pvf-chart"), [{ name: "Pro", color: TIER_COLOR.pro, test: function (t) { return t.tier === "pro"; } }, { name: "Free", color: TIER_COLOR.free, test: function (t) { return t.tier === "free"; } }], p2()); /* Keith 29 Nov 12:58: DM Pro/Free doubles count in the site-wide Pro v Free */
     },
     tips: function () {
       var draw = function () {
@@ -1935,7 +1935,7 @@
           /* Owner 25 Nov 13:00: numbers first, then the boxes, the chart, next up and results; the About text moves to the end */
           P("Running profit by section", "All of " + MCODE[m.id] + " (solid) and each sport (dashed)", '<div class="mc" data-pc="' + m.id + '"></div>') +
           /* Owner 26 Nov 11:06: Pro v Free for every Meister that has a Pro tier */
-          (m.id === "cruncher" || m.id === "ncmp" || m.id === "ncmr" ? P("Pro v Free", "Running profit of " + MCODE[m.id] + " Pro tips against " + MCODE[m.id] + " Free tips", '<div class="mc" data-pvf="' + m.id + '"></div>') : "") +
+          (m.id === "cruncher" || m.id === "ncmp" || m.id === "ncmr" || m.id === "combo" ? P("Pro v Free", "Running profit of " + MCODE[m.id] + " Pro tips against " + MCODE[m.id] + " Free tips", '<div class="mc" data-pvf="' + m.id + '"></div>') : "") +
           '<div class="pf-two">' + P("Next up <span class=\"tab-n\">" + upAll.length + "</span>", "In play first, then the next to start", upList) + P("Recent results <span class=\"tab-n\">" + recent.length + "</span>", "Newest first", resList) + "</div>" +
           P("About " + MCODE[m.id] + " and how it works", esc(m.who), '<p class="m-bio">' + esc(m.bio) + '</p><div class="p2-chips">' + m.specialities.map(function (x) { return '<span class="chip">' + esc(x) + "</span>"; }).join("") + '</div><details class="p2-method"><summary>How this Meister works</summary><ul>' + m.method.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></details>") +
           "</section>";
