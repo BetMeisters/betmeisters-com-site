@@ -2073,6 +2073,10 @@ body[data-page="propicks"] .pp-line a { display: none; }
 @media (min-width:901px) and (max-width:1100px){.today-strip{grid-template-columns:repeat(5,minmax(0,1fr)) !important}}
 @media (min-width:901px){.pvf-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+/* Keith 29 Nov 13:06: Free + Pro box for every Meister = 8 tier boxes (10 cells with the label and today-so-far) */
+@media (min-width:1101px){.today-strip{grid-template-columns:1.25fr repeat(8,minmax(0,1fr)) 1.25fr !important}}
+.tier.free.ncmr { background: #E8C3A3 !important; color: #4A2208 !important; border-color: #E8C3A3 !important; } .tier.free.ncmr svg path { fill: #4A2208; }
+
 #cc{position:fixed;left:12px;right:12px;bottom:12px;z-index:99;max-width:640px;margin:0 auto;background:#0B1A3A;color:#EAF0FB;border:1px solid #2A4478;border-radius:10px;padding:14px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;font:500 15px/1.45 Barlow,Arial,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.35)}
 #cc p{margin:0;flex:1 1 280px}#cc a{color:#FFC629}#cc div{display:flex;gap:8px}
 #cc button{font:700 14px Barlow,Arial,sans-serif;border-radius:6px;padding:9px 16px;cursor:pointer;border:1px solid #FFC629}

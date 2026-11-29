@@ -1627,7 +1627,7 @@
       /* Owner 25 Nov 11:10: six boxes, each headed by the exact tier pill used on the tips, showing where today's card comes from */
       [["NCM Free", "free", "", function (t) { return t.meister === "cruncher" && t.tier !== "pro"; }], ["NCM Pro", "pro", "", function (t) { return t.meister === "cruncher" && t.tier === "pro"; }],
        ["NCMP Free", "free", " ncmp", function (t) { return t.meister === "ncmp" && t.tier !== "pro"; }], ["NCMP Pro", "pro", " ncmp", function (t) { return t.meister === "ncmp" && t.tier === "pro"; }],
-       ["NCMR", "pro", " ncmr", function (t) { return t.meister === "ncmr"; }], ["DM Free", "free", " combo", function (t) { return t.meister === "combo" && t.tier !== "pro"; }], ["DM Pro", "pro", " combo", function (t) { return t.meister === "combo" && t.tier === "pro"; }]].map(function (b) {
+       ["NCMR Free", "free", " ncmr", function (t) { return t.meister === "ncmr" && t.tier !== "pro"; }], ["NCMR Pro", "pro", " ncmr", function (t) { return t.meister === "ncmr" && t.tier === "pro"; }], /* Keith 29 Nov 13:06: a Free and a Pro box for every Meister */ ["DM Free", "free", " combo", function (t) { return t.meister === "combo" && t.tier !== "pro"; }], ["DM Pro", "pro", " combo", function (t) { return t.meister === "combo" && t.tier === "pro"; }]].map(function (b) {
         return '<div class="ts-m"><p class="hl-label ts-mlab"><span class="tier ' + b[1] + b[2] + '">' + miniShield() + b[0] + '</span></p><p class="ts-big">' + c(b[3]) + "</p></div>"; }).join("") +
       /* Owner 22 Nov 13:51: shorter strip wording (no repeated 'today', voids shown) */
       /* Owner 20 Nov 11:06: NAP / Specials box removed (it only spaced the bar); with NCMR the bar is 8 boxes on one line */
