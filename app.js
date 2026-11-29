@@ -1958,7 +1958,7 @@
           B("NCMR Pro", function (t) { return t.tier === "pro"; }, { tier: "pro", color: MPF.ncmr[0], sub: "Edge 7%+, 2+ bookmakers (from 29 Nov)" }) +
           B("NCMR Free", function (t) { return t.tier !== "pro"; }, { tier: "free", color: MPF.ncmr[1], sub: "All other racing tips" }) +
           B("Racing NAP", function (t) { return t.nap; }, { tier: "nap", sub: "Our strongest horse of the day" }) +
-          B("Priced 6.00 and over", function (t) { return t.price >= 6; }, { color: G, sub: "Longer prices, half stakes" })
+          B("Each way", function (t) { return !!t.ew; }, { color: G, sub: "Each-way trial from 29 Nov, 0.5 pt each way" })
           : m.id === "ncmp" ?
           B("NCMP Pro", function (t) { return t.tier === "pro"; }, { tier: "pro", color: MPF.ncmp[0], sub: "Edge 4.5% to 13.49%" }) +
           B("NCMP Free", function (t) { return t.tier !== "pro"; }, { tier: "free", color: MPF.ncmp[1], sub: "Edge 3% to 4.49%" }) +
