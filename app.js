@@ -189,7 +189,7 @@
     list.forEach(function (t) {
       if (t.result === "open") s.open++;
       else if (t.result === "void") s.void++;
-      else { var rk = t.result === "placed" || t.result === "half-lost" ? "lost" : t.result === "half-won" ? "won" : t.result; s[rk]++; if (t.result === "placed") s.placed = (s.placed || 0) + 1; if (t.result === "half-won") s.halfWon = (s.halfWon || 0) + 1; if (t.result === "half-lost") s.halfLost = (s.halfLost || 0) + 1; s.staked += t.stake; s.profit += profit(t); } /* Owner 26 Nov: half won counts as a win and half lost as a loss in W-L (they were left out) */
+      else { var rk = t.result === "half-lost" ? "lost" : t.result === "half-won" || t.result === "placed" ? "won" : t.result; /* Keith 29 Nov 14:52: ONE rule - if any part of the bet wins it counts as a win (half-won, each-way placed); half-lost counts as a loss; voids are out */ s[rk]++; if (t.result === "placed") s.placed = (s.placed || 0) + 1; if (t.result === "half-won") s.halfWon = (s.halfWon || 0) + 1; if (t.result === "half-lost") s.halfLost = (s.halfLost || 0) + 1; s.staked += t.stake; s.profit += profit(t); } /* Owner 26 Nov: half won counts as a win and half lost as a loss in W-L (they were left out) */
     });
     s.settled = s.won + s.lost;
     s.roi = s.staked ? s.profit / s.staked : null;
@@ -1297,7 +1297,7 @@
   function perfTierTable(el) {
     if (!el) return;
     var L = p2();
-    var form = function (l) { return '<span class="ptt-f">' + l.filter(function (t) { return t.result !== "open" && t.result !== "void"; }).sort(byStart).slice(-10).map(function (t) { return '<i class="' + (/won/.test(t.result) ? "w" : "l") + '"></i>'; }).join("") + "</span>"; };
+    var form = function (l) { return '<span class="ptt-f">' + l.filter(function (t) { return t.result !== "open" && t.result !== "void"; }).sort(byStart).slice(-10).map(function (t) { return '<i class="' + (/won|placed/.test(t.result) ? "w" : "l") + '"></i>'; }).join("") + "</span>"; };
     var row = function (lab, l, col, cls0) { var m = stats(l), c = clvStats(l), n = m.settled;
       if (!n && !l.length) return "";
       return '<tr class="' + (cls0 || "") + '"><th scope="row">' + (col ? '<i class="gl-dot" style="background:' + col + '"></i>' : "") + lab + '</th><td>' + n + "</td><td>" + m.won + "–" + m.lost + '</td><td class="pts ' + cls(m.profit) + '"><b>' + pts(m.profit) + "</b></td><td>" + pct(m.roi, true) + "</td><td>" + (m.strike == null ? "–" : pct(m.strike)) + '</td><td class="pts ' + (c.avg == null ? "" : cls(c.avg)) + '">' + clvTxt(c.avg) + "</td><td>" + form(l) + "</td></tr>"; };
@@ -1694,7 +1694,7 @@
     var S = p2().filter(function (t) { return t.result !== "open"; }), sum = function (l) { var p = 0; l.forEach(function (t) { p += profit(t); }); return p; };
     var today = dayKey(new Date().toISOString()), yd = dayKey(new Date(Date.now() - 864e5).toISOString()), dk = function (t) { return dayKey(t.start); }; /* Owner 11 Nov 00:04: count by the day the game started (Kampala), same as the Daily Record, so late settlements after midnight stay on their own day */
     var T0 = S.filter(function (t) { return dk(t) === today; }), Y0 = S.filter(function (t) { return dk(t) === yd; });
-    var last = S.slice().sort(function (a, b) { return new Date(b.settledAt || b.start) - new Date(a.settledAt || a.start); }).slice(0, 10), lw = last.filter(function (t) { return /won/.test(t.result); }).length, ll = last.filter(function (t) { return /lost|placed/.test(t.result); }).length;
+    var last = S.slice().sort(function (a, b) { return new Date(b.settledAt || b.start) - new Date(a.settledAt || a.start); }).slice(0, 10), lw = last.filter(function (t) { return /won|placed/.test(t.result); }).length, ll = last.filter(function (t) { return /lost/.test(t.result); }).length;
     var best = S.filter(function (t) { return t.result === "won"; }).sort(function (a, b) { return profit(b) - profit(a); })[0];
     var cell = function (lab, big, sub, c) { return '<div class="snap"><p class="hl-label">' + lab + '</p><p class="snap-big pts ' + (c || "") + '">' + big + '</p><p class="hl-sub">' + sub + "</p></div>"; };
     el.innerHTML = '<div class="snap-grid">' +
@@ -1728,11 +1728,11 @@
   }
   function pfBox(label, big, sub, c) { return '<div class="pf-box"><p class="pf-bl2">' + label + '</p><p class="pf-big ' + (c || "") + '">' + big + '</p><p class="pf-sub">' + sub + "</p></div>"; }
   function pfPanel(title, sub, body, col) { return '<section class="pf-panel" style="border-top-color:' + (col || "var(--yellow)") + '"><div class="pf-hd"><h3>' + title + "</h3>" + (sub ? "<p>" + sub + "</p>" : "") + '</div><div class="pf-body">' + body + "</div></section>"; }
-  function streaks(list) { var w = 0, l = 0, bw = 0, bl = 0; list.forEach(function (t) { if (t.result === "won" || t.result === "half-won") { w++; l = 0; } else if (t.result === "lost" || t.result === "half-lost" || t.result === "placed") { l++; w = 0; } bw = Math.max(bw, w); bl = Math.max(bl, l); }); return { w: bw, l: bl }; }
+  function streaks(list) { var w = 0, l = 0, bw = 0, bl = 0; list.forEach(function (t) { if (t.result === "won" || t.result === "half-won" || t.result === "placed") { w++; l = 0; } else if (t.result === "lost" || t.result === "half-lost") { l++; w = 0; } bw = Math.max(bw, w); bl = Math.max(bl, l); }); return { w: bw, l: bl }; }
   function perfX(el) {
     var A = p2Set().filter(function (t) { return !isRetired(t) || true; }), S = A.filter(function (t) { return t.result !== "void"; });
     var m = measures(A), st = streaks(S), r2 = function (x) { return (Math.round(x * 100) / 100).toFixed(2); };
-    var won = S.filter(function (t) { return /won/.test(t.result); }), lost = S.filter(function (t) { return /lost|placed/.test(t.result); }); /* Owner 20 Nov 11:06: same counts as Settled tips (placed each-way counts as lost) */
+    var won = S.filter(function (t) { return /won|placed/.test(t.result); }), lost = S.filter(function (t) { return /lost/.test(t.result); }); /* Keith 29 Nov 14:52: one rule - placed each-way and half-won count as won */
     var avgW = won.length ? won.reduce(function (a, t) { return a + t.price; }, 0) / won.length : 0, avgL = lost.length ? lost.reduce(function (a, t) { return a + t.price; }, 0) / lost.length : 0;
     var best = S.slice().sort(function (a, b) { return profit(b) - profit(a); })[0];
     var days = {}; A.forEach(function (t) { var k = dayKey(t.start); days[k] = (days[k] || 0) + profit(t); }); var dk = Object.keys(days).sort();
