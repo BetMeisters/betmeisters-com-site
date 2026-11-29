@@ -2115,6 +2115,10 @@ body[data-page="propicks"] .pp-line a { display: none; }
 .today-strip>.ts-m .ts-mlab{justify-content:flex-start !important}
 .today-strip>.ts-m .ts-big{font-size:20px !important;min-width:28px;text-align:right}
 }
+/* Keith 29 Nov 13:22: NC badge teal everywhere (beats the older yellow !important rules) */
+body .who .badge.cruncher, body .hc-who .badge.cruncher, body .tr-tags .badge.cruncher, body .res-tags .badge.cruncher, body .badge.cruncher { background: #0E8C84 !important; color: #fff !important; }
+/* Keith 29 Nov 13:22: scoreboard spacing - label and today-so-far take only their own width, equal gaps either side of the four columns */
+@media (min-width:1101px){ .today-strip{grid-template-columns:max-content repeat(4,minmax(0,1fr)) max-content !important;column-gap:28px !important} }
 
 #cc{position:fixed;left:12px;right:12px;bottom:12px;z-index:99;max-width:640px;margin:0 auto;background:#0B1A3A;color:#EAF0FB;border:1px solid #2A4478;border-radius:10px;padding:14px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;font:500 15px/1.45 Barlow,Arial,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.35)}
 #cc p{margin:0;flex:1 1 280px}#cc a{color:#FFC629}#cc div{display:flex;gap:8px}
