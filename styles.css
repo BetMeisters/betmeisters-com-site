@@ -2076,6 +2076,45 @@ body[data-page="propicks"] .pp-line a { display: none; }
 /* Keith 29 Nov 13:06: Free + Pro box for every Meister = 8 tier boxes (10 cells with the label and today-so-far) */
 @media (min-width:1101px){.today-strip{grid-template-columns:1.25fr repeat(8,minmax(0,1fr)) 1.25fr !important}}
 .tier.free.ncmr { background: #E8C3A3 !important; color: #4A2208 !important; border-color: #E8C3A3 !important; } .tier.free.ncmr svg path { fill: #4A2208; }
+/* Keith 29 Nov 13:11: mobile - "Today so far" sits on the top row beside "Today's card" (saves the bottom row); boxes 3 a row under them */
+@media (max-width:700px){
+  .today-strip{grid-template-columns:repeat(6,minmax(0,1fr)) !important;row-gap:12px !important}
+  .today-strip>div:first-child{grid-column:1/4 !important;grid-row:1 !important}
+  .today-strip>div:last-child{grid-column:4/7 !important;grid-row:1 !important;text-align:right}
+  .today-strip>div:first-child,.today-strip>div:last-child{border:0 !important;border-bottom:1px solid var(--line,#dfe3ea) !important;padding:0 0 10px !important;margin:0 !important}
+  .today-strip>.ts-m{grid-column:span 2 !important}
+}
+/* Keith 29 Nov 13:11: desktop - 8 Free/Pro boxes slightly smaller so they don't look squashed */
+@media (min-width:1101px){
+  .today-strip{gap:6px !important}
+  .today-strip .ts-m .ts-mlab .tier{font-size:9.5px !important;padding:3px 7px 3px 5px !important;letter-spacing:.02em}
+  .today-strip .ts-m .ts-mlab .tier svg{width:10px;height:10px}
+  .today-strip .ts-m .ts-big{font-size:21px !important}
+}
+@media (max-width:700px){.today-strip>div:first-child{margin-right:-8px !important;padding-right:8px !important}}
+/* Keith 29 Nov 13:15: desktop - zig-zag the 8 Free/Pro boxes (one up, one down) so the row is easier on the eye */
+@media (min-width:1101px){
+  .today-strip{padding-top:16px !important;padding-bottom:16px !important}
+  .today-strip>.ts-m:nth-child(even){transform:translateY(-10px)}
+  .today-strip>.ts-m:nth-child(odd){transform:translateY(10px)}
+}
+/* Keith 29 Nov 13:16: NCM pills as two shades of the Number Cruncher teal, like NCMP (purples), NCMR (browns) and DM (blues) */
+.tier.ncm.pro { background: #0E8C84 !important; color: #fff !important; border-color: #0E8C84 !important; } .tier.ncm.pro svg path { fill: #fff; }
+.tier.ncm.free { background: #A8EBE5 !important; color: #08413D !important; border-color: #A8EBE5 !important; } .tier.ncm.free svg path { fill: #08413D; }
+[data-m="cruncher"][data-tier="pro"] { border-top-color: #0E8C84 !important; }
+[data-m="cruncher"][data-tier="free"] { border-top-color: #A8EBE5 !important; }
+
+/* Keith 29 Nov 13:17: NCM badge in the NCM teal (was yellow) */
+.badge.cruncher { background: #0E8C84 !important; color: #fff !important; }
+/* Keith 29 Nov 13:19: desktop today's card = SCOREBOARD (4 Meister columns, Free on top, Pro below); replaces the zig-zag. Mobile unchanged. */
+@media (min-width:1101px){
+.today-strip{grid-template-columns:1.3fr repeat(4,minmax(0,1fr)) 1.3fr !important;grid-template-rows:auto auto !important;grid-auto-flow:column !important;row-gap:6px !important;column-gap:18px !important;padding:14px 20px !important;align-items:center !important}
+.today-strip>div:first-child{grid-row:1/3 !important}
+.today-strip>div:last-child{grid-row:1/3 !important}
+.today-strip>.ts-m{transform:none !important;flex-direction:row !important;justify-content:space-between !important;gap:10px !important;padding:4px 10px !important;border-radius:10px;background:#F6F8FB}
+.today-strip>.ts-m .ts-mlab{justify-content:flex-start !important}
+.today-strip>.ts-m .ts-big{font-size:20px !important;min-width:28px;text-align:right}
+}
 
 #cc{position:fixed;left:12px;right:12px;bottom:12px;z-index:99;max-width:640px;margin:0 auto;background:#0B1A3A;color:#EAF0FB;border:1px solid #2A4478;border-radius:10px;padding:14px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;font:500 15px/1.45 Barlow,Arial,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.35)}
 #cc p{margin:0;flex:1 1 280px}#cc a{color:#FFC629}#cc div{display:flex;gap:8px}

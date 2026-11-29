@@ -85,6 +85,9 @@
   /* Preview access: "visitor" (free tips only), "sub:<meisterId>" (that Meister's Pro tips), "full" (everything) */
   var access = load("access2", "full");
   function hasAccess(meisterId) { return access === "full" || access === "sub:" + meisterId; }
+  /* Keith 29 Nov 13:17: every Meister shows Pro and Free as two shades of its own colour (NCM teal, NCMP purple, NCMR brown, DM blue) */
+  var MPF = { cruncher: ["#0E8C84", "#5FD3CB"], ncmp: ["#6B46C1", "#B9A2F5"], ncmr: ["#B5651D", "#E0B48A"], combo: ["#1A7DB5", "#8CCBEF"] };
+  var NCM_PRO = MPF.cruncher[0], NCM_FREE = MPF.cruncher[1];
   var TIER_COLOR = { free: "#3ECFC6", pro: "#FFC629", nap: "#FF6B3D", hnap: "#5B8CFF", value: "#A9BDFF", special: "#D4EE3C", propick: "#B48CFF", premium: "#4DA3FF", mm: "#8B95A8" };
   var MCOLOR = { combo: "#2196D3", ncmp: "#6B46C1", tomret: "#9AA3B5", ncmrold: "#9AA3B5", tomold: "#9AA3B5", meister: "#D99A00", cruncher: "#119C93", ncmr: "#B5651D", margins: "#5B74D6", removed: "#7A8396", close: "#9A6BD1" };
   var MSHORT = { combo: "Doubles Meister", ncmp: "NCM Premium Events", tomret: "The Original Meister (TOM, retired)", ncmrold: "NCM Racing Old (NCMROLD, retired)", tomold: "AI Hybrid TOM (AHT, retired)", meister: "The Original Meister", cruncher: "Number Cruncher Meister", ncmr: "NCM Racing Meister", margins: "Fine Margins Meister", removed: "The Drift Meister", close: "The Close Meister" };
@@ -302,7 +305,7 @@
   /* Owner 20 Nov 09:34: NCM is the product we sell, so NCM tips say NCM Free / NCM Pro; TOM tips stay Free */
   function tierWord(t) { var w = t.tier === "pro" ? "Pro" : "Free"; return t.meister === "cruncher" ? "NCM " + w : t.meister === "ncmr" ? "NCMR " + w : t.meister === "ncmp" ? "NCMP " + w : t.meister === "combo" ? "DM " + w : w; }
   function tierPills(t) {
-    var h = '<span class="tier ' + t.tier + (t.meister === "ncmr" ? " ncmr" : t.meister === "ncmp" ? " ncmp" : t.meister === "combo" ? " combo" : "") + '">' + miniShield() + tierWord(t) + "</span>";
+    var h = '<span class="tier ' + t.tier + (t.meister === "cruncher" ? " ncm" : t.meister === "ncmr" ? " ncmr" : t.meister === "ncmp" ? " ncmp" : t.meister === "combo" ? " combo" : "") + '">' + miniShield() + tierWord(t) + "</span>";
     if (t.nap) h += ' <span class="tier nap">' + miniShield() + "NAP</span>";
     if (t.humanNap) h += ' <span class="tier hnap">' + miniShield() + "NAP \u00b7 TOM</span>";
     if (false && isPremium(t)) h += ' <span class="tier premium" title="A Premium League tip: top European leagues, UEFA cups and international tournaments">' + miniShield() + "Premium League</span>"; /* Owner 20 Nov 20:14: Premium League tag, own colour, added on top of every other tag */ /* Owner 19 Nov 10:51: The Original Meister's own NAP, own label and colour */
@@ -337,7 +340,7 @@
   /* Owner 20 Nov 09:24: Free v Pro compares NCM only (The Original Meister is always free and has his own boxes); labels NCM Free / NCM Pro. Totals unchanged. */
   function isNF(t) { return t.tier === "free" && t.meister === "cruncher"; }
   function isNP(t) { return t.tier === "pro" && t.meister === "cruncher"; }
-  function tierPill(t) { return '<span class="tier ' + t.tier + (t.meister === "ncmr" ? " ncmr" : t.meister === "ncmp" ? " ncmp" : t.meister === "combo" ? " combo" : "") + '">' + miniShield() + tierWord(t) + "</span>"; }
+  function tierPill(t) { return '<span class="tier ' + t.tier + (t.meister === "cruncher" ? " ncm" : t.meister === "ncmr" ? " ncmr" : t.meister === "ncmp" ? " ncmp" : t.meister === "combo" ? " combo" : "") + '">' + miniShield() + tierWord(t) + "</span>"; }
   /* Owner 5 Nov 10:42: show the Meister section (e.g. TOMT) and the sport clearly on every tip since 5 November */
   var SEC_SPORT = { F: "Football", R: "Racing", T: "Tennis", B: "Basketball", U: "US sports", O: "Other sports", E: "eSports" };
   var SEC_PRE = { combo: "CM", ncmp: "NCMP", tomret: "TOM", ncmrold: "NCMROLD", tomold: "AHT", meister: "TOM", cruncher: "NCM", ncmr: "NCM", margins: "FMM" };
@@ -496,8 +499,8 @@
   function tierScores(list) {
     return '<div class="score-grid">' +
       scoreCard("All tips", list, { all: true, sub: "Every tier" }) +
-      scoreCard("NCM Free", list.filter(isNF), { tier: "free" }) +
-      scoreCard("NCM Pro", list.filter(isNP), { tier: "pro" }) +
+      scoreCard("NCM Free", list.filter(isNF), { tier: "free", color: NCM_FREE }) +
+      scoreCard("NCM Pro", list.filter(isNP), { tier: "pro", color: NCM_PRO }) +
       scoreCard("NAP", list.filter(function (t) { return t.nap; }), { tier: "nap" }) +
       scoreCard("Best Value", list.filter(function (t) { return t.value; }), { tier: "value" }) + "</div>" + REC_KEY;
   }
@@ -516,8 +519,8 @@
       "</div>" +
       '<div class="board-bar"><h3 class="board-h">By label</h3><span class="board-seg"><span class="seg-label">The Drift and Close Meisters</span><span class="seg seg-light" role="group">' + segBtn("without", "Without") + segBtn("with", "With") + "</span></span></div>" +
       '<div class="score-grid">' +
-        scoreCard("NCM Free", lab(isNF), { tier: "free", sub: withMM ? "With The Drift and Close Meisters" : "Without The Drift and Close Meisters" }) +
-        scoreCard("NCM Pro", lab(isNP), { tier: "pro", sub: withMM ? "With The Drift and Close Meisters" : "Without The Drift and Close Meisters" }) +
+        scoreCard("NCM Free", lab(isNF), { tier: "free", color: NCM_FREE, sub: withMM ? "With The Drift and Close Meisters" : "Without The Drift and Close Meisters" }) +
+        scoreCard("NCM Pro", lab(isNP), { tier: "pro", color: NCM_PRO, sub: withMM ? "With The Drift and Close Meisters" : "Without The Drift and Close Meisters" }) +
         scoreCard("NAP", lab(function (t) { return t.nap; }), { tier: "nap", sub: "NCM's most confident selection (the stats)" }) +
         scoreCard("Best Value", lab(function (t) { return t.value; }), { tier: "value", sub: withMM ? "With The Drift and Close Meisters" : "Without The Drift and Close Meisters" }) +
         scoreCard("Meister Special", lab(function (t) { return t.special; }), { tier: "special", sub: "Highest edge, from any Meister" }) +
@@ -899,7 +902,7 @@
     if (g.list && g.list[0]) {
       var tt = g.list[0], napLab = g.kind === "nap" || g.kind === "hnap", nm = g.kind === "hnap" ? "NAP \u00b7 TOM" : "NAP", lab = napLab ? (dayKey(tt.start) !== dayKey(new Date().toISOString()) ? nm + " \u00b7 " + dayLabel(dayKey(tt.start)).split(" \u00b7 ")[0] : (g.kind === "hnap" ? "TOM\u2019s NAP" : nm) + " of the day") : g.kind === "propick" ? "Pro Pick" : g.kind === "pro" ? "Top Pro tip" : g.kind === "free" ? "Top Free tip" : "Meister Special";
       var nx = g.list[1] ? '<p class="htip-sm hc-next">Next up: <b>' + (locked(g.list[1]) ? "Pro tip" : esc(g.list[1].selection)) + "</b> \u00b7 " + esc(g.list[1].event) + " \u00b7 " + fmtTime(g.list[1].start).eat + " UK" + (g.list.length > 2 ? " \u00b7 then " + (g.list.length - 2) + " more" : "") + "</p>" : "";
-      return homeTip(tt, { dark: true, share: true, label: lab, sub: g.kind === "hnap" ? "The Original Meister\u2019s pick of the day" : napLab ? "Our most confident selection" : g.kind === "propick" ? "One of today\u2019s best Pro tips" : g.kind === "pro" ? "Highest edge among our open Pro tips" : g.kind === "free" ? "Highest edge among our open Free tips" : "One of our highest-edge open tips", col: g.kind === "hnap" ? TIER_COLOR.hnap : napLab ? TIER_COLOR.nap : g.kind === "propick" ? TIER_COLOR.propick : g.kind === "pro" ? TIER_COLOR.pro : g.kind === "free" ? TIER_COLOR.free : TIER_COLOR.special, next: nx });
+      return homeTip(tt, { dark: true, share: true, label: lab, sub: g.kind === "hnap" ? "The Original Meister\u2019s pick of the day" : napLab ? "Our most confident selection" : g.kind === "propick" ? "One of today\u2019s best Pro tips" : g.kind === "pro" ? "Highest edge among our open Pro tips" : g.kind === "free" ? "Highest edge among our open Free tips" : "One of our highest-edge open tips", col: g.kind === "hnap" ? TIER_COLOR.hnap : napLab ? TIER_COLOR.nap : g.kind === "propick" ? TIER_COLOR.propick : g.kind === "pro" ? (MPF[tt.meister] || [TIER_COLOR.pro])[0] : g.kind === "free" ? (MPF[tt.meister] || [0, TIER_COLOR.free])[1] : TIER_COLOR.special, next: nx });
     }
     var meta = {
       nap: { label: "NAP of the day", sub: "Our most confident selection", col: TIER_COLOR.nap, css: "nap" },
@@ -1200,7 +1203,7 @@
     }).join("");
   }
   function filterBar(el, onChange) {
-    var tiers = [["all", "All tiers", null], ["free", "NCM Free", TIER_COLOR.free], ["pro", "NCM Pro", TIER_COLOR.pro], ["pfree", "NCMP Free", "#C9B6FF"], ["ppro", "NCMP Pro", "#6B46C1"], ["racing", "NCMR", "#B5651D"], ["dfree", "DM Free", "#A9DCF5"], ["dpro", "DM Pro", "#2196D3"], ["nap", "NAP", TIER_COLOR.nap]]; /* Owner 26 Nov: Pro Picks and Meister Special filters retired */ /* Owner 20 Nov 20:21: Premium League filter */
+    var tiers = [["all", "All tiers", null], ["free", "NCM Free", NCM_FREE], ["pro", "NCM Pro", NCM_PRO], ["pfree", "NCMP Free", "#C9B6FF"], ["ppro", "NCMP Pro", "#6B46C1"], ["racing", "NCMR", "#B5651D"], ["dfree", "DM Free", "#A9DCF5"], ["dpro", "DM Pro", "#2196D3"], ["nap", "NAP", TIER_COLOR.nap]]; /* Owner 26 Nov: Pro Picks and Meister Special filters retired */ /* Owner 20 Nov 20:21: Premium League filter */
     /* Owner 5 Nov 11:47: Phase 2 has three Meisters; the Drift and Close Meister and Best Value filters are gone (their records stay in the data) */
     if (["allwith", "removed", "close"].indexOf(filt.meister) >= 0) filt.meister = "all";
     if (filt.tier === "value") filt.tier = "all";
@@ -1316,8 +1319,8 @@
       grp("NCM", MCOLOR.cruncher, "Number Cruncher Meister only", "AI-assisted: stats and maths, every sport except horse racing. Every box here is NCM tips only.") +
       '<div class="score-grid g4">' +
       meisterCard("cruncher") +
-      SC("NCM Pro", L.filter(isNP), { tier: "pro", sub: "Our elite tips: prices 2.00 to 5.99" }) +
-      SC("NCM Free", L.filter(isNF), { tier: "free", sub: "Open to everyone" }) +
+      SC("NCM Pro", L.filter(isNP), { tier: "pro", color: NCM_PRO, sub: "Our elite tips: prices 2.00 to 5.99" }) +
+      SC("NCM Free", L.filter(isNF), { tier: "free", color: NCM_FREE, sub: "Open to everyone" }) +
       SC("Football \u00b7 NCM", NC(function (t) { return sportK(t) === "F"; }), { color: SPORTC.F, sub: "NCM football tips" }) +
       endG() +
       /* Owner 25 Nov: TOM retired, his group removed (record kept in data.js and the Ledger) */
@@ -1325,23 +1328,23 @@
       grp("NCMP", MCOLOR.ncmp, "NCM Premium Events only", "Big games, small edges: the Number Cruncher on the biggest events, every tip with a positive edge from 1.5%. Its record starts on 25 November.") +
       '<div class="score-grid g4">' +
       meisterCard("ncmp") +
-      SC("NCMP Pro", L.filter(function (t) { return t.meister === "ncmp" && t.tier === "pro"; }), { tier: "pro", sub: "Edge 4.5% to 13.49%" }) +
-      SC("NCMP Free", L.filter(function (t) { return t.meister === "ncmp" && t.tier !== "pro"; }), { tier: "free", sub: "Edge 1.5% to 4.49%" }) +
+      SC("NCMP Pro", L.filter(function (t) { return t.meister === "ncmp" && t.tier === "pro"; }), { tier: "pro", color: MPF.ncmp[0], sub: "Edge 4.5% to 13.49%" }) +
+      SC("NCMP Free", L.filter(function (t) { return t.meister === "ncmp" && t.tier !== "pro"; }), { tier: "free", color: MPF.ncmp[1], sub: "Edge 3% to 4.49%" }) +
       SC("Football \u00b7 NCMP", L.filter(function (t) { return t.meister === "ncmp" && sportK(t) === "F"; }), { color: SPORTC.F, sub: "Top leagues and European competitions" }) +
       endG() +
       grp("NCMR", MCOLOR.ncmr, "NCM Racing Meister only", "The Number Cruncher's horse racing, as its own Meister. Its record starts on 19 November, with the exchange method.") +
       '<div class="score-grid g4">' +
       meisterCard("ncmr") +
-      SC("NCMR Pro", NR(function (t) { return t.tier === "pro"; }), { tier: "pro", sub: "Racing Pro tips" }) +
-      SC("NCMR Free", NR(function (t) { return t.tier !== "pro"; }), { tier: "free", sub: "Racing Free tips" }) +
+      SC("NCMR Pro", NR(function (t) { return t.tier === "pro"; }), { tier: "pro", color: MPF.ncmr[0], sub: "Racing Pro tips" }) +
+      SC("NCMR Free", NR(function (t) { return t.tier !== "pro"; }), { tier: "free", color: MPF.ncmr[1], sub: "Racing Free tips" }) +
       /* Owner 26 Nov 10:01: four boxes per Meister (Meister, Pro, Free + one); the racing NAP takes the fourth box (shown even before its first result) */
       scoreCard("Racing NAP", NR(function (t) { return t.nap; }), { tier: "nap", sub: "1.5 pt, racing only, from 26 Nov" }) +
       endG() +
       grp("DM", MCOLOR.combo, "Doubles Meister only", "Doubles, every leg priced above our fair price. A separate trial from 16 November, a full Meister from 25 November; doubles only from 29 November.") +
       '<div class="score-grid g4">' +
       meisterCard("combo") +
-      SC("DM Pro", L.filter(function (t) { return t.meister === "combo" && t.tier === "pro"; }), { tier: "pro", sub: "Doubles priced 4.00 and up" }) +
-      SC("DM Free", L.filter(function (t) { return t.meister === "combo" && t.tier !== "pro"; }), { tier: "free", sub: "Doubles priced under 4.00" }) +
+      SC("DM Pro", L.filter(function (t) { return t.meister === "combo" && t.tier === "pro"; }), { tier: "pro", color: MPF.combo[0], sub: "Doubles priced 4.00 and up" }) +
+      SC("DM Free", L.filter(function (t) { return t.meister === "combo" && t.tier !== "pro"; }), { tier: "free", color: MPF.combo[1], sub: "Doubles priced under 4.00" }) +
       endG() +
       /* Owner 26 Nov 10:01: "From any Meister" group removed with Meister Specials */
       REC_KEY;
@@ -1435,7 +1438,7 @@
       '<p class="rec-key"><b>CLV (closing line value)</b> = our published price \u00d7 Pinnacle\u2019s fair chance just before the start \u2212 1. Positive means the edge was still there when the market closed: the best early sign that tips are genuinely good value, long before profit settles down. Official from 14 Nov; earlier days come from the snapshots we already had (none for 12\u201313 Nov). Left out: markets Pinnacle doesn\u2019t price the same way (team totals, three-way handicaps, set betting, youth and women\u2019s games) and any close beyond \u00b130%, which usually means a mismatched market.</p>';
   }
   /* Owner 26 Nov 11:06: Pro v Free running profit for one Meister (Meister pages and Performance) */
-  function pvfChart(el, id) { if (!el) return; var mine = p2().filter(function (t) { return t.meister === id; }); multiChart(el, [{ name: MCODE[id] + " Pro", color: TIER_COLOR.pro, test: function (t) { return t.tier === "pro"; } }, { name: MCODE[id] + " Free", color: TIER_COLOR.free, test: function (t) { return t.tier !== "pro"; } }], mine); }
+  function pvfChart(el, id) { if (!el) return; var mine = p2().filter(function (t) { return t.meister === id; }); multiChart(el, [{ name: MCODE[id] + " Pro", color: (MPF[id] || [TIER_COLOR.pro])[0], test: function (t) { return t.tier === "pro"; } }, { name: MCODE[id] + " Free", color: (MPF[id] || [0, TIER_COLOR.free])[1], test: function (t) { return t.tier !== "pro"; } }], mine); }
   function p2Total(el) { multiChart(el, [{ name: "Total", color: "var(--chart-line)", test: function () { return true; } }], p2()); }
   /* Owner 10 Nov 14:05: same result, but at the closing price (SP in racing); where no closing price was recorded, the published price is kept (good faith). Shows the gain from getting on early. */
   function closeProfit(t) {
@@ -1625,7 +1628,7 @@
     var s = stats(L), c = function (f) { return L.filter(f).length; };
     el.innerHTML = '<div class="today-strip"><div><p class="hl-label">Today\'s card</p><p class="ts-big">' + L.length + ' tips</p><p class="hl-sub">UK day \u00b7 ' + c(function (t) { return t.result === "open" && new Date(t.start) > Date.now(); }) + ' to start</p></div>' +
       /* Owner 25 Nov 11:10: six boxes, each headed by the exact tier pill used on the tips, showing where today's card comes from */
-      [["NCM Free", "free", "", function (t) { return t.meister === "cruncher" && t.tier !== "pro"; }], ["NCM Pro", "pro", "", function (t) { return t.meister === "cruncher" && t.tier === "pro"; }],
+      [["NCM Free", "free", " ncm", function (t) { return t.meister === "cruncher" && t.tier !== "pro"; }], ["NCM Pro", "pro", " ncm", function (t) { return t.meister === "cruncher" && t.tier === "pro"; }],
        ["NCMP Free", "free", " ncmp", function (t) { return t.meister === "ncmp" && t.tier !== "pro"; }], ["NCMP Pro", "pro", " ncmp", function (t) { return t.meister === "ncmp" && t.tier === "pro"; }],
        ["NCMR Free", "free", " ncmr", function (t) { return t.meister === "ncmr" && t.tier !== "pro"; }], ["NCMR Pro", "pro", " ncmr", function (t) { return t.meister === "ncmr" && t.tier === "pro"; }], /* Keith 29 Nov 13:06: a Free and a Pro box for every Meister */ ["DM Free", "free", " combo", function (t) { return t.meister === "combo" && t.tier !== "pro"; }], ["DM Pro", "pro", " combo", function (t) { return t.meister === "combo" && t.tier === "pro"; }]].map(function (b) {
         return '<div class="ts-m"><p class="hl-label ts-mlab"><span class="tier ' + b[1] + b[2] + '">' + miniShield() + b[0] + '</span></p><p class="ts-big">' + c(b[3]) + "</p></div>"; }).join("") +
@@ -1902,13 +1905,13 @@
         var sportCards = function (keys) { return keys.map(function (k) { return C(SPORTN[k] + " \u00b7 " + MCODE[m.id], function (t) { return sportK(t) === k; }, { color: SPORTC[k], sub: m.name + ", " + (/^(US|eS)/.test(SPORTN[k]) ? SPORTN[k] : SPORTN[k].toLowerCase()) }); }).join(""); };
         var cards = m.id === "ncmr" ?
           C("Racing NAP", function (t) { return t.nap; }, { tier: "nap", sub: "When one qualifies" }) +
-          C("NCMR Pro", function (t) { return t.tier === "pro"; }, { tier: "pro", sub: "Racing Pro tips" }) +
-          C("NCMR Free", function (t) { return t.tier !== "pro"; }, { tier: "free", sub: "Racing Free tips" }) +
+          C("NCMR Pro", function (t) { return t.tier === "pro"; }, { tier: "pro", color: MPF.ncmr[0], sub: "Racing Pro tips" }) +
+          C("NCMR Free", function (t) { return t.tier !== "pro"; }, { tier: "free", color: MPF.ncmr[1], sub: "Racing Free tips" }) +
           C("1\u20132 h before", function (t) { return lead(t) < 120; }, { color: SPORTC.R, sub: "Published 1 to 2 hours before the off" }) +
           C("2\u20134 h before", function (t) { return lead(t) >= 120; }, { color: SPORTC.R, sub: "Published 2 to 4 hours before the off" })
           : m.id === "ncmp" ?
-          C("NCMP Pro", function (t) { return t.tier === "pro"; }, { tier: "pro", sub: "Edge 4.5% to 13.49%" }) +
-          C("NCMP Free", function (t) { return t.tier !== "pro"; }, { tier: "free", sub: "Edge 1.5% to 4.49%" }) +
+          C("NCMP Pro", function (t) { return t.tier === "pro"; }, { tier: "pro", color: MPF.ncmp[0], sub: "Edge 4.5% to 13.49%" }) +
+          C("NCMP Free", function (t) { return t.tier !== "pro"; }, { tier: "free", color: MPF.ncmp[1], sub: "Edge 3% to 4.49%" }) +
           sportCards(["F", "B", "U", "T", "O"])
           : m.id === "combo" ?
           C("Doubles", function (t) { return t.legs && t.legs.length === 2; }, { color: MCOLOR.combo, sub: "Two-leg combos, 1 point" }) +
@@ -1918,8 +1921,8 @@
           C("Meister Special", function (t) { return t.special; }, { tier: "special", sub: "TOM's Specials" }) +
           sportCards(["R", "F", "T", "B", "U", "O", "E"])
           :
-          C("NCM Pro", isNP, { tier: "pro", sub: "Prices 2.00 to 5.99" }) +
-          C("NCM Free", isNF, { tier: "free", sub: "Open to everyone" }) +
+          C("NCM Pro", isNP, { tier: "pro", color: NCM_PRO, sub: "Prices 2.00 to 5.99" }) +
+          C("NCM Free", isNF, { tier: "free", color: NCM_FREE, sub: "Open to everyone" }) +
           sportCards(["F", "T", "B", "U", "O", "E"]);
         var upAll = inPlay.concat(nextUp), upShow = upAll.slice(0, ROWS);
         var upList = upShow.length ? '<ul class="res-list up-list">' + upShow.map(function (t) { return isLive(t) ? upRow(t).replace('<span class="up-when">', '<span class="up-when"><span class="res live">In play</span>') : upRow(t); }).join("") + "</ul>" : '<p class="empty">No open tips right now.</p>';
