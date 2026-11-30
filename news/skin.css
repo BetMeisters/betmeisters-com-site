@@ -244,3 +244,15 @@ h1, h2, h3, .art h1, .lead h2, .card h3, .today-tile h3, .sec-h h2 { font-family
 .bm-nrlink{margin:18px auto 6px}
 .bm-nrlink p{background:#FFF8E1;border:1px solid #F1D27A;border-left:5px solid #FFC629;border-radius:12px;padding:12px 16px;margin:0;font-size:15px;color:#0B1A3A}
 .bm-nrlink a{font-weight:700}
+
+/* Keith 30 Nov 10:38: news/reviews header matches the homepage (one strip + nav, same width/height; short odds labels and two-line strip on phones) */
+.mx-util .mx-wrap, .mx-mast .mx-wrap { max-width: 1200px; }
+.mx-mast .mx-wrap { padding-block: 20px; }
+.mx-seg .s { display: none; }
+@media (max-width: 560px) {
+  .mx-seg .l { display: none; } .mx-seg .s { display: inline; }
+  .mx-uf, .mx-ur { display: block; white-space: nowrap; } .mx-ud { display: none; }
+  .mx-mast .mx-wrap { padding-block: 14px; }
+}
+.mx-brand { font-size: 28px; } .mx-brand img { width: 42px; height: 46px; }
+@media (max-width: 560px) { .mx-brand { font-size: 24px; } .mx-brand img { width: 34px; height: 38px; } }
