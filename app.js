@@ -245,6 +245,19 @@
   function ipScore(t) {
     // live scores switched off on the site 31 Oct: they only updated at each pass, so they went stale
     var race = /racing/i.test(t.sport) || t.betType === "Each way";
+    /* Keith 30 Nov 18:07: doubles in play show each leg - won (with score), in play, or to come */
+    if (t.combo && t.legs && t.legs.length) {
+      var now = Date.now();
+      var chips = t.legs.map(function (l, i) {
+        var r = l.result || "open", sc = (l.score || "").replace(/\s*FT.*$/, "").replace(/\s*\(.*$/, "");
+        var lbl = "Leg " + (i + 1), sel = esc(l.sel || "");
+        if (/won|void/.test(r)) { var w = r === "won" ? "won" : r === "half-won" ? "half won" : "void"; return '<span class="leg-chip won">\u2705 ' + lbl + " " + w + " \u00b7 " + sel + (sc ? " (" + esc(sc) + ")" : "") + "</span>"; }
+        if (r === "open" && new Date(l.start).getTime() <= now) return '<span class="leg-chip live">\ud83d\udfe2 ' + lbl + " in play \u00b7 " + sel + "</span>";
+        if (r === "open") { var lt = fmtTime(l.start); return '<span class="leg-chip soon">\u23f3 ' + lbl + " \u00b7 " + lt.eat + " UK \u00b7 " + sel + "</span>"; }
+        return '<span class="leg-chip">' + lbl + " " + esc(r) + " \u00b7 " + sel + "</span>";
+      }).join("");
+      return '<span class="leg-chips">' + chips + '</span><span class="ip-more">Full double and published time</span>';
+    }
     return '<span class="ip-score none">' + (race ? "Result posted when the race is settled" : "Result posted when the match is settled") + '</span><span class="ip-more">Full tip and published time</span>';
   }
   function inPlayList(list) {

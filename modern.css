@@ -447,3 +447,11 @@ body .avatar.cruncher { background: #0E8C84 !important; color: #fff !important; 
 .sec-tag.ctry b { font-weight: 800; }
 /* Keith 30 Nov site review: all footer columns on one row on desktop (brand + 5) */
 @media (min-width: 1000px) { .foot-grid{grid-template-columns:minmax(0,1.5fr) repeat(5,minmax(0,1fr))!important} }
+
+/* Keith 30 Nov 18:07: doubles in play - one chip per leg */
+.leg-chips{display:flex;flex-direction:column;gap:3px;margin-top:4px}
+.leg-chip{display:inline-block;font-size:12.5px;line-height:1.35;padding:2px 8px;border-radius:999px;background:#eef1f6;color:#1b2a44;width:max-content;max-width:100%;white-space:normal}
+.leg-chip.won{background:#e3f6e8;color:#11632f;font-weight:600}
+.leg-chip.live{background:#e8f2ff;color:#0b4a9c}
+.leg-chip.soon{background:#f3f4f6;color:#47505e}
+body[data-page="home"] .inplay-list .ip-main > .leg-chips{display:flex !important}
