@@ -176,7 +176,9 @@
   /* Owner 25 Nov 10:56: combos show each leg on its own line, not one long grey line */
   function comboLegsHTML(t) {
     var uk = function (d) { try { return new Date(d).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/London" }) + " UK"; } catch (e) { return ""; } };
-    return '<ol class="cm-legs">' + t.legs.map(function (l) { return '<li><b>' + esc(l.sel) + '</b> <span class="cm-px">@ ' + fmtOdds(l.price) + '</span><small>' + esc(l.event) + (l.comp ? " \u00b7 " + esc(l.comp) : "") + " \u00b7 " + uk(l.start) + "</small></li>"; }).join("") + "</ol>";
+    /* Keith 30 Nov 18:13: every leg that is a handicap, half/quarter line, total or draw no bet gets the same 'How it settles' explainer as a single */
+    var legExp = function (l) { var sel = l.sel || "", mk = l.market || (/draw no bet/i.test(sel) ? "Draw no bet" : /^(over|under)\s+\d/i.test(sel) ? "Total goals" : /\s[+-]\d+(\.\d+)?\b/.test(sel) ? "Handicap" : ""); if (!mk) return ""; var unitSport = l.sport || (/basketball|nba|euroleague|ncaa/i.test(l.comp || "") ? "Basketball" : "Football"); return hcpExp({ selection: sel, market: mk, betType: mk, sport: unitSport }); };
+    return '<ol class="cm-legs">' + t.legs.map(function (l) { return '<li><b>' + esc(l.sel) + '</b> <span class="cm-px">@ ' + fmtOdds(l.price) + '</span><small>' + esc(l.event) + (l.comp ? " \u00b7 " + esc(l.comp) : "") + " \u00b7 " + uk(l.start) + "</small>" + legExp(l) + "</li>"; }).join("") + "</ol>";
   }
   function edgeOf(t) {
     if (!t.prob) return null;
@@ -451,7 +453,7 @@
     var body = lock
       ? '<p class="tip-event">' + esc(t.event) + "</p>" +
         '<div class="tip-locked">' + ICON.lock + '<p>Pro tip from ' + esc(meisterById(t.meister).name) + '. <a href="#join" data-join>Subscribe</a> to this Meister or get Full Meister Access to see it.</p></div>'
-      : '<h3 class="tip-sel">' + selHTML(t) + '</h3><p class="tip-event">' + esc(t.event) + '</p><p class="tip-market">' + esc(t.market) + hcpExp(t) + (t.ew ? " (" + (t.stake / 2) + " pts each way = " + stakeTxt(t.stake) + " total)" : "") + (t.bookie ? " · best at " + esc(t.bookie) : "") + "</p>" + (oop(t) && t.result === "open" ? '<p class="tip-market oop-note">Order of play: the start is a "not before" time and often runs later.</p>' : "") + edgeLine(t) + vcTip(t) + removedLine(t);
+      : '<h3 class="tip-sel">' + selHTML(t) + '</h3>' + (t.combo && t.legs ? comboLegsHTML(t) : '<p class="tip-event">' + esc(t.event) + '</p>') + '<p class="tip-market">' + esc(t.market) + hcpExp(t) + (t.ew ? " (" + (t.stake / 2) + " pts each way = " + stakeTxt(t.stake) + " total)" : "") + (t.bookie ? " · best at " + esc(t.bookie) : "") + "</p>" + (oop(t) && t.result === "open" ? '<p class="tip-market oop-note">Order of play: the start is a "not before" time and often runs later.</p>' : "") + edgeLine(t) + vcTip(t) + removedLine(t);
     var first = t.result === "open"
       ? "<div><dt>" + (oop(t) ? "Not before" : "Start UK") + "</dt><dd>" + tm.eat + "</dd></div>"
       : '<div><dt>Result</dt><dd><span class="res ' + t.result + '"' + resTitle(t) + '>' + resTxt(t) + "</span></dd></div>";
