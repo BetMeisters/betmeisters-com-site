@@ -445,3 +445,5 @@ body .avatar.cruncher { background: #0E8C84 !important; color: #fff !important; 
 /* Keith 29 Nov 15:30: country tag on every horse - neutral slate, same family as the sport tags */
 .sec-tag.ctry { --sec-c: #7D88A0; background: #F1F3F7; color: #33415E; letter-spacing: .04em; }
 .sec-tag.ctry b { font-weight: 800; }
+/* Keith 30 Nov site review: all footer columns on one row on desktop (brand + 5) */
+@media (min-width: 1000px) { .foot-grid{grid-template-columns:minmax(0,1.5fr) repeat(5,minmax(0,1fr))!important} }
