@@ -270,3 +270,46 @@ h1, h2, h3, .art h1, .lead h2, .card h3, .today-tile h3, .sec-h h2 { font-family
 .bar .bt { background: #E6EAF2 !important; border-radius: 99px; overflow: hidden; height: 10px; }
 .bar .bt i { background: linear-gradient(90deg, #13306B, #2F5BD3) !important; border-radius: 99px; }
 .bar .bv { font-weight: 800; color: #0B1A3A; }
+
+/* Keith 30 Nov (site review 5-6): readability on articles and reviews */
+.mx-read { display: block; max-width: 1200px; margin: 0 auto; }
+.mx-toc { display: none; }
+@media (min-width: 1100px) {
+  .mx-read { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 40px; padding: 0 16px; }
+  .mx-read > article.art { margin-left: auto; margin-right: 0; }
+  .mx-toc { display: block; position: sticky; top: 24px; align-self: start; margin-top: 40px; max-height: calc(100vh - 48px); overflow: auto;
+    background: #fff; border: 1px solid #E3E7EF; border-radius: 14px; padding: 16px 18px; font: 500 13.5px/1.4 var(--f-body); }
+  .mx-toc-m { display: none; }
+}
+.mx-toc-h { font: 800 11px var(--f-body); letter-spacing: .08em; text-transform: uppercase; color: #8A6400; margin: 0 0 8px; }
+.mx-toc ol, .mx-toc-m ol { margin: 0; padding-left: 18px; }
+.mx-toc li { margin: 6px 0; } .mx-toc a, .mx-toc-m a { color: #3B4A6B; text-decoration: none; }
+.mx-toc a:hover, .mx-toc a.on { color: #0B1A3A; font-weight: 700; } .mx-toc a.on { box-shadow: inset 3px 0 0 #FFC629; padding-left: 6px; margin-left: -9px; }
+.mx-toc-m { background: #fff; border: 1px solid #E3E7EF; border-radius: 12px; padding: 12px 16px; margin: 18px 0; }
+.mx-toc-m summary { font: 700 15px var(--f-body); cursor: pointer; color: #0B1A3A; } .mx-toc-m li { margin: 8px 0; font-size: 15px; }
+.art h2, .art .body h2 { scroll-margin-top: 16px; margin-top: 1.8em !important; margin-bottom: .45em !important; }
+.art h3.rev-h { scroll-margin-top: 16px; }
+.art .body p { margin: 0 0 1em; }
+/* tables in articles: same look as the site tables */
+.art .table-wrap { overflow-x: auto; margin: 14px 0 18px; border: 1px solid #E3E7EF; border-radius: 12px; background: #fff; }
+.art .table-wrap table { border-collapse: collapse; width: 100%; min-width: 300px; font-size: 15px; }
+.art .table-wrap th { background: #F3F5FA; color: #3B4A6B; font: 700 12px var(--f-body); text-transform: uppercase; letter-spacing: .05em; text-align: left; padding: 10px 14px; white-space: nowrap; }
+.art .table-wrap td { padding: 10px 14px; border-top: 1px solid #EEF1F6; font-variant-numeric: tabular-nums; }
+.art .table-wrap tr:nth-child(even) td { background: #FAFBFD; }
+/* FAQs */
+.mx-faq { background: #fff; border: 1px solid #E3E7EF; border-radius: 12px; margin: 10px 0; }
+.mx-faq summary { cursor: pointer; padding: 14px 44px 14px 16px; font: 700 16px/1.35 var(--f-body); color: #0B1A3A; list-style: none; position: relative; }
+.mx-faq summary::-webkit-details-marker { display: none; }
+.mx-faq summary::after { content: '+'; position: absolute; right: 16px; top: 11px; font-size: 22px; color: #8A93A6; }
+.mx-faq[open] summary::after { content: '–'; }
+.mx-faq-a { padding: 0 16px 6px; } .mx-faq-a p { margin: 0 0 12px; }
+/* quick facts on reviews */
+.mx-facts { background: #fff; border: 1px solid #E3E7EF; border-left: 4px solid #FFC629; border-radius: 12px; padding: 14px 18px; margin: 18px 0; }
+.mx-facts-h { font: 800 12px var(--f-body) !important; letter-spacing: .08em; text-transform: uppercase; color: #8A6400; margin: 0 0 8px !important; }
+.mx-facts dl { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 22px; }
+.mx-facts dl div { display: flex; flex-direction: column; } .mx-facts dt { font: 700 12px var(--f-body); color: #8A93A6; text-transform: uppercase; letter-spacing: .04em; }
+.mx-facts dd { margin: 2px 0 0; color: #0B1A3A; font-weight: 600; }
+@media (max-width: 560px) { .mx-facts dl { grid-template-columns: 1fr; } }
+
+.mx-read > article.art { min-width: 0; }
+

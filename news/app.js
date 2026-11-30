@@ -283,7 +283,7 @@
       '<div class="pc"><div><h3 class="rev-h">Good</h3><ul>' + o.pros.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + '</ul></div><div><h3 class="rev-h">Not so good</h3><ul>' + o.cons.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></div></div>" +
       '<div class="body">' + (o.body || []).join("") + "</div>" +
       (ev.length ? '<h3 class="rev-h">What we checked</h3><div class="evw"><table class="rank ev"><thead><tr><th>ID</th><th>Check</th><th>Score</th><th>What we found</th></tr></thead><tbody>' + evRows + "</tbody></table></div>" : "") +
-      (o.example || o.draft || o.score == null ? "" : '<a class="cta" href="' + esc(o.link || "#") + '" rel="sponsored noopener">Visit ' + esc(o.name) + ' <small>18+ · paid link · ' + esc(o.allowed) + " only · T&amp;Cs apply</small></a>") +
+      /* Keith 30 Nov: no affiliate or paid links in reviews */ 
       '<p class="meta" style="margin-top:18px">Scored on our <a href="how-we-score.html">published method</a>. Commission and fees never change a score. 18+. <a href="safer-gambling.html">Safer gambling</a>.</p></article>';
   }
   function rankBlock(short) {

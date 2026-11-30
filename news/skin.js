@@ -113,4 +113,79 @@
       }
     }
   }
+
+  /* Keith 30 Nov 10:59 (site review 5-6): easier reading on articles and reviews.
+     Contents list (sticky on desktop, tap-to-open on phones), FAQs as tap-to-open questions with FAQPage data,
+     breadcrumb data, a quick-facts box on reviews. Runs once (the prerender bakes it into the HTML). */
+  (function () {
+    if (!/^(article|review)$/.test(page)) return;
+    var art = document.querySelector('#main article.art'); if (!art || art.getAttribute('data-mx') === '1') return;
+    art.setAttribute('data-mx', '1');
+    /* reviews: the body's sections are peers, so every section heading becomes an H2 (one H1, then H2s) */
+    if (page === 'review') [].slice.call(art.querySelectorAll('.body h3, h3.rev-h')).forEach(function (h) { var n = document.createElement('h2'); n.className = h.className || 'rev-h'; n.innerHTML = h.innerHTML; if (h.id) n.id = h.id; h.parentNode.replaceChild(n, h); });
+    var slug = function (t) { return t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60); };
+    var heads = [].slice.call(art.querySelectorAll(page === 'review' ? '.body h2, h2.rev-h' : '.body h2'));
+    var used = {};
+    heads.forEach(function (h) { if (!h.id) { var id = slug(h.textContent) || 'part'; while (used[id]) id += '-2'; h.id = id; } used[h.id] = 1; });
+    /* FAQs: a heading called FAQs / Common questions, then <p><b>Question?</b> answer</p> lines */
+    var faq = [];
+    heads.forEach(function (h) {
+      if (!/^(faqs?|common questions|frequently asked)/i.test(h.textContent.trim())) return;
+      var n = h.nextElementSibling;
+      while (n && n.tagName === 'P') {
+        var b = n.firstElementChild, nx = n.nextElementSibling;
+        if (b && b.tagName === 'B' && /\?\s*$/.test(b.textContent) && n.firstChild === b) {
+          var q = b.textContent.trim(); n.removeChild(b); var a = n.innerHTML.replace(/^\s+/, '');
+          var d = document.createElement('details'); d.className = 'mx-faq';
+          d.innerHTML = '<summary>' + q.replace(/</g, '&lt;') + '</summary><div class="mx-faq-a"><p>' + a + '</p></div>';
+          n.parentNode.replaceChild(d, n); faq.push([q, d.querySelector('.mx-faq-a').textContent.trim()]);
+        } else if (!b) { break; }
+        n = nx;
+      }
+    });
+    var ld = function (id, obj) { if (document.getElementById(id)) return; var s = document.createElement('script'); s.type = 'application/ld+json'; s.id = id; s.textContent = JSON.stringify(obj); document.head.appendChild(s); };
+    if (faq.length) ld('mx-ld-faq', { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(function (x) { return { '@type': 'Question', name: x[0], acceptedAnswer: { '@type': 'Answer', text: x[1] } }; }) });
+    var crumbs = [].slice.call(document.querySelectorAll('.mx-crumb a'));
+    var title = (art.querySelector('h1') || {}).textContent || document.title;
+    if (crumbs.length) ld('mx-ld-crumb', { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: crumbs.map(function (a, i) { return { '@type': 'ListItem', position: i + 1, name: a.textContent, item: 'https://betmeisters.com' + a.getAttribute('href') }; }).concat([{ '@type': 'ListItem', position: crumbs.length + 1, name: title.trim() }]) });
+    /* Quick facts on reviews */
+    if (page === 'review') {
+      var o = null; try { o = ((window.BMN || {}).operators || []).filter(function (x) { return x.id === (window.BMN_ID || (location.hash || '').slice(1)); })[0]; } catch (e) {}
+      var top = art.querySelector('.rev-top');
+      if (o && top && !art.querySelector('.mx-facts')) {
+        var sc = o.score != null ? o.score : o.provisional;
+        var F = [['Our score', sc != null ? sc.toFixed(1) + ' out of 10' + (o.desk ? ' (desk review)' : '') : 'Not yet scored'],
+          ['Licence', (o.licences || []).map(function (l) { return l.reg; }).join(', ') || 'See below'],
+          ['Accepts', o.allowed || 'See below'],
+          ['Main product', (o.mainProduct || 'Sportsbook') + ' (this review covers sports betting only)'],
+          ['Last checked', o.deskChecked || o.checked || ''],
+          ['Commission', 'None. No operator pays BetMeisters']].filter(function (x) { return x[1]; });
+        var box = document.createElement('div'); box.className = 'mx-facts';
+        box.innerHTML = '<h2 class="mx-facts-h">Quick facts</h2><dl>' + F.map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + String(x[1]).replace(/</g, '&lt;') + '</dd></div>'; }).join('') + '</dl>';
+        top.parentNode.insertBefore(box, top.nextSibling);
+      }
+    }
+    /* Contents list */
+    var list = heads.filter(function (h) { var t = h.textContent.trim(); return t.length > 2 && !/^not so good$/i.test(t); });
+    if (list.length >= 4) {
+      var items = list.map(function (h) { return '<li><a href="#' + h.id + '">' + h.textContent.trim().replace(/</g, '&lt;') + '</a></li>'; }).join('');
+      var wrap = document.createElement('div'); wrap.className = 'mx-read';
+      art.parentNode.insertBefore(wrap, art); wrap.appendChild(art);
+      var side = document.createElement('aside'); side.className = 'mx-toc'; side.setAttribute('aria-label', 'On this page');
+      side.innerHTML = '<p class="mx-toc-h">On this page</p><ol>' + items + '</ol>';
+      wrap.appendChild(side);
+      var mob = document.createElement('details'); mob.className = 'mx-toc-m';
+      mob.innerHTML = '<summary>On this page (' + list.length + ' sections)</summary><ol>' + items + '</ol>';
+      var first = art.querySelector('.body') || art.querySelector('.bars');
+      var anchor = page === 'review' ? (art.querySelector('.mx-facts') || art.querySelector('.rev-top')) : null;
+      if (anchor) anchor.parentNode.insertBefore(mob, anchor.nextSibling); else if (first) first.parentNode.insertBefore(mob, first);
+    }
+  })();
+  /* live: highlight the section in view */
+  (function () {
+    var links = [].slice.call(document.querySelectorAll('.mx-toc a')); if (!links.length || !('IntersectionObserver' in window)) return;
+    var map = {}; links.forEach(function (a) { map[a.getAttribute('href').slice(1)] = a; });
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { links.forEach(function (a) { a.classList.remove('on'); }); var a = map[e.target.id]; if (a) a.classList.add('on'); } }); }, { rootMargin: '0px 0px -70% 0px' });
+    Object.keys(map).forEach(function (id) { var h = document.getElementById(id); if (h) io.observe(h); });
+  })();
 })();
