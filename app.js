@@ -375,12 +375,15 @@
     var c = String(t.comp || t.event || "").trim();
     return IRE_COURSES.test(c) ? "Ireland" : FR_COURSES.test(c) || /\(FR\)/.test(c) ? "France" : "UK";
   }
+  var SPORT_HUB = { "Football": "/football-tips", "Horse racing": "/horse-racing-tips", "Tennis": "/tennis-tips", "Basketball": "/basketball-tips", "American football": "/nfl-tips", "Ice hockey": "/ice-hockey-tips", "Darts": "/darts-tips", "Snooker": "/snooker-tips" };
+  function sportHub(t) { return SPORT_HUB[t.sport] || ""; }
   function ctryTag(t) { var c = ctryOf(t); if (!c) return ""; var k = c === "Ireland" ? "IRE" : c === "France" ? "FR" : "UK"; return '<span class="sec-tag ctry" title="Racing in ' + esc(c) + '"><b>' + k + "</b></span>"; }
   function secTag(t) {
     if (t.phase !== 2) return "";
     var c = secOf(t); if (!c) return "";
     var k = t.sport === "Esports" ? "E" : c.slice(-1);
-    return '<span class="sec-tag sec-' + k + '" title="' + esc(c) + ": " + esc(meisterById(t.meister).name) + ", " + SEC_SPORT[k] + '">' + (window.BM_PUBLIC ? "" : "<b>" + esc(c) + "</b>") + SEC_SPORT[k] + "</span>" + (t.usTag ? '<span class="sec-tag sec-U us-tag" title="Also counts as a US game"><b>US</b></span>' : "") + ctryTag(t);
+    var hub = t.combo ? "" : sportHub(t); /* Keith 30 Nov 22:21: the sport tag links to that sport's page */
+    return (hub ? '<a class="sec-tag sec-link sec-' + k + '" href="' + hub + '" title="All our ' + esc((t.sport || "").toLowerCase()) + ' tips and record">' : '<span class="sec-tag sec-' + k + '" title="' + esc(c) + ": " + esc(meisterById(t.meister).name) + ", " + SEC_SPORT[k] + '">') + (window.BM_PUBLIC ? "" : "<b>" + esc(c) + "</b>") + (hub ? esc(t.sport === "American football" ? "NFL" : t.sport === "Horse racing" ? "Racing" : t.sport) : SEC_SPORT[k]) + (hub ? "</a>" : "</span>") + (t.usTag ? '<span class="sec-tag sec-U us-tag" title="Also counts as a US game"><b>US</b></span>' : "") + ctryTag(t);
   }
   function whoTag(id) {
     var m = meisterById(id);

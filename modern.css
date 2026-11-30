@@ -470,3 +470,7 @@ body[data-page="home"] .inplay-list .ip-main > .leg-chips{display:flex !importan
   .gn-sp-m[open] summary span { transform: rotate(180deg); }
   .nav .gn-sp-m a { padding-left: 22px; }
 }
+
+/* Keith 30 Nov 22:21: sport tags link to the sport pages */
+a.sec-tag.sec-link { text-decoration: none; color: inherit; cursor: pointer; }
+a.sec-tag.sec-link:hover { text-decoration: underline; }
