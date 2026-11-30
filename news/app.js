@@ -264,12 +264,12 @@
     if (!o) { $("#main").innerHTML = '<div class="page"><h1>Review not found</h1><p><a href="reviews.html">All reviews</a></p></div>'; return; }
     document.title = o.name + " review · BetMeisters News";
     var CORE = ["Licence", "Safety", "Payments", "Terms", "Safer gambling", "Support", "Design and experience", "Reputation"];
-    var mods = CORE.concat(o.products.filter(function (p) { return (o.modules || {})[p] !== undefined; }));
+    var mods = CORE.concat(o.products.filter(function (p) { return (o.modules || {})[p] !== undefined; })).filter(function (m) { return (o.modules || {})[m] != null; }); /* Keith 30 Nov 14:45: only show what we have scored */
     var pct = Math.round((o.coverage || 0) * 100);
     var lvl = o.score == null ? "Score withheld" : o.level;
     var bar = function (m) { var v = (o.modules || {})[m]; var isMain = m === o.mainProduct;
       return '<div class="bar' + (v == null ? " na" : "") + '"><span class="bl">' + esc(m) + (isMain ? ' <small>main product</small>' : CORE.indexOf(m) < 0 ? ' <small>other product</small>' : "") + '</span><span class="bt"><i style="width:' + (v == null ? 0 : v * 10) + '%"></i></span><span class="bv">' + (v == null ? "not yet" : v.toFixed(1)) + "</span></div>"; };
-    var ev = (o.evidence || []);
+    var ev = (o.evidence || []).filter(function (e) { return e[3] != null; }); /* Keith 30 Nov 14:45: unscored checks are not shown */
     var evRows = mods.map(function (m) { var R = ev.filter(function (e) { return e[2] === m; }); if (!R.length) return "";
       return '<tr class="evm"><td colspan="4">' + esc(m) + "</td></tr>" + R.map(function (e) { return "<tr><td>" + esc(e[0]) + "</td><td>" + esc(e[1]) + '</td><td class="sc">' + (e[3] == null ? "–" : (+e[3]).toFixed(1)) + "</td><td>" + esc(e[4]) + (e[5] ? ' <a href="' + esc(e[5]) + '" rel="noopener">source</a>' : "") + "</td></tr>"; }).join(""); }).join("");
     $("#main").innerHTML = (o.example ? '<div class="example-flag">EXAMPLE LAYOUT · fictional operator · not a review · not shown in any ranking</div>' : "") +
