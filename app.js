@@ -744,7 +744,7 @@
   var SPORT_PAGES = [["Horse racing", "/horse-racing-tips"], ["Football", "/football-tips"], ["Tennis", "/tennis-tips"], ["Basketball", "/basketball-tips"], ["NFL", "/nfl-tips"], ["Ice hockey", "/ice-hockey-tips"], ["Darts", "/darts-tips"], ["Snooker", "/snooker-tips"]];
   function sportsMenu() { var here = location.pathname.replace(/\.html$/, "").replace(/\/$/, "");
     var links = SPORT_PAGES.map(function (x) { return '<a href="' + x[1] + '"' + (here === x[1] ? ' class="on"' : "") + ">" + x[0] + "</a>"; }).join("");
-    return '<span class="gn-sp-d"><span class="gn-sp-h">By sport</span><span class="gn-sp-g">' + links + '</span></span><details class="gn-sp-m"' + (SPORT_PAGES.some(function (x) { return here === x[1]; }) ? " open" : "") + '><summary>By sport <span aria-hidden="true">\u25be</span></summary>' + links + "</details>"; }
+    return '<span class="gn-sp-d"><span class="gn-sp-h">By sport</span><span class="gn-sp-g">' + links + '</span></span><details class="gn-sp-m"' + (SPORT_PAGES.some(function (x) { return here === x[1]; }) ? " open" : "") + '><summary>By sport <span aria-hidden="true">\u25be</span></summary><span class="gn-sp-mg">' + links + "</span></details>"; }
   function brand() { return '<a class="brand" href="/" aria-label="BetMeisters home">' + shield("#FFC629") + '<span class="brand-word"><span>BET</span>MEISTERS<small class="brand-tag">TRUST THE MEISTERS</small></span></a>'; }
   function header() {
     var seg = function (key, opts, cur) { return '<span class="seg" role="group">' + opts.map(function (o) { return '<button type="button" data-' + key + '="' + o[0] + '" aria-pressed="' + (o[0] === cur) + '">' + o[1] + "</button>"; }).join("") + "</span>"; };
