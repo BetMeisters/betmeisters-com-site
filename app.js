@@ -731,7 +731,7 @@
   /* Owner 23 Nov 15:53-16:08: one site, menu Home · Tips · Results · News (BM_MERGE) */
   /* Keith 30 Nov 10:59: menu Home | Tips | Results | News | Guides | Reviews (Meisters under Tips, Guides top level, Best odds index under Reviews, FPL under News) */
   var GNAV = [["home", "/", "Home", []],
-    ["tips", "/tips", "Tips", [["Today's tips", "/tips", "tips"], ["The Meisters", "/meisters", "meisters"]].concat(VALUE_CHECKER ? [["Value checker", "/value", "value"]] : []).concat([["Non-runners today", "/non-runners", "nonrunners"]])],
+    ["tips", "/tips", "Tips", [["Today's tips", "/tips", "tips"], ["Horse racing", "/horse-racing-tips", "hub"] /* Keith 30 Nov 22:09 */, ["The Meisters", "/meisters", "meisters"]].concat(VALUE_CHECKER ? [["Value checker", "/value", "value"]] : []).concat([["Non-runners today", "/non-runners", "nonrunners"]])],
     ["results", "/results", "Results", [["Results", "/results", "results"], ["Performance", "/performance", "performance"]]],
     ["news", "/news/", "News", [["News home", "/news/", "nhome"], ["Previews", "/news/previews.html", "nprev"], ["Industry news", "/news/news.html", "nnews"], ["Fantasy Premier League", "/news/fpl.html", "nfpl"]]],
     ["guides", "/news/guides.html", "Guides", []],
@@ -1148,6 +1148,28 @@
     $$("[data-tab]", el).forEach(function (b) { b.addEventListener("click", function () { onPick(b.getAttribute("data-tab")); }); });
   }
   /* ---------- filters (tips & results pages) ---------- */
+  /* Keith 30 Nov 21:55-22:09: "Racing today: no bet" card. Data from /racing_today.json (racing_today.py, rebuilt every site build).
+     Shown only on the UK day it describes and only when there is no Racing Meister tip that day. Watched horses are not tips and are never counted. */
+  var RT = null, RT_WAIT = [];
+  function loadRT(cb) { if (RT !== null) return cb(RT); RT_WAIT.push(cb); if (RT_WAIT.length > 1) return;
+    try { fetch("/racing_today.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : false; }).then(function (j) { RT = j || false; RT_WAIT.forEach(function (f) { f(RT); }); RT_WAIT = []; }).catch(function () { RT = false; RT_WAIT.forEach(function (f) { f(RT); }); RT_WAIT = []; }); } catch (e) { RT = false; cb(RT); } }
+  function ukDay(d) { try { return new Date(d).toLocaleDateString("en-CA", { timeZone: "Europe/London" }); } catch (e) { return String(d).slice(0, 10); } }
+  function rtShow(rt) { if (!rt || rt.day !== ukDay(Date.now())) return false;
+    return !(BM.TIPS || []).some(function (t) { return t.meister === "ncmr" && !t.hidden && t.racingMethod === "v2" && ukDay(t.start) === rt.day; }); }
+  function rtHead(rt) { var n = rt.checked || 0;
+    if (!n) return ["checks start at 08:30 UK", "We check every UK and Irish race every 10 minutes from 08:30 UK until the last race. A horse is tipped only when its price is at least 5% above its fair chance and two bookmakers agree."];
+    if (rt.finished) return ["no bet", "We checked " + (rt.races && rt.races >= n ? rt.races : n) + " UK and Irish races today. None had a horse priced at least 5% above its fair chance with two bookmakers agreeing, so there was no racing bet. No bet is better than a bet without an edge."];
+    return ["no bet yet", "We have checked " + n + (rt.races && rt.races >= n ? " of " + rt.races : "") + " UK and Irish races so far. No horse is priced at least 5% above its fair chance with two bookmakers agreeing, so we are not betting yet. We check again every 10 minutes" + (rt.last_off ? " until the last race at " + rt.last_off + " UK" : "") + "."]; }
+  function rtCSS() { if (document.getElementById("rt-css")) return; var st = document.createElement("style"); st.id = "rt-css";
+    st.textContent = ".rt-card{background:var(--surface,#fff);border:1px solid var(--line,#D9DFEC);border-left:5px solid #22386A;border-radius:12px;padding:14px 16px;margin:10px 0 14px}.rt-card h3{margin:0 0 6px;font-size:18px}.rt-card p{margin:0 0 6px;line-height:1.5}.rt-card ul{margin:6px 0;padding-left:18px}.rt-card li{font-size:14px}.rt-card small{color:var(--ink-3,#55627F);font-size:13px}.rt-line{display:block;background:var(--surface,#fff);border:1px solid var(--line,#D9DFEC);border-left:5px solid #22386A;border-radius:12px;padding:10px 14px;margin:10px 0;font-size:15px;color:inherit;text-decoration:none}.rt-line b{margin-right:4px}.rt-line span{color:var(--ink-3,#55627F)}";
+    document.head.appendChild(st); }
+  function rtCardHTML(rt) { var h = rtHead(rt), w = rt.watched || [];
+    return '<div class="rt-card"><h3>Racing today (' + esc(rt.day_label) + "): " + h[0] + "</h3><p>" + esc(h[1]) + "</p>" + (rt.checked && w.length ? "<p><b>Closest we watched</b> (not tips, not counted in our record):</p><ul>" +
+      w.map(function (x) { return "<li>" + esc(x.course) + " " + esc(x.off_uk) + " UK · " + esc(x.horse) + " · best price " + x.price.toFixed(2) + ", our fair price " + x.fair.toFixed(2) + " (+" + x.edge.toFixed(1) + "%)</li>"; }).join("") +
+      "</ul><small>Our bar is +5%. These were under it, so we did not bet them.</small>" : "") + "</div>"; }
+  function rtCard(el) { if (!el) return; loadRT(function (rt) { if (!rtShow(rt)) { el.innerHTML = ""; return; } rtCSS(); el.innerHTML = rtCardHTML(rt); }); }
+  function rtLine(el) { if (!el) return; loadRT(function (rt) { if (!rtShow(rt) || el.innerHTML.replace(/\s/g, "")) return; rtCSS(); var h = rtHead(rt);
+    el.innerHTML = '<a class="rt-line" href="/tips#racing-today"><b>Racing today: ' + h[0] + "</b><span>" + (rt.checked ? (rt.checked + " races checked · ") : "") + "see why →</span></a>"; }); }
   var filt = { tier: "all", meister: "all", when: "all", day: "all", sport: "all", bt: "all", q: "", edge: 0 };
   function betType(t) {
     if (t.betType) return t.betType;
@@ -1845,6 +1867,7 @@
   /* ---------- pages ---------- */
   var RENDER = {
     home: function () {
+      rtLine($("#nap")); /* Keith 30 Nov 22:09: racing 'no bet' one-liner in the NAP spot when there is no racing tip today */
       (function () { var e = $("#nap"); if (!e) return; /* Keith 29 Nov 13:55: the Racing NAP gets its own spot when one is open */
         var N = (BM.TIPS || []).filter(function (t) { return t.nap && t.meister === "ncmr" && !t.hidden && t.result === "open" && new Date(t.start) > Date.now(); }).sort(byStart);
         e.innerHTML = N.length ? '<section class="nap-home" aria-labelledby="h-nap"><div class="sec-head"><div><p class="eyebrow">Racing · our strongest horse today</p><h2 class="sec-title" id="h-nap">NAP of the day</h2></div><a class="more" href="/tips#nap">All NAPs</a></div><ul class="htips one">' + homeTip(N[0]) + "</ul></section>" : ""; })(); /* Owner 25 Nov 10:26: top Free/Pro/NAP/Specials row removed; NAP, Specials and Pro Picks show as tags on the Next tips boxes */
@@ -1903,6 +1926,8 @@
         narrowBar($("#when-bar"), base.concat(allSettled), draw);
         var o = narrow(base), s = narrow(allSettled).reverse().slice(0, 20);
         inPlaySection($("#in-play-sec"), $("#in-play"), $("#in-play-n"));
+        (function () { var ot = $("#open-tips"), rc = $("#racing-today"); if (!ot) return; if (!rc) { rc = document.createElement("div"); rc.id = "racing-today"; ot.parentNode.insertBefore(rc, ot); }
+          if ((filt.meister === "all" || filt.meister === "ncmr") && (filt.sport === "all" || /racing/i.test(filt.sport))) rtCard(rc); else rc.innerHTML = ""; })();
         $("#open-tips").innerHTML = tipList(o, "No open tips match these filters.", false, true);
         $("#settled-tips").innerHTML = tipList(s, "No settled tips match these filters.");
         $("#open-n").textContent = o.length;
