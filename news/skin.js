@@ -155,7 +155,7 @@
       if (o && top && !art.querySelector('.mx-facts')) {
         var sc = o.score != null ? o.score : o.provisional;
         var F = [['Our score', sc != null ? sc.toFixed(1) + ' out of 10' + (o.desk ? ' (desk review)' : '') : 'Not yet scored'],
-          ['Licence', (o.licences || []).map(function (l) { return l.reg; }).join(', ') || 'See below'],
+          ['Licence', (o.licences || []).map(function (l) { return l.reg; }).filter(function (v, i, A) { return A.indexOf(v) === i; }).join(', ') || 'See below'],
           ['Accepts', o.allowed || 'See below'],
           ['Main product', (o.mainProduct || 'Sportsbook') + ' (this review covers sports betting only)'],
           ['Last checked', o.deskChecked || o.checked || ''],
