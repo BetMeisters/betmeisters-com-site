@@ -455,3 +455,18 @@ body .avatar.cruncher { background: #0E8C84 !important; color: #fff !important; 
 .leg-chip.live{background:#e8f2ff;color:#0b4a9c}
 .leg-chip.soon{background:#f3f4f6;color:#47505e}
 body[data-page="home"] .inplay-list .ip-main > .leg-chips{display:flex !important}
+
+/* Keith 30 Nov 22:17: By sport block in the Tips menu */
+.gn-sp-m { display: none; }
+.gn-sp-d { display: block; margin: 4px 0; padding: 6px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.gn-sp-h { display: block; font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3, #55627F); padding: 4px 12px 2px; }
+.gn-sp-g { display: grid; grid-template-columns: 1fr 1fr; min-width: 300px; }
+.nav .gn-sp-g a { padding: 7px 12px; font-size: 14.5px; }
+@media (max-width: 900px) {
+  .gn-sp-d { display: none; }
+  .gn-sp-m { display: block; }
+  .gn-sp-m summary { list-style: none; cursor: pointer; color: #C9D2E6; padding: 8px 8px; font-size: 15px; display: flex; justify-content: space-between; }
+  .gn-sp-m summary::-webkit-details-marker { display: none; }
+  .gn-sp-m[open] summary span { transform: rotate(180deg); }
+  .nav .gn-sp-m a { padding-left: 22px; }
+}

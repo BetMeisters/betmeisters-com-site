@@ -731,12 +731,17 @@
   /* Owner 23 Nov 15:53-16:08: one site, menu Home · Tips · Results · News (BM_MERGE) */
   /* Keith 30 Nov 10:59: menu Home | Tips | Results | News | Guides | Reviews (Meisters under Tips, Guides top level, Best odds index under Reviews, FPL under News) */
   var GNAV = [["home", "/", "Home", []],
-    ["tips", "/tips", "Tips", [["Today's tips", "/tips", "tips"], ["Horse racing", "/horse-racing-tips", "hub"] /* Keith 30 Nov 22:09 */, ["The Meisters", "/meisters", "meisters"]].concat(VALUE_CHECKER ? [["Value checker", "/value", "value"]] : []).concat([["Non-runners today", "/non-runners", "nonrunners"]])],
+    ["tips", "/tips", "Tips", [["Today's tips", "/tips", "tips"], ["__sports__"] /* Keith 30 Nov 22:17: By sport (all 8 sport pages) */, ["The Meisters", "/meisters", "meisters"]].concat(VALUE_CHECKER ? [["Value checker", "/value", "value"]] : []).concat([["Non-runners today", "/non-runners", "nonrunners"]])],
     ["results", "/results", "Results", [["Results", "/results", "results"], ["Performance", "/performance", "performance"]]],
     ["news", "/news/", "News", [["News home", "/news/", "nhome"], ["Previews", "/news/previews.html", "nprev"], ["Industry news", "/news/news.html", "nnews"], ["Fantasy Premier League", "/news/fpl.html", "nfpl"]]],
     ["guides", "/news/guides.html", "Guides", []],
     ["reviews", "/news/bookie-reviews.html", "Reviews", [["Bookmaker reviews", "/news/bookie-reviews.html", "nrev"], ["Best odds index", "/news/which-uk-bookmaker-has-the-best-odds.html", "nodds"], ["How we score", "/news/how-we-score.html", "nhow"]]]];
   var activeNav = window.BM_MERGE ? page : ({ article: "news", review: "reviews", propicks: "tips" }[page] || page);
+  /* Keith 30 Nov 22:17: sport pages in the Tips menu. Desktop: a "By sport" block (2 columns). Mobile: a "By sport" fold-out inside Tips. */
+  var SPORT_PAGES = [["Horse racing", "/horse-racing-tips"], ["Football", "/football-tips"], ["Tennis", "/tennis-tips"], ["Basketball", "/basketball-tips"], ["NFL", "/nfl-tips"], ["Ice hockey", "/ice-hockey-tips"], ["Darts", "/darts-tips"], ["Snooker", "/snooker-tips"]];
+  function sportsMenu() { var here = location.pathname.replace(/\.html$/, "").replace(/\/$/, "");
+    var links = SPORT_PAGES.map(function (x) { return '<a href="' + x[1] + '"' + (here === x[1] ? ' class="on"' : "") + ">" + x[0] + "</a>"; }).join("");
+    return '<span class="gn-sp-d"><span class="gn-sp-h">By sport</span><span class="gn-sp-g">' + links + '</span></span><details class="gn-sp-m"' + (SPORT_PAGES.some(function (x) { return here === x[1]; }) ? " open" : "") + '><summary>By sport <span aria-hidden="true">\u25be</span></summary>' + links + "</details>"; }
   function brand() { return '<a class="brand" href="/" aria-label="BetMeisters home">' + shield("#FFC629") + '<span class="brand-word"><span>BET</span>MEISTERS<small class="brand-tag">TRUST THE MEISTERS</small></span></a>'; }
   function header() {
     var seg = function (key, opts, cur) { return '<span class="seg" role="group">' + opts.map(function (o) { return '<button type="button" data-' + key + '="' + o[0] + '" aria-pressed="' + (o[0] === cur) + '">' + o[1] + "</button>"; }).join("") + "</span>"; };
@@ -752,7 +757,7 @@
       '<nav class="nav" id="site-nav" aria-label="Main">' + (window.BM_MERGE ? GNAV.map(function (g) {
         var on = g[3].some(function (c) { return c[2] === activeNav; }) || g[0] === activeNav || (g[0] === "reviews" && activeNav === "review");
         if (!g[3].length) return '<a href="' + g[1] + '"' + (on ? ' aria-current="page"' : "") + ">" + g[2] + "</a>";
-        return '<span class="gn"><a class="gn-top" href="' + g[1] + '"' + (on ? ' aria-current="page"' : "") + ' aria-haspopup="true">' + g[2] + ' <span class="gn-c" aria-hidden="true">▾</span></a><span class="gn-menu">' + g[3].map(function (c) { return '<a href="' + c[1] + '"' + (c[2] === activeNav ? ' class="on"' : "") + ">" + c[0] + "</a>"; }).join("") + "</span></span>";
+        return '<span class="gn"><a class="gn-top" href="' + g[1] + '"' + (on ? ' aria-current="page"' : "") + ' aria-haspopup="true">' + g[2] + ' <span class="gn-c" aria-hidden="true">▾</span></a><span class="gn-menu">' + g[3].map(function (c) { if (c[0] === "__sports__") return sportsMenu(); return '<a href="' + c[1] + '"' + (c[2] === activeNav ? ' class="on"' : "") + ">" + c[0] + "</a>"; }).join("") + "</span></span>";
       }).join("") : NAV.map(function (n) { return '<a href="' + n[1] + '"' + (n[0] === activeNav ? ' aria-current="page"' : "") + (n[0] === "newsx" ? ' target="_blank" rel="noopener"' : "") + ">" + n[2] + "</a>"; }).join("")) + "</nav>" +
       (window.BM_PUBLIC ? "" : '<a class="join" href="#join" data-join>Join now</a>') + '</div></header>' +
       (SITE.sampleMode && !window.BM_PUBLIC ? '<div class="sample-bar"><div class="wrap"><strong>Test site</strong><span>' + esc(SITE.sampleNote) + "</span></div></div>" : "");
