@@ -714,11 +714,13 @@
   var NAV = [["home", "/", "Home"], ["tips", "/tips", "Tips"], /* Combos tab added below once the first combo exists (Owner 16 Nov 10:17) */ ["results", "/results", "Results"], ["performance", "/performance", "Performance"], ["meisters", "/meisters", "Meisters"], ["newsx", ((window.BM && BM.NEWSFEED && BM.NEWSFEED.base) || "#"), "News ↗"]];
   /* Owner 25 Nov 10:46: Combos page retired (combos are Combo Meister tips) */ /* Owner 16 Nov 10:31: Tips, Combos, Accas */ /* Owner 12 Nov 13:20: products, then proof, then people and reading */
   /* Owner 23 Nov 15:53-16:08: one site, menu Home · Tips · Results · News (BM_MERGE) */
+  /* Keith 30 Nov 10:59: menu Home | Tips | Results | News | Guides | Reviews (Meisters under Tips, Guides top level, Best odds index under Reviews, FPL under News) */
   var GNAV = [["home", "/", "Home", []],
-    ["tips", "/tips", "Tips", [["Meisters tips", "/tips", "tips"], ].concat(VALUE_CHECKER ? [["Value checker", "/value", "value"]] : []).concat([["Non-runners today", "/non-runners", "nonrunners"]])],
-    ["results", "/results", "Results", [["Results", "/results", "results"], ["Performance", "/performance", "performance"], ["The Meisters", "/meisters", "meisters"]]],
-    ["news", "/news/", "News", [["News home", "/news/", "nhome"], ["Previews", "/news/previews.html", "nprev"], ["Guides", "/news/guides.html", "nguide"], ["Industry news", "/news/news.html", "nnews"]]],
-    /* Owner 25 Nov 15:24: reviews are their own section, not under News */ ["reviews", "/news/bookie-reviews.html", "Reviews", [["Bookmaker reviews", "/news/bookie-reviews.html", "nrev"], ["How we score", "/news/how-we-score.html", "nhow"]]]];
+    ["tips", "/tips", "Tips", [["Today's tips", "/tips", "tips"], ["The Meisters", "/meisters", "meisters"]].concat(VALUE_CHECKER ? [["Value checker", "/value", "value"]] : []).concat([["Non-runners today", "/non-runners", "nonrunners"]])],
+    ["results", "/results", "Results", [["Results", "/results", "results"], ["Performance", "/performance", "performance"]]],
+    ["news", "/news/", "News", [["News home", "/news/", "nhome"], ["Previews", "/news/previews.html", "nprev"], ["Industry news", "/news/news.html", "nnews"], ["Fantasy Premier League", "/news/fpl.html", "nfpl"]]],
+    ["guides", "/news/guides.html", "Guides", []],
+    ["reviews", "/news/bookie-reviews.html", "Reviews", [["Bookmaker reviews", "/news/bookie-reviews.html", "nrev"], ["Best odds index", "/news/which-uk-bookmaker-has-the-best-odds.html", "nodds"], ["How we score", "/news/how-we-score.html", "nhow"]]]];
   var activeNav = window.BM_MERGE ? page : ({ article: "news", review: "reviews", propicks: "tips" }[page] || page);
   function brand() { return '<a class="brand" href="/" aria-label="BetMeisters home">' + shield("#FFC629") + '<span class="brand-word"><span>BET</span>MEISTERS<small class="brand-tag">TRUST THE MEISTERS</small></span></a>'; }
   function header() {

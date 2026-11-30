@@ -256,3 +256,17 @@ h1, h2, h3, .art h1, .lead h2, .card h3, .today-tile h3, .sec-h h2 { font-family
 }
 .mx-brand { font-size: 28px; } .mx-brand img { width: 42px; height: 46px; }
 @media (max-width: 560px) { .mx-brand { font-size: 24px; } .mx-brand img { width: 34px; height: 38px; } }
+
+/* Keith 30 Nov: breadcrumb line replaces the slim news band on articles and reviews */
+.mx-crumb { background: #fff; border-bottom: 1px solid #E3E7EF; font: 600 13px var(--f-body); }
+.mx-crumb .mx-wrap { max-width: 1200px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding-block: 10px; color: #8A93A6; }
+.mx-crumb a { color: #3B4A6B; text-decoration: none; } .mx-crumb a:hover { text-decoration: underline; }
+.mx-crumb a:last-child { color: #0B1A3A; }
+/* Keith 30 Nov: review score panel and bars in the new navy/yellow colours */
+.rev-score { background: #0B1A3A !important; border: 0 !important; border-radius: 14px; color: #fff !important; box-shadow: 0 6px 18px rgba(11,26,58,.18); }
+.rev-score span { color: #FFC629 !important; }
+.rev-score small { color: #C9D2E6 !important; }
+.rev-score .lvl { background: #FFC629 !important; color: #0B1A3A !important; }
+.bar .bt { background: #E6EAF2 !important; border-radius: 99px; overflow: hidden; height: 10px; }
+.bar .bt i { background: linear-gradient(90deg, #13306B, #2F5BD3) !important; border-radius: 99px; }
+.bar .bv { font-weight: 800; color: #0B1A3A; }

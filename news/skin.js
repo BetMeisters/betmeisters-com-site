@@ -4,15 +4,19 @@
 (function () {
   if (window.__mxSkin) return; window.__mxSkin = 1;
   var page = document.body.getAttribute('data-page') || '';
+  /* Keith 30 Nov: which section an article sits in (for the menu and the breadcrumb) */
+  var mxArt = null; try { var _id = window.BMN_ID || (location.hash || '').slice(1); mxArt = ((window.BMN || {}).articles || []).filter(function (x) { return x.id === _id; })[0] || null; } catch (e) {}
+  window.__mxGuide = !!(mxArt && mxArt.section === 'guides');
+  /* Keith 30 Nov 10:59: same menu as the .com header */
   var G = [["Home", "/", []],
-    ["Tips", "/tips", [["Meisters tips", "/tips"], ["Value checker", "/value"], ["Non-runners today", "/non-runners"]]],
-    ["Results", "/results", [["Results", "/results"], ["Performance", "/performance"], ["The Meisters", "/meisters"]]],
-    ["News", "/news/", [["News home", "/news/"], ["Previews", "/news/previews.html"], ["Guides", "/news/guides.html"], ["Industry news", "/news/news.html"]]],
-    /* Owner 25 Nov 15:24: reviews are their own section, not under News */
-    ["Reviews", "/news/bookie-reviews.html", [["Bookmaker reviews", "/news/bookie-reviews.html"], ["How we score", "/news/how-we-score.html"]]]];
+    ["Tips", "/tips", [["Today's tips", "/tips"], ["The Meisters", "/meisters"], ["Value checker", "/value"], ["Non-runners today", "/non-runners"]]],
+    ["Results", "/results", [["Results", "/results"], ["Performance", "/performance"]]],
+    ["News", "/news/", [["News home", "/news/"], ["Previews", "/news/previews.html"], ["Industry news", "/news/news.html"], ["Fantasy Premier League", "/news/fpl.html"]]],
+    ["Guides", "/news/guides.html", []],
+    ["Reviews", "/news/bookie-reviews.html", [["Bookmaker reviews", "/news/bookie-reviews.html"], ["Best odds index", "/news/which-uk-bookmaker-has-the-best-odds.html"], ["How we score", "/news/how-we-score.html"]]]];
   var nav = G.map(function (g) {
-    var on = /^(review|reviews|how-we-score)$/.test(page) ? g[0] === 'Reviews' : g[0] === 'News';
-    if (!g[2].length) return '<a href="' + g[1] + '">' + g[0] + '</a>';
+    var on = /^(review|reviews|how-we-score)$/.test(page) ? g[0] === 'Reviews' : (page === 'section' || window.__mxGuide) ? g[0] === 'Guides' : g[0] === 'News';
+    if (!g[2].length) return '<a href="' + g[1] + '"' + (on && g[0] !== 'Home' ? ' aria-current="page"' : '') + '>' + g[0] + '</a>';
     return '<span class="mx-gn"><a class="mx-top" href="' + g[1] + '"' + (on ? ' aria-current="page"' : '') + '>' + g[0] + ' <span class="mx-c" aria-hidden="true">▾</span></a><span class="mx-menu">' +
       g[2].map(function (c) { return '<a href="' + c[1] + '">' + c[0] + '</a>'; }).join('') + '</span></span>';
   }).join('');
@@ -34,6 +38,13 @@
     var isCas = false; try { var _o = ((window.BMN || {}).operators || []).filter(function (x) { return x.id === bid; })[0]; isCas = !!(_o && (_o.tags || [])[0] === 'Online casino'); } catch (e) {}
     var t = T[page] || ['BetMeisters <span>News</span>', ''];
     var kick = { article: 'BetMeisters News', review: isCas ? 'Casino review' : 'Bookmaker review', plain: 'BetMeisters News' }[page] || 'BetMeisters News';
+    /* Keith 30 Nov 10:59: articles and reviews get a one-line breadcrumb, not a second menu band */
+    if (!big) {
+      var SEC = { previews: ['Previews', '/news/previews.html'], guides: ['Guides', '/news/guides.html'], news: ['Industry news', '/news/news.html'], fpl: ['Fantasy Premier League', '/news/fpl.html'] };
+      var cr = page === 'review' ? [['Reviews', '/news/bookie-reviews.html']] : (page === 'how-we-score' ? [['Reviews', '/news/bookie-reviews.html']] :
+        (mxArt && mxArt.section === 'guides') ? [['Guides', '/news/guides.html']] : [['News', '/news/']].concat(mxArt && SEC[mxArt.section] ? [SEC[mxArt.section]] : []));
+      return '<nav class="mx-crumb" aria-label="Breadcrumb"><div class="mx-wrap"><a href="/">Home</a>' + cr.map(function (c) { return '<span aria-hidden="true">›</span><a href="' + c[1] + '">' + c[0] + '</a>'; }).join('') + '</div></nav>';
+    }
     return '<div class="mx-band' + (big ? '' : ' slim') + '"><div class="mx-wrap">' +
       (big ? (page === 'home' ? '' : '<p class="mx-k">BetMeisters News</p>') + '<h1 class="mx-h">' + t[0] + '</h1>' + (t[1] ? '<p class="mx-d">' + t[1] + '</p>' : '') : '<p class="mx-k">' + kick + '</p>') +
       (keep ? '<div class="mx-tabs">' + keep + '</div>' : '') + '</div></div>';
