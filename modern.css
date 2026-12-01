@@ -517,3 +517,13 @@ a.sec-tag.sec-link:hover { text-decoration: underline; }
 /* Owner 1 Dec: doubles explainer line */
 .dbl-exp{margin:8px 0 0;font-size:13px;line-height:1.45;color:var(--ink-2,#46546f)}
 .dbl-exp b{color:var(--ink,#0b1a3a)}
+/* Owner 1 Dec 23:23: desktop Today's card - Free and Pro numbers line up (pills sit in a fixed-width slot) */
+@media (min-width: 701px) {
+  .today-strip > .ts-m { display: grid !important; grid-template-columns: 124px 2.2ch !important; column-gap: 14px !important; justify-content: center !important; align-items: center !important; }
+  .today-strip > .ts-m .ts-mlab { width: 124px !important; justify-content: center !important; }
+  .today-strip > .ts-m .ts-big { text-align: left !important; }
+}
+@media (min-width: 701px) and (max-width: 1100px) {
+  .today-strip > .ts-m { grid-template-columns: 104px 2.2ch !important; column-gap: 8px !important; }
+  .today-strip > .ts-m .ts-mlab { width: 104px !important; }
+}
