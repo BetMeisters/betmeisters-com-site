@@ -499,3 +499,13 @@ a.sec-tag.sec-link:hover { text-decoration: underline; }
   .today-strip > .ts-m:nth-child(6) { grid-column: 5 / 7 !important; grid-row: 2 !important; }
   .today-strip > .ts-m:nth-child(7) { grid-column: 5 / 7 !important; grid-row: 3 !important; }
 }
+/* Keith 1 Dec 10:34: phones - three equal Meister columns, pills centred */
+@media (max-width: 700px) {
+  .today-strip { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; }
+  .today-strip > * { min-width: 0 !important; }
+  .today-strip > div:first-child { margin-right: -8px !important; padding-right: 8px !important; }
+  .today-strip > div:first-child .hl-sub, .today-strip > div:last-child .hl-sub { white-space: normal !important; }
+  .today-strip > .ts-m { justify-self: stretch !important; align-items: center !important; text-align: center !important; padding: 0 !important; }
+  .today-strip > .ts-m .ts-mlab { justify-content: center !important; width: 100%; }
+  .today-strip .ts-m .ts-mlab .tier { font-size: 9.5px !important; padding: 3px 7px 3px 5px !important; white-space: nowrap; }
+}
