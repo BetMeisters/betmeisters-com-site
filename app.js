@@ -92,10 +92,10 @@
   var access = load("access2", "full");
   function hasAccess(meisterId) { return access === "full" || access === "sub:" + meisterId; }
   /* Keith 29 Nov 13:17: every Meister shows Pro and Free as two shades of its own colour (NCM teal, NCMP purple, NCMR brown, DM blue) */
-  var MPF = { cruncher: ["#0E8C84", "#5FD3CB"], ncmp: ["#6B46C1", "#B9A2F5"], ncmr: ["#B5651D", "#E0B48A"], combo: ["#1A7DB5", "#8CCBEF"] };
+  var MPF = { cruncher: ["#6B46C1", "#B9A2F5"], ncmp: ["#6B46C1", "#B9A2F5"], ncmr: ["#B5651D", "#E0B48A"], combo: ["#1A7DB5", "#8CCBEF"] };
   var NCM_PRO = MPF.cruncher[0], NCM_FREE = MPF.cruncher[1];
   var TIER_COLOR = { free: "#8E9AB0", pro: "#D99A00", nap: "#FF6B3D", hnap: "#5B8CFF", value: "#A9BDFF", special: "#D4EE3C", propick: "#B48CFF", premium: "#4DA3FF", mm: "#8B95A8" };
-  var MCOLOR = { combo: "#1A7DB5", ncmp: "#6B46C1", tomret: "#9AA3B5", ncmrold: "#9AA3B5", tomold: "#9AA3B5", meister: "#D99A00", cruncher: "#0E8C84", ncmr: "#B5651D", margins: "#5B74D6", removed: "#7A8396", close: "#9A6BD1" };
+  var MCOLOR = { combo: "#1A7DB5", ncmp: "#6B46C1", tomret: "#9AA3B5", ncmrold: "#9AA3B5", tomold: "#9AA3B5", meister: "#D99A00", cruncher: "#6B46C1", ncmr: "#B5651D", margins: "#5B74D6", removed: "#7A8396", close: "#9A6BD1" };
   var MSHORT = { combo: "Doubles Meister", ncmp: "NCM Premium Events", tomret: "The Original Meister (TOM, retired)", ncmrold: "NCM Racing Old (NCMROLD, retired)", tomold: "AI Hybrid TOM (AHT, retired)", meister: "The Original Meister", cruncher: "Number Cruncher Meister", ncmr: "NCM Racing Meister", margins: "Fine Margins Meister", removed: "The Drift Meister", close: "The Close Meister" };
   var MSUB = { combo: "Doubles with edge · own record", ncmp: "Big games, small edges · always positive · own record", meister: "The Original Meister's own tips", cruncher: "AI-assisted · stats and maths · best taken early", ncmr: "Number Cruncher racing · exchange method · own record", margins: "Edge of +2% to +5%", removed: "Withdrawn tips: shortened (old rule) or drifted", close: "Near misses, notional 0.5 pt" };
   var CM = { id: "close", name: "The Close Meister", short: "The Close Meister", initials: "CM" };
@@ -1532,7 +1532,7 @@
   }
   function p2Meisters(el) {
     var ser = P2M.map(function (id) { return { name: MSHORT[id], color: MCOLOR[id], test: function (t) { return t.meister === id; } }; });
-    ser.push({ name: "NCM at closing prices", color: "#0E8C84", dash: "6 3", faint: true, pf: closeProfit, test: function (t) { return t.meister === "cruncher"; } });
+    ser.push({ name: "NCM at closing prices", color: "#6B46C1", dash: "6 3", faint: true, pf: closeProfit, test: function (t) { return t.meister === "cruncher"; } });
     /* Owner 15 Nov 09:42: second dashed line for TOM at closing prices */
     multiChart(el, ser, p2());
     /* Owner 10 Nov 14:10: beat-the-close figures under the chart (NCM, settled tips with a recorded closing price) */
@@ -1836,7 +1836,7 @@
     var run = 0, ex = 0, cl = 0, aP = [], eP = [], cP = []; A.forEach(function (t) { run += profit(t); ex += t.result === "void" ? 0 : t.stake * (edgeOf(t) || 0); cl += closeProfit(t); aP.push(run); eP.push(ex); cP.push(cl); });
     var ch1 = pfSvgLine([{ name: "Actual points", pts: aP, col: "#0B1A3A", w: 2.6 }, { name: "Expected (edge × stake)", pts: eP, col: "#8E9AB0", dash: "6 5" }, { name: "At closing prices", pts: cP, col: "#D99A00", dash: "2 4" }]);
     var bc = 0, bn = 0, bcs = []; withC.forEach(function (t) { bn++; if (t.close < t.price) bc++; bcs.push(bc / bn); });
-    var ch2 = bcs.length ? pfSvgLine([{ name: "Share of tips beating the close (cumulative)", pts: bcs, col: "#0E8C84" }, { name: "50% line", pts: bcs.map(function () { return 0.5; }), col: "#A9B4C8", dash: "4 4", w: 1.4, noEnd: true }], { pct: true, h: 220 }) : '<p class="empty">No closing prices yet.</p>';
+    var ch2 = bcs.length ? pfSvgLine([{ name: "Share of tips beating the close (cumulative)", pts: bcs, col: "#6B46C1" }, { name: "50% line", pts: bcs.map(function () { return 0.5; }), col: "#A9B4C8", dash: "4 4", w: 1.4, noEnd: true }], { pct: true, h: 220 }) : '<p class="empty">No closing prices yet.</p>';
     var mser = P2M.map(function (id) { var r = 0, arr = []; A.forEach(function (t) { if (t.meister === id) r += profit(t); arr.push(r); }); return { name: MSHORT[id], pts: arr, col: MCOLOR[id] }; });
     var ch3 = pfSvgLine(mser, { h: 240 });
     var sser = SPK.filter(function (k) { return A.some(function (t) { return sportK(t) === k; }); }).map(function (k) { var r = 0, arr = []; A.forEach(function (t) { if (sportK(t) === k) r += profit(t); arr.push(r); }); return { name: SPORTN[k], pts: arr, col: SPORTC[k] }; });
@@ -1859,7 +1859,7 @@
     el.innerHTML =
       pfPanel("Stat board", "Every settled tip since 5 November, advised stakes at the published price", '<div class="pf-boxes">' + boxes + "</div>", "#0B1A3A") +
       pfPanel("Actual v expected v closing price", "Running points: what we made, what our edges said we should make, and the same tips at the closing price", ch1, "#0B1A3A") +
-      '<div class="pf-two">' + pfPanel("Beating the closing price", "Share of tips whose price was bigger than the close, as it builds up", ch2, "#0E8C84") + pfPanel("Every Meister", "Running points by Meister", ch3, "#0B1A3A") + "</div>" +
+      '<div class="pf-two">' + pfPanel("Beating the closing price", "Share of tips whose price was bigger than the close, as it builds up", ch2, "#6B46C1") + pfPanel("Every Meister", "Running points by Meister", ch3, "#0B1A3A") + "</div>" +
       pfPanel("Every sport", "Running points by sport", ch4, "#0B1A3A") +
       pfPanel("Sport by sport", "Each sport on its own: points, record, return, expected, edge, beating the close and longest runs", '<div class="pf-sports">' + sportCards + "</div>", "#0B1A3A") +
       pfPanel("Day by day", "Points by the day the games started (UK)", dayBars, "#5AA9FF") +
@@ -1867,7 +1867,7 @@
       '<div class="pf-two">' + pfPanel("Best competitions", "3+ tips, most points first", compTop, "#6CB33F") + pfPanel("Worst competitions", "3+ tips, fewest points first", compBot, "#D9534F") + "</div>" +
       '<div class="pf-two">' + pfPanel("By weekday", "Day of the start (UK)", byWd, "#5AA9FF") + pfPanel("By time of day", "Start time (UK)", byHour, "#5AA9FF") + "</div>" +
       pfPanel("By edge band", "Return by the edge we had at publication", bandTable("edge"), "#0B1A3A") + pfPanel("By price band", "Return by the published price", bandTable("price"), "#0B1A3A") +
-      pfPanel("Are our chances right?", "Each settled tip grouped by the chance we gave it. If our chances are right, actual winners land close to expected winners in every band; a small sample swings either way.", chanceTable(), "#0E8C84") +
+      pfPanel("Are our chances right?", "Each settled tip grouped by the chance we gave it. If our chances are right, actual winners land close to expected winners in every band; a small sample swings either way.", chanceTable(), "#6B46C1") +
       pfPanel("Meister × tier", "", tierMatrix(), "#0B1A3A") +
       pfPanel("Every section", "Expected = the profit our edges said we should make on the settled tips. We judge a section only after about 50 tips.", sectionTable(), "#0B1A3A") +
       pfPanel("By published time", "Settled tips grouped by how long before the start they were published. Early tips get the best prices but the thinnest markets.", leadTable(), "#5AA9FF") +

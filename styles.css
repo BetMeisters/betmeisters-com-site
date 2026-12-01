@@ -857,7 +857,7 @@ details[open] .ip-more::after { content: " ▴"; }
 .chart-grid.five > :first-child { grid-column: 1 / -1; }
 .mchart-note { font: 600 11px var(--f-body, inherit); color: var(--ink-3); text-transform: none; letter-spacing: 0; margin-left: 6px; }
 
-.clv-line { margin: 0; padding: 10px 12px; border-left: 3px solid var(--mc, #0E8C84); background: color-mix(in srgb, var(--mc, #0E8C84) 8%, transparent); border-radius: 6px; font-size: .95em; }
+.clv-line { margin: 0; padding: 10px 12px; border-left: 3px solid var(--mc, #6B46C1); background: color-mix(in srgb, var(--mc, #6B46C1) 8%, transparent); border-radius: 6px; font-size: .95em; }
 
 /* Phase 2 section tag (Owner 5 Nov 10:42): Meister code + sport on every tip */
 .sec-tag { display: inline-flex; align-items: center; gap: 6px; font: 600 12px/1 var(--f-body); color: var(--ink-2); background: var(--surface-2); border: 1px solid var(--line); border-left: 4px solid var(--sec-c, var(--ink-3)); border-radius: 6px; padding: 4px 8px 4px 6px; white-space: nowrap; }
@@ -973,9 +973,9 @@ table.data small.sub{display:block;color:var(--ink-3,#6b7385);font-size:11px}
 
 .sec-tag.sec-B { --sec-c: #4A5670; }
 .sec-tag.us-tag { margin-left: 4px; }
-.change-note { background: var(--panel-2, rgba(17,156,147,.08)); border-left: 3px solid #0E8C84; padding: 10px 14px; border-radius: 6px; font-size: .92rem; margin: 0; }
+.change-note { background: var(--panel-2, rgba(107,70,193,.08)); border-left: 3px solid #6B46C1; padding: 10px 14px; border-radius: 6px; font-size: .92rem; margin: 0; }
 
-.close-strip2{margin-top:10px;padding:10px 14px;border-radius:8px;background:rgba(17,156,147,.08);border-left:3px solid #0E8C84;font-size:.92rem}
+.close-strip2{margin-top:10px;padding:10px 14px;border-radius:8px;background:rgba(107,70,193,.08);border-left:3px solid #6B46C1;font-size:.92rem}
 .close-strip2 p{margin:0}.close-strip2 .cs2-sports{margin-top:4px;display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--muted,#5b6475);font-size:.85rem}
 
 /* Owner 11 Nov 11:15: three featured boxes; stats on two rows */
@@ -2099,13 +2099,13 @@ body[data-page="propicks"] .pp-line a { display: none; }
   .today-strip>.ts-m:nth-child(odd){transform:translateY(10px)}
 }
 /* Keith 29 Nov 13:16: NCM pills as two shades of the Number Cruncher teal, like NCMP (purples), NCMR (browns) and DM (blues) */
-.tier.ncm.pro { background: #0E8C84 !important; color: #fff !important; border-color: #0E8C84 !important; } .tier.ncm.pro svg path { fill: #fff; }
-.tier.ncm.free { background: #5FD3CB !important; color: #08413D !important; border-color: #5FD3CB !important; } .tier.ncm.free svg path { fill: #08413D; }
-[data-m="cruncher"][data-tier="pro"] { border-top-color: #0E8C84 !important; }
-[data-m="cruncher"][data-tier="free"] { border-top-color: #5FD3CB !important; }
+.tier.ncm.pro { background: #6B46C1 !important; color: #fff !important; border-color: #6B46C1 !important; } .tier.ncm.pro svg path { fill: #fff; }
+.tier.ncm.free { background: #B9A2F5 !important; color: #2A1360 !important; border-color: #B9A2F5 !important; } .tier.ncm.free svg path { fill: #2A1360; }
+[data-m="cruncher"][data-tier="pro"] { border-top-color: #6B46C1 !important; }
+[data-m="cruncher"][data-tier="free"] { border-top-color: #B9A2F5 !important; }
 
 /* Keith 29 Nov 13:17: NCM badge in the NCM teal (was yellow) */
-.badge.cruncher { background: #0E8C84 !important; color: #fff !important; }
+.badge.cruncher { background: #6B46C1 !important; color: #fff !important; }
 /* Keith 29 Nov 13:19: desktop today's card = SCOREBOARD (4 Meister columns, Free on top, Pro below); replaces the zig-zag. Mobile unchanged. */
 @media (min-width:1101px){
 .today-strip{grid-template-columns:1.3fr repeat(4,minmax(0,1fr)) 1.3fr !important;grid-template-rows:auto auto !important;grid-auto-flow:column !important;row-gap:6px !important;column-gap:18px !important;padding:14px 20px !important;align-items:center !important}
@@ -2116,7 +2116,7 @@ body[data-page="propicks"] .pp-line a { display: none; }
 .today-strip>.ts-m .ts-big{font-size:20px !important;min-width:28px;text-align:right}
 }
 /* Keith 29 Nov 13:22: NC badge teal everywhere (beats the older yellow !important rules) */
-body .who .badge.cruncher, body .hc-who .badge.cruncher, body .tr-tags .badge.cruncher, body .res-tags .badge.cruncher, body .badge.cruncher { background: #0E8C84 !important; color: #fff !important; }
+body .who .badge.cruncher, body .hc-who .badge.cruncher, body .tr-tags .badge.cruncher, body .res-tags .badge.cruncher, body .badge.cruncher { background: #6B46C1 !important; color: #fff !important; }
 /* Keith 29 Nov 13:22: scoreboard spacing - label and today-so-far take only their own width, equal gaps either side of the four columns */
 @media (min-width:1101px){ .today-strip{grid-template-columns:max-content repeat(4,minmax(0,1fr)) max-content !important;column-gap:28px !important} }
 
