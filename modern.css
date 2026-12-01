@@ -509,3 +509,7 @@ a.sec-tag.sec-link:hover { text-decoration: underline; }
   .today-strip > .ts-m .ts-mlab { justify-content: center !important; width: 100%; }
   .today-strip .ts-m .ts-mlab .tier { font-size: 9.5px !important; padding: 3px 7px 3px 5px !important; white-space: nowrap; }
 }
+/* Keith 1 Dec 10:39: desktop Today's card - number sits next to its pill (no wide gap) */
+@media (min-width: 701px) {
+  .today-strip > .ts-m { justify-content: center !important; gap: 18px !important; }
+}
