@@ -287,8 +287,8 @@ table.glance.mve th, table.glance.mve td { padding: 8px 8px; }
 .form30 .mve-ck span { font-weight: 500; text-transform: none; letter-spacing: 0; margin-left: 6px; }
 .f30 { display: grid; grid-template-columns: repeat(30, minmax(0, 1fr)); gap: 3px; margin: 8px 0 6px; }
 .f30 i { display: block; height: 44px; border-radius: 3px; position: relative; overflow: hidden; }
-.f30 i::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 30%; background: var(--mc); border-top: 1px solid rgba(255,255,255,.55); } /* Owner 29 Nov 13:34: Meister band taller, exact Pro/Free shade */
-.f30 i.w { background: #6CB33F; } /* Owner 29 Nov 13:44 option C2: fresher win green in the form strip only, away from NCM teal */ .f30 i.l { background: #D9534F; } .f30 i.v { background: #B8C0CF; }
+.f30 i::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 30%; background: var(--mc); border-top: 1px solid rgba(255,255,255,.55); } /* Keith 29 Nov 13:34: Meister band taller, exact Pro/Free shade */
+.f30 i.w { background: #6CB33F; } /* Keith 29 Nov 13:44 option C2: fresher win green in the form strip only, away from NCM teal */ .f30 i.l { background: #D9534F; } .f30 i.v { background: #B8C0CF; }
 .f30-sum { margin: 0; font-size: 14px; color: var(--ink-2); }
 @media (max-width: 560px) { .f30 { gap: 2px; } .f30 i { height: 34px; } }
 /* Owner 25 Nov 11:50: home preview news + reviews */
@@ -381,13 +381,13 @@ body[data-page="home"] #proof ~ .nx-step { display: none; } /* Owner 25 Nov 11:5
 .rh-score i{font:500 11px var(--mono,ui-monospace,monospace);font-style:normal;letter-spacing:.06em;text-transform:uppercase;color:#55627F}
 @media (min-width:861px){.foot-grid{grid-template-columns:minmax(0,1.4fr) repeat(4,minmax(0,1fr))!important}}
 
-/* Owner 28 Nov 12:08 declutter */
+/* Keith 28 Nov 12:08 declutter */
 .util-free{font-weight:700;color:inherit}
 @media (max-width:560px){.utility .rg{font-size:12.5px;letter-spacing:-.01em}.util-free{display:block;white-space:nowrap}.util-rg{display:block;white-space:nowrap}.util-dot{display:none}}
 @media (max-width:380px){.util-only{display:none}}
 @media (max-width:560px){.utility .seg-lg{display:none}}
 .one-col{display:block}
-/* Owner 28 Nov 12:15: "What the price says" bars off the home page (still on Tips, Combos and each day) */
+/* Keith 28 Nov 12:15: "What the price says" bars off the home page (still on Tips, Combos and each day) */
 body[data-page="home"] .home-bar{display:none}
 
 .f30-key { margin: 6px 0 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--ink-2); }
@@ -395,7 +395,7 @@ body[data-page="home"] .home-bar{display:none}
 .f30-key i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; }
 .f30-key i + i { margin-right: 4px; }
 
-/* ===== Owner 29 Nov 13:55: homepage simplification ===== */
+/* ===== Keith 29 Nov 13:55: homepage simplification ===== */
 .pf-how .pf-steps { list-style: none; margin: 6px 0 14px; padding: 0; counter-reset: st; display: grid; gap: 14px; }
 .pf-how .pf-steps li { counter-increment: st; display: grid; grid-template-columns: 34px 1fr; column-gap: 12px; row-gap: 2px; align-items: start; }
 .pf-how .pf-steps li::before { content: counter(st); grid-row: 1 / 3; width: 30px; height: 30px; border-radius: 50%; background: #FFC629; color: #0B1A3A; font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: 15px; }
@@ -419,8 +419,8 @@ body[data-page="home"] #glance-chart svg { max-height: 300px; }
 .hl-grid.hl4 { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
 .hl-grid.hl3 { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
 @media (max-width: 700px) { .hl-grid.hl4 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } .hl-grid.hl3 { grid-template-columns: 1fr !important; } }
-/* Meisters page: four Meister cards instead of the table (Owner 29 Nov) */
-.mcards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; } /* Owner 1 Dec: three Meisters */
+/* Meisters page: four Meister cards instead of the table (Keith 29 Nov) */
+.mcards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; } /* Keith 1 Dec: three Meisters */
 .mcard { display: block; text-decoration: none; color: inherit; background: #fff; border-radius: 14px; padding: 16px 18px; border-top: 5px solid var(--mc); box-shadow: 0 1px 2px rgba(14,22,48,.06), 0 0 0 1px #E3E8F1; }
 .mcard:hover { box-shadow: 0 4px 14px rgba(14,22,48,.10), 0 0 0 1px #D3DAE8; }
 .mcard .mc-code { display: inline-block; background: var(--mc); color: #fff; font-weight: 800; font-size: 12px; letter-spacing: .04em; padding: 2px 8px; border-radius: 6px; }
@@ -442,13 +442,13 @@ body .avatar.cruncher { background: #6B46C1 !important; color: #fff !important; 
 .ptt-f { display: inline-flex; gap: 2px; vertical-align: middle; }
 .ptt-f i { width: 8px; height: 14px; border-radius: 2px; display: inline-block; }
 .ptt-f i.w { background: #6CB33F; } .ptt-f i.l { background: #D9534F; }
-/* Owner 29 Nov 15:30: country tag on every horse - neutral slate, same family as the sport tags */
+/* Keith 29 Nov 15:30: country tag on every horse - neutral slate, same family as the sport tags */
 .sec-tag.ctry { --sec-c: #7D88A0; background: #F1F3F7; color: #33415E; letter-spacing: .04em; }
 .sec-tag.ctry b { font-weight: 800; }
-/* Owner 30 Nov site review: all footer columns on one row on desktop (brand + 5) */
+/* Keith 30 Nov site review: all footer columns on one row on desktop (brand + 5) */
 @media (min-width: 1000px) { .foot-grid{grid-template-columns:minmax(0,1.5fr) repeat(5,minmax(0,1fr))!important} }
 
-/* Owner 30 Nov 18:07: doubles in play - one chip per leg */
+/* Keith 30 Nov 18:07: doubles in play - one chip per leg */
 .leg-chips{display:flex;flex-direction:column;gap:3px;margin-top:4px}
 .leg-chip{display:inline-block;font-size:12.5px;line-height:1.35;padding:2px 8px;border-radius:999px;background:#eef1f6;color:#1b2a44;width:max-content;max-width:100%;white-space:normal}
 .leg-chip.won{background:#e3f6e8;color:#11632f;font-weight:600}
@@ -456,7 +456,7 @@ body .avatar.cruncher { background: #6B46C1 !important; color: #fff !important; 
 .leg-chip.soon{background:#f3f4f6;color:#47505e}
 body[data-page="home"] .inplay-list .ip-main > .leg-chips{display:flex !important}
 
-/* Owner 30 Nov 22:17: By sport block in the Tips menu */
+/* Keith 30 Nov 22:17: By sport block in the Tips menu */
 .gn-sp-m { display: none; }
 .gn-sp-d { display: block; margin: 4px 0; padding: 6px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .gn-sp-h { display: block; font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3, #55627F); padding: 4px 12px 2px; }
@@ -471,18 +471,18 @@ body[data-page="home"] .inplay-list .ip-main > .leg-chips{display:flex !importan
   .nav .gn-sp-m a { padding-left: 22px; }
 }
 
-/* Owner 30 Nov 22:21: sport tags link to the sport pages */
+/* Keith 30 Nov 22:21: sport tags link to the sport pages */
 a.sec-tag.sec-link { text-decoration: none; color: inherit; cursor: pointer; }
 a.sec-tag.sec-link:hover { text-decoration: underline; }
 
-/* Owner 30 Nov 22:22: mobile menu was too long - sports as a compact 2-column grid of chips, tighter rows */
+/* Keith 30 Nov 22:22: mobile menu was too long - sports as a compact 2-column grid of chips, tighter rows */
 @media (max-width: 900px) {
   .nav .gn-menu a { padding: 6px 8px; }
   .gn-sp-m summary { padding: 6px 8px; }
   .gn-sp-mg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 2px 8px 8px 8px; }
   .nav .gn-sp-m a { padding: 7px 10px; font-size: 14px; background: rgba(255,255,255,.06); border-radius: 8px; text-align: center; }
 }
-/* Owner 1 Dec 09:11: Today's card with three Meisters - 'Today so far' sits the same distance from the right edge as the tip count from the left; the three Meister pairs evenly spaced */
+/* Keith 1 Dec 09:11: Today's card with three Meisters - 'Today so far' sits the same distance from the right edge as the tip count from the left; the three Meister pairs evenly spaced */
 @media (min-width: 701px) and (max-width: 1100px) { .today-strip { column-gap: 14px !important; } .today-strip .ts-m .ts-mlab .tier { font-size: 9.5px !important; padding: 3px 7px 3px 5px !important; } }
 @media (min-width: 701px) {
   .today-strip { grid-template-columns: max-content repeat(3, minmax(0, 1fr)) max-content !important; grid-template-rows: auto auto !important; grid-auto-flow: column !important; column-gap: 28px !important; row-gap: 6px !important; }
@@ -490,7 +490,7 @@ a.sec-tag.sec-link:hover { text-decoration: underline; }
   .today-strip > .ts-m { grid-column: auto !important; transform: none !important; }
   .today-strip > div:last-child { justify-self: end; }
 }
-/* Owner 1 Dec: phones - one column per Meister (Free above Pro) */
+/* Keith 1 Dec: phones - one column per Meister (Free above Pro) */
 @media (max-width: 700px) {
   .today-strip > .ts-m:nth-child(2) { grid-column: 1 / 3 !important; grid-row: 2 !important; }
   .today-strip > .ts-m:nth-child(3) { grid-column: 1 / 3 !important; grid-row: 3 !important; }
@@ -499,7 +499,7 @@ a.sec-tag.sec-link:hover { text-decoration: underline; }
   .today-strip > .ts-m:nth-child(6) { grid-column: 5 / 7 !important; grid-row: 2 !important; }
   .today-strip > .ts-m:nth-child(7) { grid-column: 5 / 7 !important; grid-row: 3 !important; }
 }
-/* Owner 1 Dec 10:34: phones - three equal Meister columns, pills centred */
+/* Keith 1 Dec 10:34: phones - three equal Meister columns, pills centred */
 @media (max-width: 700px) {
   .today-strip { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; }
   .today-strip > * { min-width: 0 !important; }
@@ -509,7 +509,7 @@ a.sec-tag.sec-link:hover { text-decoration: underline; }
   .today-strip > .ts-m .ts-mlab { justify-content: center !important; width: 100%; }
   .today-strip .ts-m .ts-mlab .tier { font-size: 9.5px !important; padding: 3px 7px 3px 5px !important; white-space: nowrap; }
 }
-/* Owner 1 Dec 10:39: desktop Today's card - number sits next to its pill (no wide gap) */
+/* Keith 1 Dec 10:39: desktop Today's card - number sits next to its pill (no wide gap) */
 @media (min-width: 701px) {
   .today-strip > .ts-m { justify-content: center !important; gap: 18px !important; }
 }
