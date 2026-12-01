@@ -137,7 +137,7 @@
     var XT = [];
     var OPN = (D.operators || []).filter(function (o) { return !o.example && !o.demo; });
     var revNew = OPN.slice().sort(function (x, y) { return String(y.addedAt || "").localeCompare(String(x.addedAt || "")); })[0];
-    var desk = [["News", A.filter(function (a) { return a.section === "news" && notShown(a); })[0]], ["Guide", A.filter(function (a) { return a.section === "guides" && notShown(a); })[0]], ["Preview", A.filter(function (a) { return a.section === "previews" && !/acca|combo|tip/.test(ptOf(a)) && notShown(a); })[0]]  /* Keith 30 Nov: no Acca/Combo card (DM only) */];
+    var desk = [["News", A.filter(function (a) { return a.section === "news" && notShown(a); })[0]], ["Guide", A.filter(function (a) { return a.section === "guides" && notShown(a); })[0]], ["Preview", A.filter(function (a) { return a.section === "previews" && !/acca|combo|tip/.test(ptOf(a)) && notShown(a); })[0]]  /* Owner 30 Nov: no Acca/Combo card (DM only) */];
     desk.forEach(function (d) { take(d[1]); });
     var deskH = desk.filter(function (d) { return d[1]; }).map(function (d) { var x = d[1]; return '<div class="card"><div class="kick">' + esc(d[0]) + " · " + esc(x.kicker.split(" · ").slice(-1)[0]) + '</div><h3><a href="article.html#' + x.id + '">' + esc(x.title) + "</a></h3><p>" + esc(x.dek) + '</p><div class="meta">' + whenMeta(x) + " · " + x.read + " min read</div></div>"; }).join("") +
       /* Owner 17 Nov 11:53: two reviews in the desk card, title and a short line each */
@@ -264,12 +264,12 @@
     if (!o) { $("#main").innerHTML = '<div class="page"><h1>Review not found</h1><p><a href="reviews.html">All reviews</a></p></div>'; return; }
     document.title = o.name + " review · BetMeisters News";
     var CORE = ["Licence", "Safety", "Payments", "Terms", "Safer gambling", "Support", "Design and experience", "Reputation"];
-    var mods = CORE.concat(o.products.filter(function (p) { return (o.modules || {})[p] !== undefined; })).filter(function (m) { return (o.modules || {})[m] != null; }); /* Keith 30 Nov 14:45: only show what we have scored */
+    var mods = CORE.concat(o.products.filter(function (p) { return (o.modules || {})[p] !== undefined; })).filter(function (m) { return (o.modules || {})[m] != null; }); /* Owner 30 Nov 14:45: only show what we have scored */
     var pct = Math.round((o.coverage || 0) * 100);
     var lvl = o.score == null ? "Score withheld" : o.level;
     var bar = function (m) { var v = (o.modules || {})[m]; var isMain = m === o.mainProduct;
       return '<div class="bar' + (v == null ? " na" : "") + '"><span class="bl">' + esc(m) + (isMain ? ' <small>main product</small>' : CORE.indexOf(m) < 0 ? ' <small>other product</small>' : "") + '</span><span class="bt"><i style="width:' + (v == null ? 0 : v * 10) + '%"></i></span><span class="bv">' + (v == null ? "not yet" : v.toFixed(1)) + "</span></div>"; };
-    var ev = (o.evidence || []).filter(function (e) { return e[3] != null; }); /* Keith 30 Nov 14:45: unscored checks are not shown */
+    var ev = (o.evidence || []).filter(function (e) { return e[3] != null; }); /* Owner 30 Nov 14:45: unscored checks are not shown */
     var evRows = mods.map(function (m) { var R = ev.filter(function (e) { return e[2] === m; }); if (!R.length) return "";
       return '<tr class="evm"><td colspan="4">' + esc(m) + "</td></tr>" + R.map(function (e) { return "<tr><td>" + esc(e[0]) + "</td><td>" + esc(e[1]) + '</td><td class="sc">' + (e[3] == null ? "–" : (+e[3]).toFixed(1)) + "</td><td>" + esc(e[4]) + (e[5] ? ' <a href="' + esc(e[5]) + '" rel="noopener">source</a>' : "") + "</td></tr>"; }).join(""); }).join("");
     $("#main").innerHTML = (o.example ? '<div class="example-flag">EXAMPLE LAYOUT · fictional operator · not a review · not shown in any ranking</div>' : "") +
@@ -283,7 +283,7 @@
       '<div class="pc"><div><h3 class="rev-h">Good</h3><ul>' + o.pros.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + '</ul></div><div><h3 class="rev-h">Not so good</h3><ul>' + o.cons.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></div></div>" +
       '<div class="body">' + (o.body || []).join("") + "</div>" +
       (ev.length ? '<h3 class="rev-h">What we checked</h3><div class="evw"><table class="rank ev"><thead><tr><th>ID</th><th>Check</th><th>Score</th><th>What we found</th></tr></thead><tbody>' + evRows + "</tbody></table></div>" : "") +
-      /* Keith 30 Nov: no affiliate or paid links in reviews */ 
+      /* Owner 30 Nov: no affiliate or paid links in reviews */ 
       '<p class="meta" style="margin-top:18px">Scored on our <a href="how-we-score.html">published method</a>. Commission and fees never change a score. 18+. <a href="safer-gambling.html">Safer gambling</a>.</p></article>';
   }
   function rankBlock(short) {

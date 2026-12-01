@@ -245,7 +245,7 @@ h1, h2, h3, .art h1, .lead h2, .card h3, .today-tile h3, .sec-h h2 { font-family
 .bm-nrlink p{background:#FFF8E1;border:1px solid #F1D27A;border-left:5px solid #FFC629;border-radius:12px;padding:12px 16px;margin:0;font-size:15px;color:#0B1A3A}
 .bm-nrlink a{font-weight:700}
 
-/* Keith 30 Nov 10:38: news/reviews header matches the homepage (one strip + nav, same width/height; short odds labels and two-line strip on phones) */
+/* Owner 30 Nov 10:38: news/reviews header matches the homepage (one strip + nav, same width/height; short odds labels and two-line strip on phones) */
 .mx-util .mx-wrap, .mx-mast .mx-wrap { max-width: 1200px; }
 .mx-mast .mx-wrap { padding-block: 20px; }
 .mx-seg .s { display: none; }
@@ -257,12 +257,12 @@ h1, h2, h3, .art h1, .lead h2, .card h3, .today-tile h3, .sec-h h2 { font-family
 .mx-brand { font-size: 28px; } .mx-brand img { width: 42px; height: 46px; }
 @media (max-width: 560px) { .mx-brand { font-size: 24px; } .mx-brand img { width: 34px; height: 38px; } }
 
-/* Keith 30 Nov: breadcrumb line replaces the slim news band on articles and reviews */
+/* Owner 30 Nov: breadcrumb line replaces the slim news band on articles and reviews */
 .mx-crumb { background: #fff; border-bottom: 1px solid #E3E7EF; font: 600 13px var(--f-body); }
 .mx-crumb .mx-wrap { max-width: 1200px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding-block: 10px; color: #8A93A6; }
 .mx-crumb a { color: #3B4A6B; text-decoration: none; } .mx-crumb a:hover { text-decoration: underline; }
 .mx-crumb a:last-child { color: #0B1A3A; }
-/* Keith 30 Nov: review score panel and bars in the new navy/yellow colours */
+/* Owner 30 Nov: review score panel and bars in the new navy/yellow colours */
 .rev-score { background: #0B1A3A !important; border: 0 !important; border-radius: 14px; color: #fff !important; box-shadow: 0 6px 18px rgba(11,26,58,.18); }
 .rev-score span { color: #FFC629 !important; }
 .rev-score small { color: #C9D2E6 !important; }
@@ -271,7 +271,7 @@ h1, h2, h3, .art h1, .lead h2, .card h3, .today-tile h3, .sec-h h2 { font-family
 .bar .bt i { background: linear-gradient(90deg, #13306B, #2F5BD3) !important; border-radius: 99px; }
 .bar .bv { font-weight: 800; color: #0B1A3A; }
 
-/* Keith 30 Nov (site review 5-6): readability on articles and reviews */
+/* Owner 30 Nov (site review 5-6): readability on articles and reviews */
 .mx-read { display: block; max-width: 1200px; margin: 0 auto; }
 .mx-toc { display: none; }
 @media (min-width: 1100px) {
@@ -313,9 +313,9 @@ h1, h2, h3, .art h1, .lead h2, .card h3, .today-tile h3, .sec-h h2 { font-family
 
 .mx-read > article.art { min-width: 0; }
 
-/* Keith 30 Nov site review: all footer columns on one row on desktop (brand + 6) */
+/* Owner 30 Nov site review: all footer columns on one row on desktop (brand + 6) */
 @media (min-width: 1000px) { .mx-fcols{grid-template-columns:1.5fr repeat(6,1fr)!important; gap:22px} }
-/* Keith 30 Nov site review: tidy the bottom record box (4 Meisters on one row) and no repeats on the news home */
+/* Owner 30 Nov site review: tidy the bottom record box (4 Meisters on one row) and no repeats on the news home */
 @media (min-width: 700px) { .bmf-ms { grid-template-columns: repeat(4, 1fr) !important; } }
 body[data-page="home"] #bm-feed .bmf-ms, body[data-page="home"] #bm-feed .bmf-h, body[data-page="home"] #bm-feed ul.bmf { display: none !important; }
 .mx-foot .mx-brand { font-size: 22px; } .mx-foot .mx-brand img { width: 28px; height: 32px; }

@@ -4,10 +4,10 @@
 (function () {
   if (window.__mxSkin) return; window.__mxSkin = 1;
   var page = document.body.getAttribute('data-page') || '';
-  /* Keith 30 Nov: which section an article sits in (for the menu and the breadcrumb) */
+  /* Owner 30 Nov: which section an article sits in (for the menu and the breadcrumb) */
   var mxArt = null; try { var _id = window.BMN_ID || (location.hash || '').slice(1); mxArt = ((window.BMN || {}).articles || []).filter(function (x) { return x.id === _id; })[0] || null; } catch (e) {}
   window.__mxGuide = !!(mxArt && mxArt.section === 'guides');
-  /* Keith 30 Nov 10:59: same menu as the .com header */
+  /* Owner 30 Nov 10:59: same menu as the .com header */
   var G = [["Home", "/", []],
     ["Tips", "/tips", [["Today's tips", "/tips"], ["The Meisters", "/meisters"], ["Value checker", "/value"], ["Non-runners today", "/non-runners"]]],
     ["Results", "/results", [["Results", "/results"], ["Performance", "/performance"]]],
@@ -38,7 +38,7 @@
     var isCas = false; try { var _o = ((window.BMN || {}).operators || []).filter(function (x) { return x.id === bid; })[0]; isCas = !!(_o && (_o.tags || [])[0] === 'Online casino'); } catch (e) {}
     var t = T[page] || ['BetMeisters <span>News</span>', ''];
     var kick = { article: 'BetMeisters News', review: isCas ? 'Casino review' : 'Bookmaker review', plain: 'BetMeisters News' }[page] || 'BetMeisters News';
-    /* Keith 30 Nov 10:59: articles and reviews get a one-line breadcrumb, not a second menu band */
+    /* Owner 30 Nov 10:59: articles and reviews get a one-line breadcrumb, not a second menu band */
     if (!big) {
       var SEC = { previews: ['Previews', '/news/previews.html'], guides: ['Guides', '/news/guides.html'], news: ['Industry news', '/news/news.html'], fpl: ['Fantasy Premier League', '/news/fpl.html'] };
       var cr = page === 'review' ? [['Reviews', '/news/bookie-reviews.html']] : (page === 'how-we-score' ? [['Reviews', '/news/bookie-reviews.html']] :
@@ -86,12 +86,12 @@
   }
   var ftr = document.getElementById('ftr');
   if (ftr) ftr.innerHTML = '<footer class="mx-foot"><div class="mx-wrap"><div class="mx-fcols">' +
-    '<div><a class="mx-brand" href="/"><img src="/favicon.svg" alt="" width="30" height="34"><span><b>BET</b>MEISTERS</span></a><p>Independent tips from the Number Cruncher Meisters, every one priced and kept on the record, plus news, previews, guides and bookmaker reviews. We are not a bookmaker and take no bets.</p><p>Contact: tom@betmeisters.com</p><div class="foot-follow"><span>Follow us</span><a href="https://x.com/TheBetMeisters" target="_blank" rel="noopener" aria-label="BetMeisters on X"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M18.9 2H22l-6.8 7.8L23 22h-6.2l-4.8-6.3L6.4 22H3.3l7.3-8.3L1 2h6.3l4.4 5.8L18.9 2zm-1.1 18h1.7L6.3 3.9H4.5L17.8 20z"/></svg><b>X</b></a><a href="https://www.youtube.com/channel/UCr1opmSykVQ3hsCgVbYBMqA" target="_blank" rel="noopener" aria-label="BetMeisters on YouTube"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9l5.8 3.1-5.8 3.1z"/></svg><b>YouTube</b></a></div></div>' +
+    '<div><a class="mx-brand" href="/"><img src="/favicon.svg" alt="" width="30" height="34"><span><b>BET</b>MEISTERS</span></a><p>Independent tips from our Meisters, every one priced and kept on the record, plus news, previews, guides and bookmaker reviews. We are not a bookmaker and take no bets.</p><p>Contact: tom@betmeisters.com</p><div class="foot-follow"><span>Follow us</span><a href="https://x.com/TheBetMeisters" target="_blank" rel="noopener" aria-label="BetMeisters on X"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M18.9 2H22l-6.8 7.8L23 22h-6.2l-4.8-6.3L6.4 22H3.3l7.3-8.3L1 2h6.3l4.4 5.8L18.9 2zm-1.1 18h1.7L6.3 3.9H4.5L17.8 20z"/></svg><b>X</b></a><a href="https://www.youtube.com/channel/UCr1opmSykVQ3hsCgVbYBMqA" target="_blank" rel="noopener" aria-label="BetMeisters on YouTube"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9l5.8 3.1-5.8 3.1z"/></svg><b>YouTube</b></a></div></div>' +
     '<div><h4>Tips</h4><a href="/tips">Today\'s tips</a><a href="/meisters">The Meisters</a><a href="/value">Value checker</a><a href="/non-runners">Non-runners today</a></div>' +
     '<div><h4>Results</h4><a href="/results">Results</a><a href="/performance">Performance</a><a href="/article-price-first">How we price a tip</a></div>' +
     '<div><h4>News and guides</h4><a href="/news/">News home</a><a href="/news/previews.html">Previews</a><a href="/news/guides.html">Guides</a><a href="/news/news.html">Industry news</a><a href="/news/fpl.html">FPL</a></div><div><h4>Reviews</h4><a href="/news/bookie-reviews.html">Bookmaker reviews</a><a href="/news/which-uk-bookmaker-has-the-best-odds.html">Best odds index</a><a href="/news/how-we-score.html">How we score</a></div><div><h4>Tips by sport</h4><a href="/football-tips">Football</a><a href="/horse-racing-tips">Horse racing</a><a href="/tennis-tips">Tennis</a><a href="/basketball-tips">Basketball</a><a href="/nfl-tips">NFL</a><a href="/ice-hockey-tips">Ice hockey</a><a href="/darts-tips">Darts</a><a href="/snooker-tips">Snooker</a></div>' +
     '<div><h4>About</h4><a href="/news/how-we-score.html">How we score reviews</a><a href="/news/safer-gambling.html">Safer gambling</a><a href="/news/about.html">About us</a><a href="/privacy">Privacy and cookies</a></div></div>' +
-    '<p class="mx-honest"><b>No tip is sold.</b> Every tip comes from the numbers (the Number Cruncher Meisters) and is only published when the price has an edge. <b>No review score is for sale.</b></p>' +
+    '<p class="mx-honest"><b>No tip is sold.</b> Every tip comes from the numbers (our Meisters) and is only published when the price has an edge. <b>No review score is for sale.</b></p>' +
     '<div class="mx-rg"><span class="mx-age">18+</span><p>Only bet what you can afford to lose. Tips are opinions, not guarantees. Free, confidential help: <a href="https://www.begambleaware.org" rel="noopener">BeGambleAware.org</a> or the National Gambling Helpline on 0808 8020 133 (UK); 1-800-GAMBLER (US).</p></div>' +
     '<p class="mx-small">© 2026 BetMeisters. Times are UK time unless stated.</p></div></footer>';
   if (/^(review|reviews|how-we-score)$/.test(page)) {
@@ -114,7 +114,7 @@
     }
   }
 
-  /* Keith 30 Nov 10:59 (site review 5-6): easier reading on articles and reviews.
+  /* Owner 30 Nov 10:59 (site review 5-6): easier reading on articles and reviews.
      Contents list (sticky on desktop, tap-to-open on phones), FAQs as tap-to-open questions with FAQPage data,
      breadcrumb data, a quick-facts box on reviews. Runs once (the prerender bakes it into the HTML). */
   (function () {
