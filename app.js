@@ -195,7 +195,7 @@
     var L = t.legs || [], h = _comboLegsBase(t);
     if (L.length !== 2) return h;
     var p1 = fmtOdds(L[0].price), p2 = fmtOdds(L[1].price), pp = fmtOdds(t.price);
-    return h + '<p class="dbl-exp"><b>How a double works:</b> both legs must win (' + p1 + ' \u00d7 ' + p2 + ' = ' + pp + '). One loser and it loses; a void leg leaves the other as a single; quarter-line legs settle by halves, as bookmakers do.</p>';
+    return h + '<details class="dbl-exp"><summary>How a double works</summary><p>Both legs must win (' + p1 + ' \u00d7 ' + p2 + ' = ' + pp + '). One loser and it loses; a void leg leaves the other as a single; quarter-line legs settle by halves, as bookmakers do.</p></details>';  /* 4 Dec 15:15 Owner: cards same size - explainer folds away */
   };
   function edgeOf(t) {
     if (!t.prob) return null;

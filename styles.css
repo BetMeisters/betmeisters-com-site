@@ -2120,6 +2120,15 @@ body .who .badge.cruncher, body .hc-who .badge.cruncher, body .tr-tags .badge.cr
 /* Owner 29 Nov 13:22: scoreboard spacing - label and today-so-far take only their own width, equal gaps either side of the four columns */
 @media (min-width:1101px){ .today-strip{grid-template-columns:max-content repeat(4,minmax(0,1fr)) max-content !important;column-gap:28px !important} }
 
+/* 4 Dec 15:15 Owner: tip cards the same size on every row (desktop) - double legs on one line each, explainer folded, rows equal height */
+@media (min-width: 900px) { .htips.d-only { grid-auto-rows: 1fr; } }
+.htips > li.htip .cm-legs li small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.htips > li.htip details.dbl-exp { margin: 6px 0 0; font-size: 13px; }
+.htips > li.htip details.dbl-exp > summary { cursor: pointer; color: var(--link, #1a56db); font-weight: 600; }
+.htips > li.htip details.dbl-exp > p { margin: 6px 0 0; }
+.htips > li.htip .cm-legs { min-width: 0; padding-right: 4px; }
+.htips > li.htip .cm-legs li { min-width: 0; overflow: hidden; }
+
 #cc{position:fixed;left:12px;right:12px;bottom:12px;z-index:99;max-width:640px;margin:0 auto;background:#0B1A3A;color:#EAF0FB;border:1px solid #2A4478;border-radius:10px;padding:14px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;font:500 15px/1.45 Barlow,Arial,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.35)}
 #cc p{margin:0;flex:1 1 280px}#cc a{color:#FFC629}#cc div{display:flex;gap:8px}
 #cc button{font:700 14px Barlow,Arial,sans-serif;border-radius:6px;padding:9px 16px;cursor:pointer;border:1px solid #FFC629}
