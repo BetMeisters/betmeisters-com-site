@@ -316,3 +316,25 @@
   window.addEventListener("load", fitToday); window.addEventListener("resize", fitToday); setTimeout(fitToday, 50); setTimeout(fitToday, 600);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitToday);
 })();
+
+/* Odds converter (4 Dec 14:35, Owner approved SEO actions): any element with data-odds-conv. Delegated, so it works after render. */
+(function () {
+  function g(c, n) { return c.querySelector('[data-oc="' + n + '"]'); }
+  function gcd(a, b) { return b ? gcd(b, a % b) : a; }
+  function fromDec(d) { var n = Math.round((d - 1) * 100), q = 100, k = gcd(n, q); return (n / k) + "/" + (q / k); }
+  function set(c, d, src) {
+    if (!(d > 1)) { g(c, "pct").textContent = "-"; return; }
+    if (src !== "frac") g(c, "frac").value = fromDec(d);
+    if (src !== "dec") g(c, "dec").value = d.toFixed(2);
+    if (src !== "us") g(c, "us").value = d >= 2 ? "+" + Math.round((d - 1) * 100) : String(Math.round(-100 / (d - 1)));
+    g(c, "pct").textContent = (100 / d).toFixed(1) + "%";
+  }
+  document.addEventListener("input", function (e) {
+    var t = e.target, c = t.closest && t.closest("[data-odds-conv]"); if (!c) return;
+    var w = t.getAttribute("data-oc"), v = String(t.value).trim(), d = NaN;
+    if (w === "frac") { var m = v.match(/^(\d+(?:\.\d+)?)\s*[\/\-]\s*(\d+(?:\.\d+)?)$/); if (m && +m[2] > 0) d = 1 + (+m[1]) / (+m[2]); else if (/^evens?$/i.test(v)) d = 2; }
+    else if (w === "dec") d = parseFloat(v);
+    else if (w === "us") { var a = parseFloat(v); if (a >= 100) d = 1 + a / 100; else if (a <= -100) d = 1 + 100 / -a; }
+    set(c, d, w);
+  });
+})();
