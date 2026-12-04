@@ -2065,18 +2065,18 @@ body[data-page="propicks"] .pp-line a { display: none; }
 .pvf-panel { margin-top: 20px; }
 .pvf-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.pvf-grid .panel h3{margin:0 0 6px}@media (max-width:900px){.pvf-grid{grid-template-columns:1fr}}
 
-/* Owner 29 Nov 12:56: Doubles Meister Free / Pro pills (Pro = the DM blue, Free = light blue), like NCMP */
+/* Keith 29 Nov 12:56: Doubles Meister Free / Pro pills (Pro = the DM blue, Free = light blue), like NCMP */
 .tier.combo, .tier.pro.combo { background: #1A7DB5 !important; color: #fff !important; border-color: #1A7DB5 !important; } .tier.pro.combo svg path { fill: #fff; }
 .tier.free.combo { background: #8CCBEF !important; color: #0B3A57 !important; border-color: #8CCBEF !important; } .tier.free.combo svg path { fill: #0B3A57; }
-/* Owner 29 Nov 12:56: DM Free + DM Pro boxes make 7 tier boxes (9 cells with the label and today-so-far) */
+/* Keith 29 Nov 12:56: DM Free + DM Pro boxes make 7 tier boxes (9 cells with the label and today-so-far) */
 @media (min-width:1101px){.today-strip{grid-template-columns:1.3fr repeat(7,minmax(0,1fr)) 1.3fr !important}}
 @media (min-width:901px) and (max-width:1100px){.today-strip{grid-template-columns:repeat(5,minmax(0,1fr)) !important}}
 @media (min-width:901px){.pvf-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
-/* Owner 29 Nov 13:06: Free + Pro box for every Meister = 8 tier boxes (10 cells with the label and today-so-far) */
+/* Keith 29 Nov 13:06: Free + Pro box for every Meister = 8 tier boxes (10 cells with the label and today-so-far) */
 @media (min-width:1101px){.today-strip{grid-template-columns:1.25fr repeat(8,minmax(0,1fr)) 1.25fr !important}}
 .tier.free.ncmr { background: #E0B48A !important; color: #4A2208 !important; border-color: #E0B48A !important; } .tier.free.ncmr svg path { fill: #4A2208; }
-/* Owner 29 Nov 13:11: mobile - "Today so far" sits on the top row beside "Today's card" (saves the bottom row); boxes 3 a row under them */
+/* Keith 29 Nov 13:11: mobile - "Today so far" sits on the top row beside "Today's card" (saves the bottom row); boxes 3 a row under them */
 @media (max-width:700px){
   .today-strip{grid-template-columns:repeat(6,minmax(0,1fr)) !important;row-gap:12px !important}
   .today-strip>div:first-child{grid-column:1/4 !important;grid-row:1 !important}
@@ -2084,7 +2084,7 @@ body[data-page="propicks"] .pp-line a { display: none; }
   .today-strip>div:first-child,.today-strip>div:last-child{border:0 !important;border-bottom:1px solid var(--line,#dfe3ea) !important;padding:0 0 10px !important;margin:0 !important}
   .today-strip>.ts-m{grid-column:span 2 !important}
 }
-/* Owner 29 Nov 13:11: desktop - 8 Free/Pro boxes slightly smaller so they don't look squashed */
+/* Keith 29 Nov 13:11: desktop - 8 Free/Pro boxes slightly smaller so they don't look squashed */
 @media (min-width:1101px){
   .today-strip{gap:6px !important}
   .today-strip .ts-m .ts-mlab .tier{font-size:9.5px !important;padding:3px 7px 3px 5px !important;letter-spacing:.02em}
@@ -2092,21 +2092,21 @@ body[data-page="propicks"] .pp-line a { display: none; }
   .today-strip .ts-m .ts-big{font-size:21px !important}
 }
 @media (max-width:700px){.today-strip>div:first-child{margin-right:-8px !important;padding-right:8px !important}}
-/* Owner 29 Nov 13:15: desktop - zig-zag the 8 Free/Pro boxes (one up, one down) so the row is easier on the eye */
+/* Keith 29 Nov 13:15: desktop - zig-zag the 8 Free/Pro boxes (one up, one down) so the row is easier on the eye */
 @media (min-width:1101px){
   .today-strip{padding-top:16px !important;padding-bottom:16px !important}
   .today-strip>.ts-m:nth-child(even){transform:translateY(-10px)}
   .today-strip>.ts-m:nth-child(odd){transform:translateY(10px)}
 }
-/* Owner 29 Nov 13:16: NCM pills as two shades of the Number Cruncher teal, like NCMP (purples), NCMR (browns) and DM (blues) */
+/* Keith 29 Nov 13:16: NCM pills as two shades of the Number Cruncher teal, like NCMP (purples), NCMR (browns) and DM (blues) */
 .tier.ncm.pro { background: #6B46C1 !important; color: #fff !important; border-color: #6B46C1 !important; } .tier.ncm.pro svg path { fill: #fff; }
 .tier.ncm.free { background: #B9A2F5 !important; color: #2A1360 !important; border-color: #B9A2F5 !important; } .tier.ncm.free svg path { fill: #2A1360; }
 [data-m="cruncher"][data-tier="pro"] { border-top-color: #6B46C1 !important; }
 [data-m="cruncher"][data-tier="free"] { border-top-color: #B9A2F5 !important; }
 
-/* Owner 29 Nov 13:17: NCM badge in the NCM teal (was yellow) */
+/* Keith 29 Nov 13:17: NCM badge in the NCM teal (was yellow) */
 .badge.cruncher { background: #6B46C1 !important; color: #fff !important; }
-/* Owner 29 Nov 13:19: desktop today's card = SCOREBOARD (4 Meister columns, Free on top, Pro below); replaces the zig-zag. Mobile unchanged. */
+/* Keith 29 Nov 13:19: desktop today's card = SCOREBOARD (4 Meister columns, Free on top, Pro below); replaces the zig-zag. Mobile unchanged. */
 @media (min-width:1101px){
 .today-strip{grid-template-columns:1.3fr repeat(4,minmax(0,1fr)) 1.3fr !important;grid-template-rows:auto auto !important;grid-auto-flow:column !important;row-gap:6px !important;column-gap:18px !important;padding:14px 20px !important;align-items:center !important}
 .today-strip>div:first-child{grid-row:1/3 !important}
@@ -2115,12 +2115,12 @@ body[data-page="propicks"] .pp-line a { display: none; }
 .today-strip>.ts-m .ts-mlab{justify-content:flex-start !important}
 .today-strip>.ts-m .ts-big{font-size:20px !important;min-width:28px;text-align:right}
 }
-/* Owner 29 Nov 13:22: NC badge teal everywhere (beats the older yellow !important rules) */
+/* Keith 29 Nov 13:22: NC badge teal everywhere (beats the older yellow !important rules) */
 body .who .badge.cruncher, body .hc-who .badge.cruncher, body .tr-tags .badge.cruncher, body .res-tags .badge.cruncher, body .badge.cruncher { background: #6B46C1 !important; color: #fff !important; }
-/* Owner 29 Nov 13:22: scoreboard spacing - label and today-so-far take only their own width, equal gaps either side of the four columns */
+/* Keith 29 Nov 13:22: scoreboard spacing - label and today-so-far take only their own width, equal gaps either side of the four columns */
 @media (min-width:1101px){ .today-strip{grid-template-columns:max-content repeat(4,minmax(0,1fr)) max-content !important;column-gap:28px !important} }
 
-/* 4 Dec 15:15 Owner: tip cards the same size on every row (desktop) - double legs on one line each, explainer folded, rows equal height */
+/* 4 Dec 15:15 Keith: tip cards the same size on every row (desktop) - double legs on one line each, explainer folded, rows equal height */
 @media (min-width: 900px) { .htips.d-only { grid-auto-rows: 1fr; } }
 .htips > li.htip .cm-legs li small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .htips > li.htip details.dbl-exp { margin: 6px 0 0; font-size: 13px; }
