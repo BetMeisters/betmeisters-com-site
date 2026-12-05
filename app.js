@@ -339,6 +339,7 @@
   function tierPills(t) {
     var h = '<span class="tier ' + t.tier + (t.meister === "cruncher" ? " ncm" : t.meister === "ncmr" ? " ncmr" : t.meister === "ncmp" ? " ncmp" : t.meister === "combo" ? " combo" : "") + '">' + miniShield() + tierWord(t) + "</span>";
     if (t.nap) h += ' <span class="tier nap">' + miniShield() + "NAP</span>";
+    if (t.botd) h += ' <span class="tier botd" title="Bet of the Day: our pick of the day, staked at 2 points">' + miniShield() + "Bet of the Day</span>"; /* Owner 5 Dec 15:22 */
     if (t.humanNap) h += ' <span class="tier hnap">' + miniShield() + "NAP \u00b7 TOM</span>";
     if (false && isPremium(t)) h += ' <span class="tier premium" title="A Premium League tip: top European leagues, UEFA cups and international tournaments">' + miniShield() + "Premium League</span>"; /* Owner 20 Nov 20:14: Premium League tag, own colour, added on top of every other tag */ /* Owner 19 Nov 10:51: The Original Meister's own NAP, own label and colour */
     if (t.value) h += ' <span class="tier value">' + miniShield() + "Best Value</span>";
@@ -378,7 +379,7 @@
   /* Owner 20 Nov 09:24: Free v Pro compares NCM only (The Original Meister is always free and has his own boxes); labels NCM Free / NCM Pro. Totals unchanged. */
   function isNF(t) { return t.tier === "free" && t.meister === "cruncher"; }
   function isNP(t) { return t.tier === "pro" && t.meister === "cruncher"; }
-  function tierPill(t) { return '<span class="tier ' + t.tier + (t.meister === "cruncher" ? " ncm" : t.meister === "ncmr" ? " ncmr" : t.meister === "ncmp" ? " ncmp" : t.meister === "combo" ? " combo" : "") + '">' + miniShield() + tierWord(t) + "</span>"; }
+  function tierPill(t) { return '<span class="tier ' + t.tier + (t.meister === "cruncher" ? " ncm" : t.meister === "ncmr" ? " ncmr" : t.meister === "ncmp" ? " ncmp" : t.meister === "combo" ? " combo" : "") + '">' + miniShield() + tierWord(t) + "</span>" + (t.botd ? ' <span class="tier botd" title="Bet of the Day: our pick of the day, staked at 2 points">' + miniShield() + "Bet of the Day</span>" : ""); } /* Owner 5 Dec 15:22: Bet of the Day pill (a box comes later) */
   /* Owner 5 Nov 10:42: show the Meister section (e.g. TOMT) and the sport clearly on every tip since 5 November */
   var SEC_SPORT = { F: "Football", R: "Racing", T: "Tennis", B: "Basketball", U: "US sports", O: "Other sports", E: "eSports" };
   var SEC_PRE = { combo: "CM", ncmp: "NCMP", tomret: "TOM", ncmrold: "NCMROLD", tomold: "AHT", meister: "TOM", cruncher: "NCM", ncmr: "NCM", margins: "FMM" };
