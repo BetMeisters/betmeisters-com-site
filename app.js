@@ -165,6 +165,8 @@
   function countdown(t) {
     var ms = new Date(t.start) - Date.now();
     if (t.result !== "open") return "";
+    if (t.combo && t.legs && ms <= 0) { var nx = t.legs.filter(function (l) { return (!l.result || l.result === "open") && new Date(l.start) > Date.now(); })[0];
+      if (!t.legs.some(function (l) { return (!l.result || l.result === "open") && new Date(l.start) <= Date.now(); }) && nx) { var m2 = Math.floor((new Date(nx.start) - Date.now()) / 60000), d2 = Math.floor(m2 / 1440), h2 = Math.floor((m2 % 1440) / 60); return "Open · next leg in " + (d2 ? d2 + "d " + h2 + "h" : h2 ? h2 + "h " + (m2 % 60) + "m" : (m2 % 60) + "m"); } }
     if (ms <= 0) return "In play · awaiting result";
     var m = Math.floor(ms / 60000), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mm = m % 60;
     return "Starts in " + (d ? d + "d " + h + "h" : h ? h + "h " + mm + "m" : mm + "m");
@@ -257,8 +259,13 @@
   /* Owner 5 Nov 10:34: during the test, In play and Upcoming show only Phase 2 (new-rule) tips. Phase 1 tips stay in the data, the stats, the charts and the Ledger. */
   function isP2(t) { return t.phase === 2; }
   function open() { return TIPS.filter(function (t) { return t.result === "open" && !isRemoved(t) && isP2(t) && !isRetired(t); }).sort(byStart); } /* Owner 9 Nov 08:15: retired Fine Margins tips are hidden from In play and Next tips; they still settle and count in the totals */
-  function isLive(t) { return t.result === "open" && new Date(t.start) <= Date.now(); }
-  function upcoming() { return open().filter(function (t) { return !isLive(t); }); }
+  /* Owner 5 Dec 23:54: four states - Upcoming, In play, Open, Results. A double is In play only while one of its legs is being played;
+     between legs (a leg settled, the next not started) it sits in Open, and moves back to In play when the next leg kicks off. */
+  function legLive(l) { return (!l.result || l.result === "open") && new Date(l.start) <= Date.now(); }
+  function isLive(t) { if (t.result !== "open") return false; if (t.combo && t.legs) return t.legs.some(legLive); return new Date(t.start) <= Date.now(); }
+  function isWaiting(t) { return t.result === "open" && !!t.combo && !!t.legs && new Date(t.start) <= Date.now() && !t.legs.some(legLive); }
+  function waiting() { return open().filter(isWaiting); }
+  function upcoming() { return open().filter(function (t) { return !isLive(t) && !isWaiting(t); }); }
   function live() { return open().filter(isLive); }
   function dayKey(iso) { return new Intl.DateTimeFormat("en-CA", { timeZone: SITE_TZ }).format(new Date(iso)); } /* Owner 20 Nov 12:43: every day boundary is the UK day */
   function ipScore(t) {
@@ -1958,6 +1965,7 @@
         $("#open-tips").innerHTML = tipList(o, "No open tips match these filters.", false, true);
         $("#settled-tips").innerHTML = tipList(s, "No settled tips match these filters.");
         $("#open-n").textContent = o.length;
+        (function () { var ws = $("#open-wait-sec"); if (!ws) return; var W = narrow(applyFilt(waiting())); ws.hidden = !W.length; $("#open-wait-n").textContent = W.length; $("#open-wait").innerHTML = W.length ? tipList(W, "", false, true) : ""; })();
       };
       if (location.hash === "#nap") filt.tier = "nap";
       filterBar($("#tip-filters"), draw); draw();
