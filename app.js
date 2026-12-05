@@ -172,7 +172,7 @@
 
   /* ---------- maths ---------- */
   function profit(t) {
-    if (t.combo) return t.result === "lost" ? -t.stake : t.result === "open" ? 0 : t.stake * ((t.comboRet || 1) - 1); /* Owner 25 Nov: combos as tips (voids/half legs priced in) */
+    if (t.combo) return t.result === "open" ? 0 : t.stake * ((t.comboRet == null ? 1 : t.comboRet) - 1); /* Owner 5 Dec 12:35 numbers must match: a double with a half-lost leg returns stake x product (e.g. won 1.84 x half-lost 0.5 = 0.92, -0.08 pts), as bookmakers and the Ledger settle it; comboRet is 0 when a leg is lost */ /* Owner 25 Nov: combos as tips (voids/half legs priced in) */
     /* NAP top-up (Owner 5 Nov rule): extra stake added later at the price then (napTopUp {stake, price}) */
     if (t.napTopUp && !t.ew) { var b = t.stake - t.napTopUp.stake, x = t.napTopUp; return t.result === "won" ? b * (t.price - 1) + x.stake * (x.price - 1) : t.result === "lost" ? -t.stake : 0; }
     if (t.ew) {
