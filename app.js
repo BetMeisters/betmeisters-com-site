@@ -768,7 +768,7 @@
   /* Owner 23 Nov 15:53-16:08: one site, menu Home · Tips · Results · News (BM_MERGE) */
   /* Owner 30 Nov 10:59: menu Home | Tips | Results | News | Guides | Reviews (Meisters under Tips, Guides top level, Best odds index under Reviews, FPL under News) */
   var GNAV = [["home", "/", "Home", []],
-    ["tips", "/tips", "Tips", [["Today's tips", "/tips", "tips"], ["__sports__"] /* Owner 30 Nov 22:17: By sport (all 8 sport pages) */, ["The Meisters", "/meisters", "meisters"]].concat(VALUE_CHECKER ? [["Value checker", "/value", "value"]] : []).concat([["Non-runners today", "/non-runners", "nonrunners"]])],
+    ["tips", "/tips", "Tips", [["Tips", "/tips", "tips"], ["__sports__"] /* Owner 30 Nov 22:17: By sport (all 8 sport pages) */, ["The Meisters", "/meisters", "meisters"]].concat(VALUE_CHECKER ? [["Value checker", "/value", "value"]] : []).concat([["Non-runners today", "/non-runners", "nonrunners"]])],
     ["results", "/results", "Results", [["Results", "/results", "results"], ["Performance", "/performance", "performance"]]],
     ["news", "/news/", "News", [["News home", "/news/", "nhome"], ["Previews", "/news/previews.html", "nprev"], ["Industry news", "/news/news.html", "nnews"], ["Fantasy Premier League", "/news/fpl.html", "nfpl"]]],
     ["guides", "/news/guides.html", "Guides", []],
