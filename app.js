@@ -270,6 +270,8 @@
   function nextLegStart(t) { if (!t.combo || !t.legs || t.result !== "open" || new Date(t.start) > Date.now()) return t.start; var L = t.legs.filter(function (l) { return !l.result || l.result === "open"; }).sort(function (x, y) { return new Date(x.start) - new Date(y.start); }); return L.length ? L[0].start : t.start; }
   function upcoming() { return open().filter(function (t) { return !isLive(t) && !isWaiting(t); }); }
   function live() { return open().filter(isLive); }
+  /* Owner 5 Dec 23:51 + 6 Dec 00:09: a double counts on the UK day its LAST leg is played (a closed day, month or year never changes later) */
+  function tDay(t) { return t && t.combo && t.lastStart ? t.lastStart : t.start; }
   function dayKey(iso) { return new Intl.DateTimeFormat("en-CA", { timeZone: SITE_TZ }).format(new Date(iso)); } /* Owner 20 Nov 12:43: every day boundary is the UK day */
   function ipScore(t) {
     // live scores switched off on the site 31 Oct: they only updated at each pass, so they went stale
@@ -984,7 +986,7 @@
     if (!t) return '<article class="hero-card ' + meta.css + ' empty-card"><div class="hc-top"><span class="shield">' + shield(meta.col) + '</span><p class="hc-label">' + meta.label + "<small>None open right now. The next one is added at the next pass.</small></p></div></article>";
     var tm = fmtTime(nextLegStart(t)), lock = locked(t), e = edgeOf(t);
     /* Owner 9 Nov 10:23: NAPs can run for more than a day and there can be several; the box shows the soonest, labelled with its day when not today */
-    if (g.kind === "nap" && dayKey(t.start) !== dayKey(new Date().toISOString())) meta = { label: "NAP · " + dayLabel(dayKey(t.start)).split(" · ")[0], sub: meta.sub, col: meta.col, css: meta.css };
+    if (g.kind === "nap" && dayKey(tDay(t)) !== dayKey(new Date().toISOString())) meta = { label: "NAP · " + dayLabel(dayKey(tDay(t))).split(" · ")[0], sub: meta.sub, col: meta.col, css: meta.css };
     var nxt = g.list[1] ? '<p class="hc-next">Next up: <b>' + (locked(g.list[1]) ? "Pro tip" : esc(g.list[1].selection)) + "</b> · " + esc(g.list[1].event) + " · " + fmtTime(g.list[1].start).eat + " UK</p>" : "";
     return '<article class="hero-card ' + meta.css + '" aria-label="' + meta.label + '">' +
       '<div class="hc-top"><span class="shield">' + shield(meta.col) + '</span><p class="hc-label">' + meta.label + "<small>" + meta.sub + " · " + tierWord(t) + " tip</small></p>" + whoTag(t.meister).replace('class="who"', 'class="who hc-who"').replace(/<\/span>[^<]*<\/a>$/, "</span>" + (MCODE[t.meister] || "") + "</a>") + "</div>" +
@@ -1109,9 +1111,9 @@
     var src = dp.meister === "close" ? cmUp : upcoming();
     if (!src.length) { el.innerHTML = '<p class="empty">The numbers appear with the next tips.</p>'; return; }
     var days = [], sports = [], ms = [];
-    src.forEach(function (t) { var k = dayKey(t.start); if (days.indexOf(k) < 0) days.push(k); if (sports.indexOf(t.sport) < 0) sports.push(t.sport); if (ms.indexOf(t.meister) < 0) ms.push(t.meister); });
+    src.forEach(function (t) { var k = dayKey(tDay(t)); if (days.indexOf(k) < 0) days.push(k); if (sports.indexOf(t.sport) < 0) sports.push(t.sport); if (ms.indexOf(t.meister) < 0) ms.push(t.meister); });
     days.sort(); sports.sort();
-    var list = src.filter(function (t) { return (dp.meister === "all" || t.meister === dp.meister) && (dp.sport === "all" || t.sport === dp.sport) && (dp.day === "all" || dayKey(t.start) === dp.day); });
+    var list = src.filter(function (t) { return (dp.meister === "all" || t.meister === dp.meister) && (dp.sport === "all" || t.sport === dp.sport) && (dp.day === "all" || dayKey(tDay(t)) === dp.day); });
     var ek = function (t) { return locked(t) || edgeOf(t) == null ? -9 : edgeOf(t); };
     if (dp.sort === "edge") list.sort(function (x, y) { return ek(y) - ek(x); });
     else if (dp.sort === "chance") list.sort(function (x, y) { return (locked(y) ? 0 : 1 / y.price) - (locked(x) ? 0 : 1 / x.price); });
@@ -1237,7 +1239,7 @@
     if (!el) return;
     var days = [], sports = [], bts = [];
     var onTips = document.body.getAttribute("data-page") === "tips"; /* Owner 25 Nov 11:13: Tips lists only sports and bet types we have open tips in; Results keeps every sport ever tipped */
-    list.forEach(function (t) { var k = dayKey(t.start); if (days.indexOf(k) < 0) days.push(k); if (onTips && t.result !== "open") return; if (sports.indexOf(t.sport) < 0) sports.push(t.sport); var bt = betType(t); if (bts.indexOf(bt) < 0) bts.push(bt); });
+    list.forEach(function (t) { var k = dayKey(tDay(t)); if (days.indexOf(k) < 0) days.push(k); if (onTips && t.result !== "open") return; if (sports.indexOf(t.sport) < 0) sports.push(t.sport); var bt = betType(t); if (bts.indexOf(bt) < 0) bts.push(bt); });
     days.sort(); sports.sort();
     if (filt.day !== "all" && days.indexOf(filt.day) < 0) days.push(filt.day);
     if (filt.sport !== "all" && sports.indexOf(filt.sport) < 0) sports.push(filt.sport);
@@ -1271,7 +1273,7 @@
   function narrow(list) {
     var q = filt.q.trim().toLowerCase();
     return list.filter(function (t) {
-      return (filt.day === "all" || dayKey(t.start) === filt.day) && (filt.sport === "all" || t.sport === filt.sport) && (filt.bt === "all" || betType(t) === filt.bt) &&
+      return (filt.day === "all" || dayKey(tDay(t)) === filt.day) && (filt.sport === "all" || t.sport === filt.sport) && (filt.bt === "all" || betType(t) === filt.bt) &&
         (!q || [t.event, t.comp, t.sport, locked(t) ? "" : t.selection].join(" ").toLowerCase().indexOf(q) >= 0);
     });
   }
@@ -1291,7 +1293,7 @@
   function tipList(list, emptyMsg, newestFirst, withPrice) {
     if (!list.length) return '<div class="empty">' + emptyMsg + "</div>";
     var groups = [], cur = null;
-    list.forEach(function (t) { var k = dayKey(t.start); if (!cur || cur.k !== k) { cur = { k: k, items: [] }; groups.push(cur); } cur.items.push(t); });
+    list.forEach(function (t) { var k = dayKey(tDay(t)); if (!cur || cur.k !== k) { cur = { k: k, items: [] }; groups.push(cur); } cur.items.push(t); });
     return groups.map(function (g) {
       return '<section class="tday"><h3 class="tday-h">' + esc(dayLabel(g.k)) + ' <span class="count">' + g.items.length + (g.items.length === 1 ? " tip" : " tips") + '</span></h3><div class="tlist">' + g.items.map(tipRow).join("") + "</div>" + (withPrice ? dayPrice(g.items) : "") + "</section>";
     }).join("");
@@ -1465,7 +1467,7 @@
   /* Owner 17 Nov 10:20: Pro Picks made visible every day: home strip, a results line, a page */
   function todaysProPicks() {
     var today = dayKey(new Date().toISOString());
-    return p2().filter(function (t) { return t.proPick && (dayKey(t.proPickAt || t.published) === today || dayKey(t.start) === today); }).sort(byStart);
+    return p2().filter(function (t) { return t.proPick && (dayKey(t.proPickAt || t.published) === today || dayKey(tDay(t)) === today); }).sort(byStart);
   }
   function priceBand(p) { return p < 1.8 ? "odds-on" : p < 2.2 ? "around evens" : p < 3.1 ? "6/5 to 2/1" : p < 5 ? "2/1 to 4/1" : "4/1 or bigger"; }
   function proPicksLine() {
@@ -1473,7 +1475,7 @@
     if (!L.length) return "";
     var d = new Date(); d.setDate(d.getDate() - 1); var yk = dayKey(d.toISOString());
     var cnt = function (X) { var o = { won: 0, lost: 0, void: 0, open: 0, pts: 0 }; X.forEach(function (t) { if (t.result === "open") o.open++; else if (t.result === "void") o.void++; else if (/won/.test(t.result)) o.won++; else o.lost++; if (t.result !== "open") o.pts += profit(t); }); o.settled = o.won + o.lost; return o; };
-    var Y = L.filter(function (t) { return dayKey(t.start) === yk; }), sy = cnt(Y), sa = cnt(L);
+    var Y = L.filter(function (t) { return dayKey(tDay(t)) === yk; }), sy = cnt(Y), sa = cnt(L);
     var pts = function (x) { return (x >= 0 ? "+" : "\u2212") + Math.abs(x).toFixed(2) + " pts"; };
     var ys = !Y.length ? "none picked" : sy.settled ? sy.won + " won, " + sy.lost + " lost" + (sy.void ? ", " + sy.void + " void" : "") + ', <b class="' + (sy.pts >= 0 ? "pos" : "neg") + '">' + pts(sy.pts) + "</b>" + (sy.open ? " (" + sy.open + " still running)" : "") : Y.length + " still running";
     return '<p class="pp-line"><span class="pp-dot"></span><b>Pro Picks</b> yesterday: ' + ys + ' \u00b7 since 14 Nov: ' + sa.settled + ' settled, ' + sa.won + ' won, ' + sa.lost + ' lost' + (sa.void ? ", " + sa.void + " void" : "") + ', <b class="' + (sa.pts >= 0 ? "pos" : "neg") + '">' + pts(sa.pts) + '</b> <a href="/performance">Pro Picks record \u2192</a></p>';
@@ -1494,12 +1496,12 @@
   function proPicksBoard(el) {
     var L = p2().filter(function (t) { return t.proPick; }).sort(byStart);
     if (!L.length) { el.innerHTML = '<p class="empty">Pro Picks start on 14 November.</p>'; return; }
-    var today = dayKey(new Date().toISOString()), tod = L.slice().sort(byStart).filter(function (t) { return dayKey(t.start) === today || (dayKey(t.proPickAt || t.published) === today); });
+    var today = dayKey(new Date().toISOString()), tod = L.slice().sort(byStart).filter(function (t) { return dayKey(tDay(t)) === today || (dayKey(t.proPickAt || t.published) === today); });
     var rows = tod.map(function (t) {
       var ft = fmtTime(t.start), e = edgeOf(t);
       return '<tr><td class="mono">' + esc(ft.eat) + ' <small>UK</small>' + ALT(ft, "<br><small>", "</small>") + '</td><td>' + (locked(t) ? '<b>\ud83d\udd12 Pro selection</b><small class="pp-ev"><br>' + esc(t.sport) + ' \u00b7 for subscribers</small>' : '<b>' + esc(t.selection) + '</b><small class="pp-ev"><br>' + esc(t.event) + ' \u00b7 ' + esc(t.comp || t.sport) + '</small>') + '</td><td class="mono">' + (locked(t) ? esc(priceBand(t.price)) : t.price) + '</td><td class="mono pp-ch">' + (t.prob ? pct(t.prob) : "\u2013") + '</td><td class="mono pos">' + (locked(t) ? "Pro" : e == null ? "\u2013" : pct(e, true)) + '</td><td>' + (t.result === "open" ? "Open" : '<b class="pts ' + cls(profit(t)) + '">' + t.result.toUpperCase() + " " + pts(profit(t)) + "</b>") + "</td></tr>";
     }).join("");
-    var byDay = {}; L.forEach(function (t) { var k = dayKey(t.start); (byDay[k] = byDay[k] || []).push(t); });
+    var byDay = {}; L.forEach(function (t) { var k = dayKey(tDay(t)); (byDay[k] = byDay[k] || []).push(t); });
     var run = 0, dayRows = Object.keys(byDay).sort().map(function (k) { var s = stats(byDay[k]); run += s.profit; return '<tr><td>' + esc(dayLabel(k)) + '</td><td class="mono">' + byDay[k].length + '</td><td class="mono">' + s.won + "\u2013" + s.lost + (s.void ? " (" + s.void + " void)" : "") + (s.open ? " \u00b7 " + s.open + " open" : "") + '</td><td class="mono pts ' + cls(s.profit) + '">' + pts(s.profit) + '</td><td class="mono pts ' + cls(run) + '">' + pts(run) + "</td></tr>"; }).reverse().join("");
     el.innerHTML = (tod.length ? '<div class="pf-panel" style="border-top-color:' + TIER_COLOR.propick + '"><div class="pf-hd"><h3>Today\u2019s Pro Picks</h3><p>Up to five NCM Pro tips a day, chosen by the numbers: edge +6% to +12% at the current price, at least 2 hours before the start, highest edge first; never a NAP or a Special.</p></div><div class="pf-body"><table class="tbl pp-tbl"><thead><tr><th>Starts</th><th>Pick</th><th>Price</th><th class="pp-ch">Chance</th><th>Edge</th><th>Result</th></tr></thead><tbody>' + rows + "</tbody></table></div></div>" : "") +
       '<div id="pp-head" style="margin:16px 0"></div>' +
@@ -1511,7 +1513,7 @@
   /* Owner 14 Nov 10:29: "Measure us by CLV, not profit. Do from now and show me." */
   function clvBoard(el) {
     var L = p2(), all = clvStats(L);
-    var since = function (d) { return L.filter(function (t) { return dayKey(t.start) >= d; }); };
+    var since = function (d) { return L.filter(function (t) { return dayKey(tDay(t)) >= d; }); };
     var d7 = new Date(Date.now() - 6 * 864e5).toISOString(), w = clvStats(since(dayKey(d7))), off = clvStats(since("2026-11-14"));
     var ncm = clvStats(L.filter(function (t) { return t.meister === "cruncher"; })), tom = clvStats(L.filter(function (t) { return t.meister === "meister"; }));
     var tl = function (lab, c, sub) { return tile(lab, clvTxt(c.avg), sub, c.avg == null ? "" : cls(c.avg)); };
@@ -1519,7 +1521,7 @@
       tile("Beat the close", all.beat == null ? "\u2013" : pct(all.beat), "Share of tips still value at the off", all.beat == null ? "" : all.beat >= 0.5 ? "pos" : "neg") +
       tl("From 14 Nov (official)", off, off.n ? off.n + " tips measured so far" : "First closes land as today's games start") +
       tl("Last 7 days", w, w.n + " tips") + tl("NCM", ncm, ncm.n + " tips");
-    var by = {}; L.forEach(function (t) { if (clvOf(t) == null || t.result === "void") return; var k = dayKey(t.start); (by[k] = by[k] || []).push(clvOf(t)); });
+    var by = {}; L.forEach(function (t) { if (clvOf(t) == null || t.result === "void") return; var k = dayKey(tDay(t)); (by[k] = by[k] || []).push(clvOf(t)); });
     var ks = Object.keys(by).sort();
     ks.forEach(function (k) { var v = by[k]; by[k].avg = v.reduce(function (x, y) { return x + y; }, 0) / v.length; by[k].beat = v.filter(function (x) { return x > 0; }).length / v.length; });
     /* Owner 15 Nov 09:04: box looked empty and misaligned. Zero line now sits where the data needs it (no dead space), and a second chart (beat the close by day) fills the panel. */
@@ -1718,8 +1720,8 @@
   /* Owner 16 Nov 07:12: fixed results grid by Meister (scales to many Meisters: one row per Meister): last 7 days, month by month, and to date */
   function meisterRecord(el) {
     if (!el) return;
-    var S = p2Set(), ids = P2M.slice(), mk = function (t) { return dayKey(t.start).slice(0, 7); };
-    var days = []; S.forEach(function (t) { var k = dayKey(t.start); if (days.indexOf(k) < 0) days.push(k); }); days.sort(); days = days.slice(-7).reverse();
+    var S = p2Set(), ids = P2M.slice(), mk = function (t) { return dayKey(tDay(t)).slice(0, 7); };
+    var days = []; S.forEach(function (t) { var k = dayKey(tDay(t)); if (days.indexOf(k) < 0) days.push(k); }); days.sort(); days = days.slice(-7).reverse();
     var months = []; S.forEach(function (t) { var k = mk(t); if (months.indexOf(k) < 0) months.push(k); }); months.sort();
     var short = function (k) { var d = new Date(k + "T12:00:00+03:00"); return new Intl.DateTimeFormat("en-GB", { timeZone: SITE_TZ, weekday: "short", day: "numeric", month: "short" }).format(d); };
     var mon = function (k) { var d = new Date(k + "-15T12:00:00+03:00"); return new Intl.DateTimeFormat("en-GB", { timeZone: SITE_TZ, month: "long", year: "numeric" }).format(d); };
@@ -1729,7 +1731,7 @@
       return ids.map(function (id) { var L = S.filter(function (t) { return t.meister === id; }); return "<tr>" + name(id) + colKeys.map(function (k) { return cell(L.filter(function (t) { return keyFn(t) === k; })); }).join("") + "</tr>"; }).join("") +
         '<tr class="mr-tot"><th scope="row" class="mr-m">Total<small>Live Meisters</small></th>' + colKeys.map(function (k) { return cell(S.filter(function (t) { return ids.indexOf(t.meister) >= 0 && keyFn(t) === k; })); }).join("") + "</tr>";
     };
-    var t1 = '<div class="mr-scroll"><table class="data mr"><caption>Last 7 days played</caption><thead><tr><th>Meister</th>' + days.map(function (k) { return '<th class="n">' + short(k) + "</th>"; }).join("") + "</tr></thead><tbody>" + rowsOf(days, function (t) { return dayKey(t.start); }) + "</tbody></table></div>";
+    var t1 = '<div class="mr-scroll"><table class="data mr"><caption>Last 7 days played</caption><thead><tr><th>Meister</th>' + days.map(function (k) { return '<th class="n">' + short(k) + "</th>"; }).join("") + "</tr></thead><tbody>" + rowsOf(days, function (t) { return dayKey(tDay(t)); }) + "</tbody></table></div>";
     var t2 = '<details class="mr-x"><summary>Month by month</summary><div class="mr-scroll"><table class="data mr"><thead><tr><th>Meister</th>' + months.map(function (k) { return '<th class="n">' + mon(k) + "</th>"; }).join("") + "</tr></thead><tbody>" + rowsOf(months, mk) + "</tbody></table></div>";
     var tot = function (id, L, label) { var s = stats(L), c = clvStats(L); return "<tr" + (id ? "" : ' class="mr-tot"') + ">" + (id ? name(id) : '<th scope="row" class="mr-m">' + label + "<small>Live Meisters</small></th>") + '<td class="n">' + s.settled + '</td><td class="n">' + s.won + "–" + s.lost + '</td><td class="n">' + s.staked.toFixed(1) + '</td><td class="n pts ' + cls(s.profit) + '"><b>' + pts(s.profit) + '</b></td><td class="n ' + cls(s.roi || 0) + '">' + (s.roi == null ? "–" : pct(s.roi, true)) + '</td><td class="n ' + (c.avg == null ? "" : cls(c.avg)) + '">' + clvTxt(c.avg) + "</td></tr>"; };
     var t3 = '<details class="mr-x"><summary>Total to date <small>since 5 November</small></summary><div class="mr-scroll"><table class="data mr"><thead><tr><th>Meister</th><th class="n">Settled</th><th class="n">Won–Lost</th><th class="n">Staked</th><th class="n">P/L</th><th class="n">ROI</th><th class="n">CLV</th></tr></thead><tbody>' +
@@ -1739,7 +1741,7 @@
   function dayTable() {
     var S = p2Set(), days = [];
     /* Owner 8 Nov 09:42/09:46: Daily Record groups by the day the event started, Kampala time (same day as the rest of the site), so late results count on their own day */
-    var pk = function (t) { return dayKey(t.start); };
+    var pk = function (t) { return dayKey(tDay(t)); };
     S.forEach(function (t) { var k = pk(t); if (days.indexOf(k) < 0) days.push(k); });
     days.sort();
     var run = 0;
@@ -1750,7 +1752,7 @@
       "</tbody></table></div>" + '<p class="rec-key">By the day each game was played (UK time), so a late finish counts on the day it started. <b>Tips</b> are settled tips only; games still to run are added when they finish. <b>Day P/L</b> and <b>Running</b> include every tip since 5 November.</p>';
   }
   function todayStrip(el) {
-    var today = dayKey(new Date().toISOString()), L = p2().filter(function (t) { return dayKey(t.start) === today && !isRetired(t); }); /* retired FMM not on today's card */ /* Owner 12 Nov 15:14: every number here is TODAY'S EVENTS (games starting today, Kampala), never when the tip was published */
+    var today = dayKey(new Date().toISOString()), L = p2().filter(function (t) { return dayKey(tDay(t)) === today && !isRetired(t); }); /* retired FMM not on today's card */ /* Owner 12 Nov 15:14: every number here is TODAY'S EVENTS (games starting today, Kampala), never when the tip was published */
     if (!L.length) { el.innerHTML = ""; return; }
     var s = stats(L), c = function (f) { return L.filter(f).length; };
     el.innerHTML = '<div class="today-strip"><div><p class="hl-label">Today\'s card</p><p class="ts-big">' + L.length + ' tips</p><p class="hl-sub">UK day \u00b7 ' + c(function (t) { return t.result === "open" && new Date(t.start) > Date.now(); }) + ' to start</p></div>' +
@@ -1761,7 +1763,7 @@
       /* Owner 22 Nov 13:51: shorter strip wording (no repeated 'today', voids shown) */
       /* Owner 20 Nov 11:06: NAP / Specials box removed (it only spaced the bar); with NCMR the bar is 8 boxes on one line */
       /* Owner 9 Nov 16:42: same boundary as the Daily Record (games played today, Kampala), so the two always match */
-      (function () { var D = p2Set().filter(function (t) { return dayKey(t.start) === today; }), d = stats(D), op = p2().filter(function (t) { return t.result === "open" && dayKey(t.start) === today; }).length;
+      (function () { var D = p2Set().filter(function (t) { return dayKey(tDay(t)) === today; }), d = stats(D), op = p2().filter(function (t) { return t.result === "open" && dayKey(tDay(t)) === today; }).length;
         return '<div><p class="hl-label">Today so far</p><p class="ts-big pts ' + cls(d.profit) + '">' + (D.length ? pts(d.profit) : "–") + '</p><p class="hl-sub">' + D.filter(function (t) { return /won|placed/.test(t.result); }).length + " won · " + D.filter(function (t) { return /lost/.test(t.result); }).length + " lost" + (D.filter(function (t) { return t.result === "void"; }).length ? " · " + D.filter(function (t) { return t.result === "void"; }).length + " void" : "") + " \u00b7 " + op + " to finish</p></div>"; })() + /* Owner 25 Nov 11:19: one line */
       /* Owner 16 Nov 10:32: site Meisters together first; then the separate records at the end: Combo (blue), then Acca (pink) */
       /* Owner 25 Nov 10:46: Combo box now one of the four Meister boxes */ "</div>";
@@ -1777,7 +1779,7 @@
   }
   function latestSnap(el) {
     var S = p2().filter(function (t) { return t.result !== "open"; }), sum = function (l) { var p = 0; l.forEach(function (t) { p += profit(t); }); return p; };
-    var today = dayKey(new Date().toISOString()), yd = dayKey(new Date(Date.now() - 864e5).toISOString()), dk = function (t) { return dayKey(t.start); }; /* Owner 11 Nov 00:04: count by the day the game started (Kampala), same as the Daily Record, so late settlements after midnight stay on their own day */
+    var today = dayKey(new Date().toISOString()), yd = dayKey(new Date(Date.now() - 864e5).toISOString()), dk = function (t) { return dayKey(tDay(t)); }; /* Owner 11 Nov 00:04: count by the day the game started (Kampala), same as the Daily Record, so late settlements after midnight stay on their own day */
     var T0 = S.filter(function (t) { return dk(t) === today; }), Y0 = S.filter(function (t) { return dk(t) === yd; });
     var last = S.slice().sort(function (a, b) { return new Date(b.settledAt || b.start) - new Date(a.settledAt || a.start); }).slice(0, 10), lw = last.filter(function (t) { return /won|placed/.test(t.result); }).length, ll = last.filter(function (t) { return /lost/.test(t.result); }).length;
     var best = S.filter(function (t) { return t.result === "won"; }).sort(function (a, b) { return profit(b) - profit(a); })[0];
@@ -1820,7 +1822,7 @@
     var won = S.filter(function (t) { return /won|placed/.test(t.result); }), lost = S.filter(function (t) { return /lost/.test(t.result); }); /* Owner 29 Nov 14:52: one rule - placed each-way and half-won count as won */
     var avgW = won.length ? won.reduce(function (a, t) { return a + t.price; }, 0) / won.length : 0, avgL = lost.length ? lost.reduce(function (a, t) { return a + t.price; }, 0) / lost.length : 0;
     var best = S.slice().sort(function (a, b) { return profit(b) - profit(a); })[0];
-    var days = {}; A.forEach(function (t) { var k = dayKey(t.start); days[k] = (days[k] || 0) + profit(t); }); var dk = Object.keys(days).sort();
+    var days = {}; A.forEach(function (t) { var k = dayKey(tDay(t)); days[k] = (days[k] || 0) + profit(t); }); var dk = Object.keys(days).sort();
     var bestD = dk.slice().sort(function (a, b) { return days[b] - days[a]; })[0], worstD = dk.slice().sort(function (a, b) { return days[a] - days[b]; })[0];
     var upDays = dk.filter(function (k) { return days[k] > 0; }).length;
     var withC = A.filter(function (t) { return typeof t.close === "number" && t.close > 1; }), clvAvg = withC.length ? withC.reduce(function (a, t) { return a + (t.price / t.close - 1); }, 0) / withC.length : null;
@@ -1880,7 +1882,7 @@
     /* breakdown bars */
     var grp = function (keyFn, minN) { var g = {}; A.forEach(function (t) { var k = keyFn(t); if (!k) return; (g[k] = g[k] || []).push(t); }); return Object.keys(g).filter(function (k) { return g[k].length >= (minN || 1); }).map(function (k) { var s = stats(g[k]); return { label: esc(k), v: s.profit, sub: g[k].length + " tips · " + (s.staked ? pct(s.profit / s.staked, true) : "–") }; }).sort(function (a, b) { return b.v - a.v; }); };
     var WD = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-    var byBet = pfBars(grp(betType, 3)), byComp = grp(function (t) { return t.comp || t.sport; }, 3), byWd = pfBars(grp(function (t) { return WD[new Date(dayKey(t.start) + "T12:00:00Z").getUTCDay()]; }));
+    var byBet = pfBars(grp(betType, 3)), byComp = grp(function (t) { return t.comp || t.sport; }, 3), byWd = pfBars(grp(function (t) { return WD[new Date(dayKey(tDay(t)) + "T12:00:00Z").getUTCDay()]; }));
     var byHour = pfBars(grp(function (t) { var h = +new Intl.DateTimeFormat("en-GB", { timeZone: SITE_TZ, hour: "2-digit", hourCycle: "h23" }).format(new Date(t.start)); var b = h < 6 ? "00–06 UK" : h < 12 ? "06–12 UK" : h < 18 ? "12–18 UK" : "18–24 UK"; return b; }));
     var compTop = pfBars(byComp.slice(0, 8)), compBot = pfBars(byComp.slice(-8).reverse());
     var msBars = pfBars([].concat.apply([], P2M.map(function (id) { return SPK.map(function (k) { var l = A.filter(function (t) { return t.meister === id && sportK(t) === k; }); if (!l.length) return null; var s = stats(l); return { label: MCODE[id] + " · " + SPORTN[k], v: s.profit, sub: l.length + " tips" }; }).filter(Boolean); })).sort(function (a, b) { return b.v - a.v; }));
@@ -2174,7 +2176,7 @@
     };
     if (mob) { fold("#tip-filters", ["#when-bar"]); fold("#res-filters", ["#res-narrow"]); fold("#ac-filters"); }
     if (page === "results") {
-      var S = p2().filter(function (t) { return t.result !== "open"; }), dk = function (t) { return dayKey(t.start); };
+      var S = p2().filter(function (t) { return t.result !== "open"; }), dk = function (t) { return dayKey(tDay(t)); };
       var td = dayKey(new Date().toISOString()), yd = dayKey(new Date(Date.now() - 864e5).toISOString());
       var line = function (lab, l) { var p = 0, w = 0, lo = 0; l.forEach(function (t) { p += profit(t); if (/won|placed/.test(t.result)) w++; else if (/lost/.test(t.result)) lo++; }); return '<span><b>' + lab + '</b> <b class="pts ' + cls(p) + '">' + pts(p) + "</b> \u00b7 " + w + "\u2013" + lo + " (" + l.length + " settled)</span>"; };
       var m = $("main.wrap"); if (m && !$(".res-sum")) { var d = document.createElement("div"); d.className = "res-sum"; d.innerHTML = line("Today", S.filter(function (t) { return dk(t) === td; })) + line("Yesterday", S.filter(function (t) { return dk(t) === yd; })); var rt = $("#res-table"); if (rt) rt.parentNode.insertBefore(d, rt); else m.insertBefore(d, m.firstChild); } /* Owner 23 Nov 18:14: filters straight under the header like Tips; the Today/Yesterday line sits above the results list */
