@@ -187,9 +187,10 @@
   /* Owner 25 Nov 10:56: combos show each leg on its own line, not one long grey line */
   function comboLegsHTML(t) {
     var uk = function (d) { try { return new Date(d).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/London" }) + " UK"; } catch (e) { return ""; } };
+    var ukd = function (d) { try { return new Date(d).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "Europe/London" }) + " " + uk(d); } catch (e) { return uk(d); } };
     /* Owner 30 Nov 18:13: every leg that is a handicap, half/quarter line, total or draw no bet gets the same 'How it settles' explainer as a single */
     var legExp = function (l) { var sel = l.sel || "", mk = l.market || (/draw no bet/i.test(sel) ? "Draw no bet" : /^(over|under)\s+\d/i.test(sel) ? "Total goals" : /\s[+-]\d+(\.\d+)?\b/.test(sel) ? "Handicap" : ""); if (!mk) return ""; var unitSport = l.sport || (/basketball|nba|euroleague|ncaa/i.test(l.comp || "") ? "Basketball" : "Football"); return hcpExp({ selection: sel, market: mk, betType: mk, sport: unitSport }); };
-    return '<ol class="cm-legs">' + t.legs.map(function (l) { return '<li><b>' + esc(l.sel) + '</b> <span class="cm-px">@ ' + fmtOdds(l.price) + '</span><small>' + esc(l.event) + (l.comp ? " \u00b7 " + esc(l.comp) : "") + " \u00b7 " + uk(l.start) + "</small>" + legExp(l) + "</li>"; }).join("") + "</ol>";
+    return '<ol class="cm-legs">' + t.legs.map(function (l) { return '<li><b>' + esc(l.sel) + '</b> <span class="cm-px">@ ' + fmtOdds(l.price) + '</span><small>' + esc(l.event) + (l.comp ? " \u00b7 " + esc(l.comp) : "") + "</small>" + '<small class="cm-when">' + ukd(l.start) + (l.result && l.result !== "open" ? ' \u00b7 <b class="res ' + l.result + '">' + (l.result === "half-won" ? "Half won" : l.result === "half-lost" ? "Half lost" : l.result.charAt(0).toUpperCase() + l.result.slice(1)) + "</b>" : new Date(l.start) <= Date.now() ? " \u00b7 In play" : "") + "</small>" + legExp(l) + "</li>"; }).join("") + "</ol>";
   }
   /* Owner 1 Dec content audit: every double explains itself in plain words, with its own prices */
   var _comboLegsBase = comboLegsHTML;
@@ -265,6 +266,8 @@
   function isLive(t) { if (t.result !== "open") return false; if (t.combo && t.legs) return t.legs.some(legLive); return new Date(t.start) <= Date.now(); }
   function isWaiting(t) { return t.result === "open" && !!t.combo && !!t.legs && new Date(t.start) <= Date.now() && !t.legs.some(legLive); }
   function waiting() { return open().filter(isWaiting); }
+  /* Owner 6 Dec 00:00: an open double that has started shows its NEXT leg's date and time (and countdown), not the first leg's */
+  function nextLegStart(t) { if (!t.combo || !t.legs || t.result !== "open" || new Date(t.start) > Date.now()) return t.start; var L = t.legs.filter(function (l) { return !l.result || l.result === "open"; }).sort(function (x, y) { return new Date(x.start) - new Date(y.start); }); return L.length ? L[0].start : t.start; }
   function upcoming() { return open().filter(function (t) { return !isLive(t) && !isWaiting(t); }); }
   function live() { return open().filter(isLive); }
   function dayKey(iso) { return new Intl.DateTimeFormat("en-CA", { timeZone: SITE_TZ }).format(new Date(iso)); } /* Owner 20 Nov 12:43: every day boundary is the UK day */
@@ -945,7 +948,7 @@
   /* Owner 12 Nov 13:32: home tip cards in the acca-card flow (header band, one tag row, title @ price, chips, plain lines, gold countdown) */
   function homeTip(t, o) {
     o = o || {};
-    var lock = locked(t), tm = fmtTime(t.start), e = edgeOf(t), m = meisterById(t.meister);
+    var lock = locked(t), tm = fmtTime(nextLegStart(t)), e = edgeOf(t), m = meisterById(t.meister);
     var badge = '<a class="who hc-who" href="/meisters#' + m.id + '" title="' + esc(m.name) + '" aria-label="' + esc(m.name) + '"><span class="badge ' + m.id + '">' + esc(m.initials) + "</span><span class=\"who-name\">" + esc(({ cruncher: "Number Cruncher", ncmr: "Racing Meister", combo: "Doubles Meister" })[m.id] || m.short || m.name) + "</span></a>"; /* Owner 12 Nov 15:24: one circle per Meister; Owner 5 Dec 10:40: full Meister name beside it so newcomers know who tipped it */
     var left = o.label ? '<span class="shield">' + shield(o.col) + '</span><p class="hc-label" style="color:' + o.col + '">' + o.label + "<small>" + o.sub + "</small></p>" : tierPill(t);
     var tags = secTag(t) + extraTags(t).replace(o.label === "Meister Special" ? /<span class="mini-tag special">Meister Special<\/span>/ : /$^/, "") + (o.label ? '<span class="tier-mini">' + tierWord(t) + "</span>" : "");
@@ -957,7 +960,7 @@
       : '<h3 class="htip-sel">' + selHTML(t) + ' <b class="htip-px">@ ' + fmtOdds(t.price) + "</b></h3>" +
         (t.combo ? comboLegsHTML(t) : '<p class="htip-ev" title="' + esc(t.event + " · " + (t.sport || "") + (t.comp ? " · " + t.comp : "")) + '">' + esc(t.event) + " · " + where + "</p>") +
         '<div class="acca-chips">' + (e != null ? '<span class="acca-edge ' + cls(e) + '">' + (t.tomMethod ? '<span title="TOM\u2019s own assessment: market chance plus his grade">Edge</span> ' : "Edge ") + pct(e, true) + "</span>" : "") + (t.prob ? '<span class="acca-chip">' + (t.ew ? "Win" : "Chance") + " " + pct(t.prob) + "</span>" : "") + (t.ew && t.probPlace ? '<span class="acca-chip">Place ' + pct(t.probPlace) + "</span>" : '<span class="acca-chip">Bookmaker ' + pct(1 / t.price) + "</span>") + "</div>" + vcTip(t);
-    var lines = '<p class="htip-ln">' + (oop(t) ? "Not before " : "Starts ") + tm.eat + " UK · " + ALT(tm, "", " · ") + (t.ew ? stakeTxt(t.stake / 2) + " e/w" : stakeTxt(t.stake)) + (!lock && t.minPrice ? " · take " + fmtOdds(t.minPrice) + "+" : "") + "</p>" + cd +
+    var lines = '<p class="htip-ln">' + (oop(t) ? "Not before " : t.combo && t.result === "open" ? (new Date(t.start) <= Date.now() ? "Next leg " : "First leg ") + tm.day + " " : "Starts ") + tm.eat + " UK · " + ALT(tm, "", " · ") + (t.ew ? stakeTxt(t.stake / 2) + " e/w" : stakeTxt(t.stake)) + (!lock && t.minPrice ? " · take " + fmtOdds(t.minPrice) + "+" : "") + "</p>" + cd +
       (lock ? "" : '<p class="htip-sm">' + esc(t.market) + hcpExp(t) + (t.bookie ? " · best at " + esc(t.bookie) : "") + "</p>" + exchLine(t).replace('class="tip-market exch-line"', 'class="htip-sm htip-exch"')) +
       pubLine(t).replace('class="tip-pub"', 'class="htip-sm htip-pub"') + (o.next || "") + (o.share ? '<div class="htip-share">' + shareButtons(shareText(t)) + "</div>" : "");
     return '<li class="htip' + (o.dark ? " dark" : "") + '" data-tier="' + t.tier + '" data-m="' + t.meister + '"' + (o.label && /^NAP \u00b7 TOM|^TOM\u2019s NAP/.test(o.label) ? " data-hnap" : o.label && /^NAP/.test(o.label) ? " data-nap" : "") + '><div class="htip-hd">' + left + badge + '</div><div class="htip-tags">' + tags + "</div>" + body + lines + "</li>";
@@ -979,7 +982,7 @@
     }[g.kind];
     var t = g.list[0];
     if (!t) return '<article class="hero-card ' + meta.css + ' empty-card"><div class="hc-top"><span class="shield">' + shield(meta.col) + '</span><p class="hc-label">' + meta.label + "<small>None open right now. The next one is added at the next pass.</small></p></div></article>";
-    var tm = fmtTime(t.start), lock = locked(t), e = edgeOf(t);
+    var tm = fmtTime(nextLegStart(t)), lock = locked(t), e = edgeOf(t);
     /* Owner 9 Nov 10:23: NAPs can run for more than a day and there can be several; the box shows the soonest, labelled with its day when not today */
     if (g.kind === "nap" && dayKey(t.start) !== dayKey(new Date().toISOString())) meta = { label: "NAP · " + dayLabel(dayKey(t.start)).split(" · ")[0], sub: meta.sub, col: meta.col, css: meta.css };
     var nxt = g.list[1] ? '<p class="hc-next">Next up: <b>' + (locked(g.list[1]) ? "Pro tip" : esc(g.list[1].selection)) + "</b> · " + esc(g.list[1].event) + " · " + fmtTime(g.list[1].start).eat + " UK</p>" : "";
@@ -1274,7 +1277,7 @@
   }
   /* compact row: one line per tip, opens to the full card */
   function tipRow(t) {
-    var tm = fmtTime(t.start), lock = locked(t), done = t.result !== "open";
+    var tm = fmtTime(nextLegStart(t)), lock = locked(t), done = t.result !== "open";
     var right = done
       ? '<span class="res ' + t.result + '"' + resTitle(t) + '>' + resTxt(t) + '</span><span class="tr-pl pts ' + cls(profit(t)) + '">' + pts(profit(t)) + "</span>"
       : '<span class="tr-price">' + (lock ? "–" : fmtOdds(t.price)) + '</span><span class="tr-stake">' + stakeLbl(t) + "</span>";

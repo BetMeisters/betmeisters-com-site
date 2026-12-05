@@ -2135,6 +2135,7 @@ body .who .badge.cruncher, body .hc-who .badge.cruncher, body .tr-tags .badge.cr
 
 /* Owner 5 Dec 15:22: Bet of the Day pill */
 .tier.botd { background: #FFC629; color: #07112A; white-space: nowrap; }
+.cm-legs .cm-when { display: block; color: #5b6478; font-size: .85em; margin-top: 2px; } .cm-legs .cm-when .res { font-weight: 700; }
 
 #cc{position:fixed;left:12px;right:12px;bottom:12px;z-index:99;max-width:640px;margin:0 auto;background:#0B1A3A;color:#EAF0FB;border:1px solid #2A4478;border-radius:10px;padding:14px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;font:500 15px/1.45 Barlow,Arial,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.35)}
 #cc p{margin:0;flex:1 1 280px}#cc a{color:#FFC629}#cc div{display:flex;gap:8px}
