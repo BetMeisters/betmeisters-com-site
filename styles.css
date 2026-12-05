@@ -2129,7 +2129,12 @@ body .who .badge.cruncher, body .hc-who .badge.cruncher, body .tr-tags .badge.cr
 .htips > li.htip .cm-legs { min-width: 0; padding-right: 4px; }
 .htips > li.htip .cm-legs li { min-width: 0; overflow: hidden; }
 
+/* Owner 5 Dec 10:40: how-to-read link by the first tips */
+.read-tip-link{margin:-6px 0 12px;font-size:14px}.read-tip-link a{color:var(--ink-2);font-weight:700}
+.hc-who .who-name{font-size:12px;font-weight:700;color:var(--ink-2);margin-left:4px;white-space:nowrap}
+
 #cc{position:fixed;left:12px;right:12px;bottom:12px;z-index:99;max-width:640px;margin:0 auto;background:#0B1A3A;color:#EAF0FB;border:1px solid #2A4478;border-radius:10px;padding:14px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;font:500 15px/1.45 Barlow,Arial,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.35)}
 #cc p{margin:0;flex:1 1 280px}#cc a{color:#FFC629}#cc div{display:flex;gap:8px}
 #cc button{font:700 14px Barlow,Arial,sans-serif;border-radius:6px;padding:9px 16px;cursor:pointer;border:1px solid #FFC629}
+@media(max-width:520px){#cc{left:8px;right:8px;bottom:8px;padding:10px 12px;gap:8px;font-size:13.5px;line-height:1.35}#cc p{flex:1 1 100%}#cc button{padding:7px 14px;font-size:13px}}
 #cc button[data-v=no]{background:transparent;color:#EAF0FB;border-color:#5A6E96}#cc button[data-v=yes]{background:#FFC629;color:#07112A}

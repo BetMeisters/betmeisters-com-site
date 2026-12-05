@@ -6,7 +6,7 @@
 - [Today's tips](https://betmeisters.com/tips): open tips with price, stake, chance and start time
 - [Results](https://betmeisters.com/results): every settled tip and the running record
 - [Performance](https://betmeisters.com/performance): profit, return on stakes and beating the closing price, by Meister and sport
-- [The Meisters](https://betmeisters.com/meisters): the four tipsters (Number Cruncher, NCM Premium Events, NCM Racing Meister, Combo Meister) and how each picks
+- [The Meisters](https://betmeisters.com/meisters): the three tipsters (Number Cruncher, NCM Racing Meister, Doubles Meister) and how each picks
 - [Bet value checker](https://betmeisters.com/value): check any bet against the fair price from the sharp market
 
 ## News, guides and reviews

@@ -19,8 +19,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="styles.css?v=20261205102514">
-<link rel="stylesheet" href="modern.css?v=20261205102514">
+<link rel="stylesheet" href="styles.css?v=20261205104459">
+<link rel="stylesheet" href="modern.css?v=20261205104459">
 <style>:root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); } [hidden] { display: none !important; }</style>
 <link rel="canonical" href="https://betmeisters.com/results">
 </head>
@@ -38,7 +38,7 @@
   </section>
   <div id="pp-line"></div>
   <section aria-labelledby="h-combo-res" class="mres-sec" hidden>
-    <div class="sec-head"><div><p class="eyebrow">Doubles Meister · separate record, not in the tip totals</p><h2 class="sec-title" id="h-combo-res">Settled combos</h2></div><a class="more" href="combo.html">Combo record</a></div>
+    <div class="sec-head"><div><p class="eyebrow">Doubles Meister · separate record, not in the tip totals</p><h2 class="sec-title" id="h-combo-res">Settled doubles</h2></div><a class="more" href="combo.html">Doubles Meister record</a></div>
     <p class="mres-line" id="res-combo-line"></p><div id="res-combos"></div>
   </section>
   
@@ -46,15 +46,15 @@
 </main>
 <div id="bm-footer"></div>
 <script>window.BM_PUBLIC=1</script><script>window.BM_MERGE=1</script>
-<script src="data.js?v=20261205102514"></script>
-<script src="news_feed.js?v=20261205102514"></script>
-<script src="app.js?v=20261205102514"></script>
-<script src="modern.js?v=20261205102514"></script>
-<script src="consent.js?v=20261205102514"></script>
+<script src="data.js?v=20261205104459"></script>
+<script src="news_feed.js?v=20261205104459"></script>
+<script src="app.js?v=20261205104459"></script>
+<script src="modern.js?v=20261205104459"></script>
+<script src="consent.js?v=20261205104459"></script>
 <script>
 /* Owner 23 Nov 18:05: combos and accas on Results use the same compact rows as the tips, clearly marked, each in its own section; tap a row for every leg */
 (function () { var U = BM.accaUI; if (!U) return;
-  var KIND = { combo: ["Doubles Meister", "#7FD3FF", "DM"], tom: ["Original Combo Meister", "#9A6BD1", "OC"], rcm: ["Racing Combo Meister", "#B5651D", "RC"], acca: ["Acca Meister", "#FF5FA2", "AM"], oam: ["Original Acca Meister", "#D99A00", "OA"] };
+  var KIND = { combo: ["Doubles Meister", "#7FD3FF", "DM"], tom: ["Original Combo Meister", "#9A6BD1", "OC"], rcm: ["Doubles Meister", "#B5651D", "DM"], acca: ["Acca Meister", "#FF5FA2", "AM"], oam: ["Original Acca Meister", "#D99A00", "OA"] };
   function kindOf(a, isAcca) { if (isAcca) return (a.meister === "tom" || a.meister === "meister") ? KIND.oam : KIND.acca; return KIND[a.meister] || KIND.combo; }
   function first(a) { return a.legs.slice().sort(function (x, y) { return new Date(x.start) - new Date(y.start); }); }
   function row(a, isAcca) {

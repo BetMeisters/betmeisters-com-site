@@ -363,6 +363,12 @@
     if (t.shortened && !isRemoved(t)) h += '<span class="mini-tag shortened" title="The price shortened after we tipped it and the exchanges still rate the published price as value">Shortened</span>';
     if (t.liquidity === "thin" && t.result === "open" && !isRemoved(t)) h += '<span class="mini-tag thin" title="Only small stakes are likely to be matched or accepted">Small stakes</span>';
     var e = edgeOf(t), tag = t.tag || (e != null && e > -0.02 && e < 0.02 && t.meister !== "ncmp" ? "Fair price" : ""); /* Owner 25 Nov: NCMP small edges are positive edges, never tagged Fair price */
+    /* Owner 5 Dec 10:40: each-way tips - the fair price is in ONE part of the bet; say which part carries the edge instead of a blanket "Fair price" */
+    if (!t.tag && tag === "Fair price" && t.ew && t.probPlace && t.prob) {
+      var we = t.prob * t.price - 1, pe = t.probPlace * (1 + (t.price - 1) * t.ew.frac) - 1;
+      var pc = function (x) { return (x >= 0 ? "+" : "−") + Math.abs(x * 100).toFixed(1) + "%"; };
+      tag = "Win part " + pc(we) + " · place part " + pc(pe);
+    }
     if (tag) h += '<span class="mini-tag plain">' + esc(tag) + "</span>";
     return h;
   }
@@ -661,7 +667,7 @@
     return '<li><span class="res ' + (LEG_RES[r] || "open") + '">' + esc(r.replace("-", " ")) + '</span><div style="min-width:0"><span class="sel">' + esc(l.sel) + '</span><span class="sub">' + esc(l.event) + " · " + fmtTime(l.start).eat + " UK" + (l.score ? " · " + esc(l.score) : "") + '</span></div><span class="num">' + fmtOdds(l.price) + '<small class="leg-edge ' + cls(l.price * l.chance - 1) + '">edge ' + pct(l.price * l.chance - 1, true) + '</small><small class="sub">chance ' + Math.round(l.chance * 100) + "%</small></span></li>";
   }
   function accaWho(a) { /* Owner 21 Nov 02:30: every combo/acca card names its Meister */
-    var W = { combo: ["Doubles Meister", "#0E7FB8"], tom: ["Original Combo Meister", "#D99A00"], rcm: ["Racing Combo Meister", "#B5651D"] };
+    var W = { combo: ["Doubles Meister", "#0E7FB8"], tom: ["Original Combo Meister", "#D99A00"], rcm: ["Doubles Meister", "#B5651D"] };
     var w = /^ACCA-/.test(a.id || "") ? (a.meister === "tom" || a.meister === "meister" ? ["Original Acca Meister", "#D99A00"] : ["Acca Meister", "#5B74D6"]) : (W[a.meister] || ["Doubles Meister", "#0E7FB8"]); /* Owner 23 Nov: OAM accas named correctly */
     return '<span class="acca-who" style="color:' + w[1] + '"><span class="mdot" style="background:' + w[1] + '"></span>' + w[0] + '</span>';
   }
@@ -932,7 +938,7 @@
   function homeTip(t, o) {
     o = o || {};
     var lock = locked(t), tm = fmtTime(t.start), e = edgeOf(t), m = meisterById(t.meister);
-    var badge = '<a class="who hc-who" href="/meisters#' + m.id + '" title="' + esc(m.name) + '" aria-label="' + esc(m.name) + '"><span class="badge ' + m.id + '">' + esc(m.initials) + "</span></a>"; /* Owner 12 Nov 15:24: one circle per Meister, no repeated code beside it */
+    var badge = '<a class="who hc-who" href="/meisters#' + m.id + '" title="' + esc(m.name) + '" aria-label="' + esc(m.name) + '"><span class="badge ' + m.id + '">' + esc(m.initials) + "</span><span class=\"who-name\">" + esc(({ cruncher: "Number Cruncher", ncmr: "Racing Meister", combo: "Doubles Meister" })[m.id] || m.short || m.name) + "</span></a>"; /* Owner 12 Nov 15:24: one circle per Meister; Owner 5 Dec 10:40: full Meister name beside it so newcomers know who tipped it */
     var left = o.label ? '<span class="shield">' + shield(o.col) + '</span><p class="hc-label" style="color:' + o.col + '">' + o.label + "<small>" + o.sub + "</small></p>" : tierPill(t);
     var tags = secTag(t) + extraTags(t).replace(o.label === "Meister Special" ? /<span class="mini-tag special">Meister Special<\/span>/ : /$^/, "") + (o.label ? '<span class="tier-mini">' + tierWord(t) + "</span>" : "");
     var where = esc(t.sport) + (t.comp && t.comp !== t.sport ? " · " + esc(t.comp) : "");
@@ -1606,7 +1612,7 @@
     };
     el.innerHTML = '<div class="gl-wrap"><table class="glance"><thead><tr><th scope="col">Meister</th><th scope="col">Points</th><th scope="col">Return</th><th scope="col">Tips</th><th scope="col">Won – lost</th><th scope="col">Avg edge</th><th scope="col">Beat close</th><th scope="col">Last 7 days</th><th scope="col">Since</th></tr></thead><tbody>' +
       P2M.map(function (id) { return row('<a href="/meisters#' + id + '">' + GL_NAME[id] + "</a>", p2().filter(function (t) { return t.meister === id; }), MCOLOR[id]); }).join("") +
-      row("All Meisters", p2(), "", true) + '</tbody></table></div><p class="gl-note">Settled tips at the advised stake. Avg edge = our chance × the price, minus 1, at publication. Beat close = the price we gave was bigger than the closing price (shown from 5 tips; combos are measured leg by leg). <a href="/performance">Every chart and table →</a></p>';
+      row("All Meisters", p2(), "", true) + '</tbody></table></div><p class="gl-note">Settled tips at the advised stake. Avg edge = our chance × the price, minus 1, at publication. Beat close = the price we gave was bigger than the closing price (shown from 5 tips; doubles are measured leg by leg). <a href="/performance">Every chart and table →</a></p>';
     if (chartEl) multiChart(chartEl, P2M.map(function (id) { return { name: GL_NAME[id], color: MCOLOR[id], test: function (t) { return t.meister === id; } }; }).concat([{ name: "All Meisters", color: "var(--chart-line)", test: function () { return true; } }]), p2()); /* Owner 25 Nov 11:39: total line on top of the four Meister lines */
   }
   function madeVExpected(el) {
