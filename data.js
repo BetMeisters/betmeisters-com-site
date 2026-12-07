@@ -34,13 +34,13 @@ BM.MEISTERS = [
     short: "Number Cruncher Meister",
     initials: "NC",
     who: "AI-assisted Meister",
-    role: "Every AI pick · stats and maths · best taken early",
-    bio: "An AI-assisted Meister built on statistics and maths, not opinion. It works out the chance of every selection from sharp prices and the exchanges before looking at the bookmakers, turns that into a fair price, and tips only when a bookmaker beats it by a clear margin. The market usually moves its way before the start, so the tips are worth most if you get on early: most have beaten the closing price outside racing, which means better odds for anyone who backs them when they are published. From 20 November its horse racing has its own full record as the NCM Racing Meister (same maths, still in the site totals). Every tip shows its chance and its closing price, so the record can be checked as well as the profit.",
+    role: "Edge plus a sporting case · top competitions · best taken early",
+    bio: "An AI-assisted Meister that finds value with statistics and the sharp market, then makes every bet pass a written sporting case. It works out a fair price for every selection from sharp prices and the exchanges, and looks at a bet only when a UK bookmaker beats that price by 2% or more, confirmed by a second bookmaker or the exchange. Then the sporting case decides: team news, motivation and form must back the bet, and one clear negative stops it. From 7 December it tips top competitions only. From 20 November its horse racing has its own full record as the NCM Racing Meister (same maths, still in the site totals). Every tip shows its chance and its closing price, so the record can be checked as well as the profit.",
     specialities: ["AI-assisted", "Stats and maths", "Football", "Tennis", "Basketball"],
     method: [
       "Every sport except horse racing: from 20 Nov the Number Cruncher's racing has its own record as the NCM Racing Meister",
       "AI-assisted: estimates the chance from Pinnacle, the exchanges and the bookmaker consensus",
-      "Fair price = 1 ÷ chance. Tips only when the best price beats it by 5% to 14%; 14% or more is treated as a price error. Pro = prices 2.00 to 5.99, Free = 1.60 to 1.99 and 6.00 or more (half a point)",
+      "Fair price = 1 ÷ chance. From 7 Dec: a bet is looked at when the best price beats it by 2% or more, confirmed by a second bookmaker or the exchange, and tipped only with a strong sporting case (team news, motivation, form; one clear negative stops it). Top competitions only. Before 7 Dec: 5% to 14%, edge alone. Pro = prices 2.00 to 5.99, Free = 1.60 to 1.99 and 6.00 or more (half a point)",
       "Published early, before the market catches up: get on at the published price, not at the off",
       "Records the closing price (in racing the Betfair starting price from 19 Nov, the bookmaker starting price before) for every tip, to show whether it beat the market"
     ]
@@ -73,7 +73,7 @@ BM.MEISTERS = [
     specialities: ["Horse racing", "Exchange benchmark", "Win only", "Stats and maths"],
     method: [
       "The fair chance comes from the Betfair Exchange and Matchbook, margin removed, not from the bookmakers",
-      "Tips when a bookmaker price, offered by two or more firms, beats that fair price by 5% to 14% (14% or more is treated as a price error)",
+      "From 7 Dec: looks at a horse when the bookmaker price beats our fair price by 2% or more, in a top race (Class 1 to 3, Listed or Group, or £15,000+), and tips only with a racing case (form, fitness, stable). Win only; each-way bets go to paper. Before 7 Dec: 5% to 14%, two or more firms",
       "Pro = prices 2.00 to 5.99; Free = 6.00 and above at half a point",
       "Horses need recent form; at most 2 per meeting and 6 a day; the Betfair starting price is recorded on every tip",
       "Record from 19 November (exchange method); earlier test tips (5-18 Nov) are kept in the full record"
@@ -87,10 +87,10 @@ BM.MEISTERS = [
     who: "AI-assisted Meister · doubles",
     role: "Doubles with edge · its own record",
     bio: "The Doubles Meister builds doubles, in every sport including horse racing, from two legs that are each priced above our fair price, so the whole double carries an edge. It started as a separate trial on 16 November (as the Combo Meister) and became a full Meister on 25 November; from 29 November it sells doubles only, and every figure on this site is its doubles record. Every double is a tip: published before the first leg starts, with its combined price, its chance and its result kept on the record. Legs follow the same price rules as our singles, and every leg is checked again just before the double is published.",
-    specialities: ["Doubles", "Edge on every leg", "Football", "Basketball", "Racing"],
+    specialities: ["Doubles", "Edge and a case on every leg", "Football", "Basketball", "Racing"],
     method: [
-      "Every leg priced above our fair price (Pinnacle, margin removed) by 5% to 12%, at least 40% likely (35% for one leg priced 2.50 to 3.00)",
-      "Combined edge of at least 5%; every double at 1 point",
+      "From 7 Dec: every leg beats our fair price by 2% or more, confirmed by a second bookmaker or the exchange, and passes its own sporting case; top competitions only; combined price capped at 6.99. Before 7 Dec: 5% to 12% per leg, at least 40% likely",
+      "Every double at 1 point; combined edge shown on every double",
       "Legs follow our singles' price rules (one bookmaker allowed for football and big events); every leg checked again before publishing",
       "Racing doubles too: every horse priced above the exchange fair price, win only, with racing\u2019s own limits",
       "Doubles only from 29 November. Record from 16 November (doubles)"
@@ -2100,7 +2100,8 @@ BM.LEARNINGS = [
 
 /* Rules in force, with the date each was set. */
 BM.RULES = [
-  { name: "Number Cruncher Meister tip", rule: "Edge of +5% or more against the sharp fair price (Pinnacle, else the exchange consensus), at a price available at two or more UK bookmaker groups. Always a Pro tip.", set: "2026-11-03" },
+  { name: "Tipping rule (all Meisters)", rule: "A bet is looked at only with an edge of +2% or more against the sharp fair price, confirmed by a second bookmaker or the exchange, in a top competition. It is tipped only when a written sporting case (team news, motivation, form; in racing form, fitness and stable) has at least two clearly for and nothing against. One clear negative stops it. Turned-down bets are tracked on paper.", set: "2026-12-07" },
+  { name: "Number Cruncher Meister tip", rule: "Edge of +5% or more against the sharp fair price (Pinnacle, else the exchange consensus), at a price available at two or more UK bookmaker groups. Always a Pro tip. Replaced on 7 Dec by the tipping rule above.", set: "2026-11-03" },
   { name: "Fine Margins Meister tip", rule: "Edge between +2% and +5%. Always 0.5 pts. Never a NAP.", set: "2026-10-28" },
   { name: "NAP", rule: "One a day, always a Pro tip, signed off by The Original Meister. Racing NAP: Timeform top-rated, 40%+ chance on exchange prices, best price within 3% of fair at 2+ bookmakers, 1.50 or bigger, and backed by 2+ independent tipsters. If no horse qualifies: a football NAP with a 55%+ chance at a fair price or better at 2+ bookmakers.", set: "2026-10-29" },
   { name: "Best Value", rule: "The biggest edges available at 3+ bookmakers. 2 to 3 a day, keeping at least 2 open so the next one is ready when one starts.", set: "2026-10-29" },
