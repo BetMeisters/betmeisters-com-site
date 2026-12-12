@@ -9,7 +9,7 @@
   window.__mxGuide = !!(mxArt && mxArt.section === 'guides');
   /* Owner 30 Nov 10:59: same menu as the .com header */
   var G = [["Home", "/", []],
-    ["Tips", "/tips", [["Today's tips", "/tips"], ["The Meisters", "/meisters"], ["Value checker", "/value"], ["Non-runners today", "/non-runners"]]],
+    ["Tips", "/tips", [["Today's tips", "/tips"], ["The Meisters", "/meisters"], ["Value checker", "/value"]]],
     ["Results", "/results", [["Results", "/results"], ["Performance", "/performance"]]],
     ["News", "/news/", [["News home", "/news/"], ["Previews", "/news/previews.html"], ["Industry news", "/news/news.html"], ["Fantasy Premier League", "/news/fpl.html"]]],
     ["Guides", "/news/guides.html", []],
@@ -25,7 +25,7 @@
     var big = /^(home|news|previews|reviews|fpl|section|bonuses)$/.test(page);
     var T = { home: ['BetMeisters <span>News</span>', 'Previews, news, guides and honest bookmaker reviews, with the real chances behind the prices.'],
       news: ['Industry <span>news</span>', 'Betting and sports industry news, with the numbers behind each story.'],
-      previews: ['Match and race <span>previews</span>', 'Football, racing and other sports, with fair chances from the sharp market.'],
+      previews: ['Match <span>previews</span>', 'Football and other sports, with fair chances from the sharp market.'],
       reviews: ['Bookmaker <span>reviews</span>', 'Scored on a published method. No score is for sale.'],
       fpl: ['Fantasy <span>Premier League</span>', 'Deadlines, chips, captains and transfers, with the market behind every call.'],
       section: ['Betting <span>guides</span>', 'Plain-English guides: odds, margins, handicaps, each way and more.'],
@@ -87,7 +87,7 @@
   var ftr = document.getElementById('ftr');
   if (ftr) ftr.innerHTML = '<footer class="mx-foot"><div class="mx-wrap"><div class="mx-fcols">' +
     '<div><a class="mx-brand" href="/"><img src="/favicon.svg" alt="" width="30" height="34"><span><b>BET</b>MEISTERS</span></a><p>Independent tips from our Meisters, every one priced and kept on the record, plus news, previews, guides and bookmaker reviews. We are not a bookmaker and take no bets.</p><p>Contact: tom@betmeisters.com</p><div class="foot-follow"><span>Follow us</span><a href="https://x.com/TheBetMeisters" target="_blank" rel="noopener" aria-label="BetMeisters on X"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M18.9 2H22l-6.8 7.8L23 22h-6.2l-4.8-6.3L6.4 22H3.3l7.3-8.3L1 2h6.3l4.4 5.8L18.9 2zm-1.1 18h1.7L6.3 3.9H4.5L17.8 20z"/></svg><b>X</b></a><a href="https://www.youtube.com/channel/UCr1opmSykVQ3hsCgVbYBMqA" target="_blank" rel="noopener" aria-label="BetMeisters on YouTube"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9l5.8 3.1-5.8 3.1z"/></svg><b>YouTube</b></a></div></div>' +
-    '<div><h4>Tips</h4><a href="/tips">Today\'s tips</a><a href="/meisters">The Meisters</a><a href="/value">Value checker</a><a href="/non-runners">Non-runners today</a></div>' +
+    '<div><h4>Tips</h4><a href="/tips">Today\'s tips</a><a href="/meisters">The Meisters</a><a href="/value">Value checker</a></div>' +
     '<div><h4>Results</h4><a href="/results">Results</a><a href="/performance">Performance</a><a href="/article-price-first">How we price a tip</a></div>' +
     '<div><h4>News and guides</h4><a href="/news/">News home</a><a href="/news/previews.html">Previews</a><a href="/news/guides.html">Guides</a><a href="/news/news.html">Industry news</a><a href="/news/fpl.html">FPL</a></div><div><h4>Reviews</h4><a href="/news/bookie-reviews.html">Bookmaker reviews</a><a href="/news/which-uk-bookmaker-has-the-best-odds.html">Best odds index</a><a href="/news/how-we-score.html">How we score</a></div><div><h4>Tips by sport</h4><a href="/football-tips">Football</a><a href="/horse-racing-tips">Horse racing</a><a href="/tennis-tips">Tennis</a><a href="/basketball-tips">Basketball</a><a href="/nfl-tips">NFL</a><a href="/ice-hockey-tips">Ice hockey</a><a href="/darts-tips">Darts</a><a href="/snooker-tips">Snooker</a></div>' +
     '<div><h4>About</h4><a href="/news/how-we-score.html">How we score reviews</a><a href="/news/safer-gambling.html">Safer gambling</a><a href="/news/about.html">About us</a><a href="/privacy">Privacy and cookies</a></div></div>' +

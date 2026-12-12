@@ -35,7 +35,7 @@ BM.MEISTERS = [
     initials: "NC",
     who: "AI-assisted Meister",
     role: "Edge plus a sporting case · top competitions · best taken early",
-    bio: "An AI-assisted Meister that finds value with statistics and the sharp market, then makes every bet pass a written sporting case. It works out a fair price for every selection from sharp prices and the exchanges, and looks at a bet only when a UK bookmaker beats that price by 2% or more, confirmed by a second bookmaker or the exchange. Then the sporting case decides: team news, motivation and form must back the bet, and one clear negative stops it. From 7 December it tips top competitions only. From 20 November its horse racing has its own full record as the NCM Racing Meister (same maths, still in the site totals). Every tip shows its chance and its closing price, so the record can be checked as well as the profit.",
+    bio: "An AI-assisted Meister that finds value with statistics and the sharp market, then makes every bet pass a written sporting case. It works out a fair price for every selection from sharp prices and the exchanges, and looks at a bet only when a UK bookmaker beats that price by 2% or more, confirmed by a second bookmaker or the exchange. Then the sporting case decides: team news, motivation and form must back the bet, and one clear negative stops it. From 7 December it tips top competitions only. Every tip shows its chance and its closing price, so the record can be checked as well as the profit.",
     specialities: ["AI-assisted", "Stats and maths", "Football", "Tennis", "Basketball"],
     method: [
       "Every sport except horse racing: from 20 Nov the Number Cruncher's racing has its own record as the NCM Racing Meister",
