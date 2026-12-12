@@ -1969,7 +1969,7 @@
         $("#open-tips").innerHTML = tipList(o, "No open tips match these filters.", false, true);
         $("#settled-tips").innerHTML = tipList(s, "No settled tips match these filters.");
         $("#open-n").textContent = o.length;
-        (function () { var ws = $("#open-wait-sec"); if (!ws) return; var W = narrow(applyFilt(waiting())); ws.hidden = !W.length; $("#open-wait-n").textContent = W.length; $("#open-wait").innerHTML = W.length ? tipList(W, "", false, true) : ""; })();
+        (function () { var ws = $("#open-wait-sec"); if (!ws) return; var W = narrow(applyFilt(waiting())); ws.hidden = !W.length; $("#open-wait-n").textContent = W.length; $("#open-wait").innerHTML = W.length ? tipList(W, "", false, false) : ""; /* Owner 12 Dec 17:18: no "What the price says" bar on Open (between legs) - upcoming only */ })();
       };
       if (location.hash === "#nap") filt.tier = "nap";
       filterBar($("#tip-filters"), draw); draw();
