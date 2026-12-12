@@ -358,9 +358,9 @@
   function tierWord(t) { var w = t.tier === "pro" ? "Pro" : "Free"; return t.meister === "cruncher" ? "NCM " + w : t.meister === "ncmr" ? "NCMR " + w : t.meister === "ncmp" ? "NCMP " + w : t.meister === "combo" ? "DM " + w : w; }
   function tierPills(t) {
     var h = '<span class="tier ' + t.tier + (t.meister === "cruncher" ? " ncm" : t.meister === "ncmr" ? " ncmr" : t.meister === "ncmp" ? " ncmp" : t.meister === "combo" ? " combo" : "") + '">' + miniShield() + tierWord(t) + "</span>";
-    if (t.nap) h += ' <span class="tier nap">' + miniShield() + "NAP</span>";
+    if (false && t.nap) h += ' <span class="tier nap">' + miniShield() + "NAP</span>";
     if (t.botd) h += ' <span class="tier botd" title="Bet of the Day: our pick of the day, staked at 2 points">' + miniShield() + "Bet of the Day</span>"; /* Owner 5 Dec 15:22 */
-    if (t.humanNap) h += ' <span class="tier hnap">' + miniShield() + "NAP \u00b7 TOM</span>";
+    if (false && t.humanNap) h += ' <span class="tier hnap">' + miniShield() + "NAP \u00b7 TOM</span>";
     if (false && isPremium(t)) h += ' <span class="tier premium" title="A Premium League tip: top European leagues, UEFA cups and international tournaments">' + miniShield() + "Premium League</span>"; /* Owner 20 Nov 20:14: Premium League tag, own colour, added on top of every other tag */ /* Owner 19 Nov 10:51: The Original Meister's own NAP, own label and colour */
     if (t.value) h += ' <span class="tier value">' + miniShield() + "Best Value</span>";
     if (t.special) h += ' <span class="tier special">' + miniShield() + "Meister Special</span>";
@@ -370,8 +370,8 @@
   }
   function extraTags(t) {
     var h = "";
-    if (t.nap) h += '<span class="mini-tag nap">NAP</span>';
-    if (t.humanNap) h += '<span class="mini-tag hnap" title="The Original Meister\u2019s own NAP of the day: picked by The Original Meister, no AI input; stats added after publication">NAP \u00b7 TOM</span>';
+    if (false && t.nap) h += '<span class="mini-tag nap">NAP</span>';
+    if (false && t.humanNap) h += '<span class="mini-tag hnap" title="The Original Meister\u2019s own NAP of the day: picked by The Original Meister, no AI input; stats added after publication">NAP \u00b7 TOM</span>';
     if (false && isPremium(t)) h += '<span class="mini-tag premium" title="Premium League: top European leagues, UEFA cups and international tournaments">Premium League</span>';
     /* Owner 20 Nov 17:45: TOM is TOM, no separate Human tag (AHT, the AI Hybrid TOM, is retired) */
     if (t.value) h += '<span class="mini-tag value">Best Value</span>';
@@ -435,7 +435,7 @@
   }
   function locked(t) { return t.tier === "pro" && t.result === "open" && !isRemoved(t) && !hasAccess(t.meister); }
   function shareText(t) {
-    var base = locked(t) ? "New BetMeisters Pro tip: " + t.event : (t.nap ? "BetMeisters NAP: " : "BetMeisters tip: ") + (t.cloth ? "No. " + t.cloth + " " : "") + t.selection + " (" + t.event + ") @ " + fmtOdds(t.price);
+    var base = locked(t) ? "New BetMeisters Pro tip: " + t.event : "BetMeisters tip: " + (t.cloth ? "No. " + t.cloth + " " : "") + t.selection + " (" + t.event + ") @ " + fmtOdds(t.price);
     return base + (SITE.url ? " " + SITE.url : "");
   }
   function shareButtons(text, light) {
@@ -593,7 +593,6 @@
       '<div class="score-grid">' +
         scoreCard("NCM Free", lab(isNF), { tier: "free", color: NCM_FREE, sub: withMM ? "With The Drift and Close Meisters" : "Without The Drift and Close Meisters" }) +
         scoreCard("NCM Pro", lab(isNP), { tier: "pro", color: NCM_PRO, sub: withMM ? "With The Drift and Close Meisters" : "Without The Drift and Close Meisters" }) +
-        scoreCard("NAP", lab(function (t) { return t.nap; }), { tier: "nap", sub: "NCM's most confident selection (the stats)" }) +
         scoreCard("Best Value", lab(function (t) { return t.value; }), { tier: "value", sub: withMM ? "With The Drift and Close Meisters" : "Without The Drift and Close Meisters" }) +
         scoreCard("Meister Special", lab(function (t) { return t.special; }), { tier: "special", sub: "Highest edge, from any Meister" }) +
       "</div>" +
@@ -1433,7 +1432,7 @@
           '<line x1="' + P + '" x2="' + (W - P) + '" y1="' + Y(0) + '" y2="' + Y(0) + '" stroke="currentColor" stroke-opacity=".25" stroke-dasharray="4 4"/>' + path(a, TIER_COLOR.nap) + path(b, TIER_COLOR.hnap) + "</svg>";
         var chart = '<section class="score napvnap" style="grid-column:span 2;--sc:' + TIER_COLOR.hnap + '"><div class="score-top"><div class="score-title"><h3 class="score-name long">NCM NAP v TOM NAP</h3><p class="score-sub">Running points, each NAP at 1.5 pt, in settled order: the stats against TOM\u2019s pick</p></div><span class="score-mark hnap" aria-hidden="true"></span></div>' +
           '<div style="padding:8px 16px 14px">' + svg + '<p style="margin-top:8px;font-size:14px;color:#4A556B"><b style="color:' + TIER_COLOR.nap + '">\u25cf NAP</b> ' + a.length + " settled \u00b7 " + lastTxt(a) + ' &nbsp; <b style="color:' + TIER_COLOR.hnap + '">\u25cf NAP \u00b7 TOM</b> ' + b.length + " settled \u00b7 " + lastTxt(b) + "</p></div></section>";
-        return chart;
+        return ""; /* 12 Dec: NAP retired, chart off */
     })();
     /* Owner 25 Nov 11:51 (performance draft, window.BM_PERF2): boxes with no settled tip yet fold into one line under their group, so every group shows only real records */
     var EMP = [];
