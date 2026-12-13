@@ -67,12 +67,12 @@
         return '<a class="mh-nt" href="#next"><span class="mh-nm">' + uk(t.start) + ' UK · ' + esc(t.sport) + ' · ' + esc(t.who) + '</span><b>' + esc(t.sel) + ' <em>@ ' + Number(t.price).toFixed(2) + '</em></b><span class="mh-ne">' + esc(t.event) + (t.chance ? ' · our chance ' + Math.round(t.chance * 100) + '%' : '') + '</span></a>';
       }).join('');
     } else {
-      var T = ((window.BM && BM.TIPS) || []).filter(function (t) { return t.phase === 2 && !t.hidden && /^(won|lost|void|placed|half-won|half-lost)$/.test(t.result) && (t.meister === 'meister' || t.meister === 'cruncher' || t.meister === 'ncmr'); })
-        .sort(function (a, b) { return (b.settledAt || b.start) > (a.settledAt || a.start) ? 1 : -1; }).slice(0, 3);
+      var T = ((window.BM && BM.TIPS) || []).filter(function (t) { return t.phase === 2 && !t.hidden && /^(won|lost|void|placed|half-won|half-lost)$/.test(t.result) && (t.meister === 'meister' || t.meister === 'cruncher' || t.meister === 'ncmr' || t.meister === 'combo'); })
+        .sort(function (a, b) { return new Date(b.settledAt || b.lastStart || b.start) - new Date(a.settledAt || a.lastStart || a.start); }) /* Owner 13 Dec 08:58: last settled first, doubles included */.slice(0, 3);
       if (!T.length) return;
-      var pts = function (t) { var s = t.stake || 1, p = t.price; return t.result === 'won' ? s * (p - 1) : t.result === 'lost' ? -s : t.result === 'half-won' ? s / 2 * (p - 1) : t.result === 'half-lost' ? -s / 2 : 0; };
+      var pts = function (t) { var s = t.stake || 1, p = t.price; if (t.combo && typeof t.comboRet === 'number') return s * (t.comboRet - 1); return t.result === 'won' ? s * (p - 1) : t.result === 'lost' ? -s : t.result === 'half-won' ? s / 2 * (p - 1) : t.result === 'half-lost' ? -s / 2 : 0; };
       var sg = function (v) { return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(2); };
-      var who = { meister: 'The Original Meister', cruncher: 'Number Cruncher', ncmr: 'NCM Racing' };
+      var who = { meister: 'The Original Meister', cruncher: 'Number Cruncher', ncmr: 'NCM Racing', combo: 'Doubles Meister' };
       html = '<p class="mh-nk">Latest results</p>' + T.map(function (t) {
         var v = pts(t), w = /won/.test(t.result) ? 'Won' : /lost/.test(t.result) ? 'Lost' : t.result === 'placed' ? 'Placed' : 'Void';
         return '<div class="mh-nt"><span class="mh-nm">' + esc(t.sport) + ' · ' + esc(who[t.meister] || '') + '</span><b>' + esc(t.selection) + ' <em>@ ' + Number(t.price).toFixed(2) + '</em> <i class="ph-r ' + (v > 0 ? 'w' : v < 0 ? 'l' : '') + '">' + w + ' ' + sg(v) + '</i></b><span class="mh-ne">' + esc(t.event) + '</span></div>';

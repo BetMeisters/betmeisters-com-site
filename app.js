@@ -68,7 +68,7 @@
       tier: (Math.round(P * 100) / 100 >= 4 ? "pro" : "free") /* Owner 29 Nov 13:02: DM Free = doubles under 4.00, DM Pro = 4.00+ (confirmed) */, sport: sp, comp: L.map(function (l) { return l.comp || ""; }).join(" + "),
       selection: L.length === 2 ? "Double" : "Treble",
       market: (L.length === 2 ? "Double" : "Treble") + " (" + L.length + " legs)", betType: "Multiple", event: L.map(function (l) { return l.sel + " (" + l.event + ")"; }).join(" + "),
-      start: L[0].start, lastStart: L[L.length - 1].start, price: Math.round(P * 100) / 100, minPrice: null, prob: C, stake: a.stake || 1, bookie: "", result: res, note: a.note || "", nap: false, value: false, close: CC ? Math.round(1 / CC * 100) / 100 : null, closeChance: CC, clv: CC ? Math.round((P * CC - 1) * 10000) / 10000 : undefined });
+      start: L[0].start, lastStart: L[L.length - 1].start, settledAt: open ? undefined : L.map(function (l) { return l.settledAt || l.start; }).sort().pop() /* Owner 13 Dec 08:58: doubles settle when their last leg is settled */, price: Math.round(P * 100) / 100, minPrice: null, prob: C, stake: a.stake || 1, bookie: "", result: res, note: a.note || "", nap: false, value: false, close: CC ? Math.round(1 / CC * 100) / 100 : null, closeChance: CC, clv: CC ? Math.round((P * CC - 1) * 10000) / 10000 : undefined });
   });
   BM.COMBOS = [];
   /* Owner 1 Dec 08:54: NCM PREMIUM EVENTS (NCMP) RETIRED and taken fully off the site, the way trebles went to BM.COMBOS_TREBLES:
@@ -252,6 +252,9 @@
     o.textContent = (v >= 0 ? "Value " : "Below fair ") + pct(v, true) + (v >= 0.02 ? " \u00b7 still worth taking" : v >= -0.02 ? " \u00b7 about fair" : " \u00b7 the bookmaker keeps " + (Math.round(-v * 1000) / 10) + "p of every \u00a31");
   });
   function byStart(a, b) { return new Date(a.start) - new Date(b.start); }
+  function setT(t) { return new Date(t.settledAt || t.lastStart || t.start).getTime(); }
+  function bySettled(a, b) { return setT(a) - setT(b) || new Date(a.start) - new Date(b.start); } /* Owner 13 Dec 08:58: recent-results lists run in order of last settled */
+  function p2Done() { return p2().filter(function (t) { return t.result !== "open"; }).sort(bySettled); }
   function isRemoved(t) { return t.meister === "removed"; }
   function closeStrip() {
     var L = BM.CLOSE || [], s = stats(L);
@@ -551,7 +554,7 @@
   function isPremium(t) { if (typeof t.premium === "boolean") return t.premium; var c = t.comp || ""; if (!/football/i.test(t.sport || "") || /women|u1\d|u2\d|youth|friendl|reserve/i.test(c + " " + (t.event || ""))) return false; return PREM_DOM.test(c) || PREM_EU.test(c) || PREM_INT.test(c) || (String(t.published || "") >= "2026-11-20T10:45" && PREM_NEW.test(c)); }
   function scoreCard(name, list, opts) {
     opts = opts || {};
-    var s = stats(list), recent = list.filter(function (t) { return t.result !== "open"; }).sort(byStart).slice(-12);
+    var s = stats(list), recent = list.filter(function (t) { return t.result !== "open"; }).sort(bySettled).slice(-12);
     var head = '<span class="score-mark' + (opts.tier ? " " + opts.tier : " all") + '" aria-hidden="true">' + shield(opts.color || (opts.tier ? TIER_COLOR[opts.tier] : TIER_COLOR.pro)) + "</span>";
     var title = '<div class="score-title"><h3 class="score-name' + (name.length > 12 ? " long" : "") + '">' + esc(name) + (opts.tag ? ' <span class="score-tag" title="' + esc(opts.tagTitle || "") + '">' + esc(opts.tag) + "</span>" : "") + "</h3>" + (opts.sub ? '<p class="score-sub">' + esc(opts.sub) + "</p>" : "") + "</div>";
     if (!list.length) {
@@ -720,7 +723,7 @@
   function resultsList(list) {
     /* Owner 12 Nov 14:11-14:20: each result shows its bet type (cards open on the Results page, not here) */
     return '<ul class="res-list">' + list.map(function (t) {
-      var tm = fmtTime(t.start);
+      var tm = fmtTime(t.combo && t.lastStart ? t.lastStart : t.start); /* Owner 13 Dec 08:58: a double shows the day it settled (its last leg), as it is counted */
       return '<li><span class="res ' + t.result + '"' + resTitle(t) + '>' + resTxt(t) + "</span><div style=\"min-width:0\"><span class=\"sel\">" + selHTML(t) + '</span><span class="sub">' + esc(betType(t)) + " · " + esc(t.event) + " · " + tm.day + "</span></div>" +
         '<span class="res-tags">' + tierPills(t) + '<span class="badge ' + t.meister + '" title="' + esc(meisterById(t.meister).name) + '">' + esc(meisterById(t.meister).initials) + '</span></span><span class="num pts ' + cls(profit(t)) + '">' + pts(profit(t)) + "</span></li>";
     }).join("") + "</ul>";
@@ -1914,10 +1917,10 @@
       var c = upcoming().length; $("#open-count").textContent = "All " + c + " open tips";
       inPlaySection($("#in-play-sec"), $("#in-play"), $("#in-play-n"), 3);
       todayStrip($("#today-strip"));
-      $("#latest-list").innerHTML = resultsList(p2Set().filter(function (t) { return !isRetired(t); }).slice(-6).reverse());
+      $("#latest-list").innerHTML = resultsList(p2Done().filter(function (t) { return !isRetired(t); }).slice(-6).reverse());
       /* Owner 9 Nov 08:27: small boxes under Last six, measuring only those six tips (form and activity) */
       (function () {
-        var L6 = p2Set().filter(function (t) { return !isRetired(t); }).slice(-6), tot = 0;
+        var L6 = p2Done().filter(function (t) { return !isRetired(t); }).slice(-6), tot = 0;
         L6.forEach(function (t) { tot += profit(t); });
         var n = function (f) { return L6.filter(f).length; };
         var w = n(function (t) { return /won|placed/.test(t.result); }), l = n(function (t) { return /lost/.test(t.result); });
@@ -1948,7 +1951,7 @@
       feedNews($("#news-block"));
       feedReviews($("#review-cards"));
       if (window.BM_HOME2) (function () { /* Owner 25 Nov 11:42: form strip of the last 30 settled tips under Last six (fills the panel, shows the losers too) */
-        var L = p2Set().slice(-30), tot = 0, w = 0, l = 0; L.forEach(function (t) { tot += profit(t); if (/won|placed/.test(t.result)) w++; else if (/lost/.test(t.result)) l++; });
+        var L = p2Done().slice(-30), tot = 0, w = 0, l = 0; L.forEach(function (t) { tot += profit(t); if (/won|placed/.test(t.result)) w++; else if (/lost/.test(t.result)) l++; });
         $("#latest-list").insertAdjacentHTML("beforeend", '<div class="form30"><p class="mve-ck">Form, last 30 settled tips <span>oldest → newest</span></p><div class="f30">' + L.map(function (t) { var r = /won|placed/.test(t.result) ? "w" : /lost/.test(t.result) ? "l" : "v"; return '<i class="' + r + '" title="' + esc(t.selection + " · " + MCODE[t.meister] + " · " + pts(profit(t))) + '" style="--mc:' + ((MPF[t.meister] || [])[t.tier === "pro" ? 0 : 1] || MCOLOR[t.meister]) + '"></i>'; }).join("") + '</div><p class="f30-sum">' + w + " won · " + l + ' lost · <b class="pts ' + cls(tot) + '">' + pts(tot) + "</b> pts · the lower band is the Meister, dark for Pro and light for Free</p><p class='f30-key'>" + [["NCM", "cruncher"], ["DM", "combo"]].map(function (k) { return '<span><i style="background:' + MPF[k[1]][0] + '"></i><i style="background:' + MPF[k[1]][1] + '"></i>' + k[0] + ' Pro / Free</span>'; }).join("") + "</p></div>");
       })();
       if (window.BM_HOME2) { newsHome2($("#news-block")); reviewsHome2($("#review-cards")); proofStrip($("#proof")); meistersGlance($("#glance"), $("#glance-chart")); freeVPro($("#fvp")); madeVExpected($("#mve")); }
@@ -2030,7 +2033,7 @@
         var old = stats(TIPS.filter(function (t) { return t.meister === m.id && !isP2(t); }));
         var nextUp = mine.filter(function (t) { return t.result === "open" && new Date(t.start) > Date.now(); }).sort(byStart);
         var inPlay = mine.filter(function (t) { return t.result === "open" && new Date(t.start) <= Date.now(); }).sort(byStart);
-        var recent = mine.filter(function (t) { return t.result !== "open"; }).sort(byStart).reverse();
+        var recent = mine.filter(function (t) { return t.result !== "open"; }).sort(bySettled).reverse();
         var lead = function (t) { return typeof t.leadMin === "number" ? t.leadMin : (new Date(t.start) - new Date(t.published)) / 60000; };
         /* Owner 20 Nov 18:48: every Meister page uses the same order as the Performance page: NAP first (the most premium tip), then the other specials,
            Premium Leagues, the Pro / Free tiers, then each sport (or, for NCMR, the publish-time boxes). Only the Meister's live record is used. */
