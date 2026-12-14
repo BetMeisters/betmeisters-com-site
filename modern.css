@@ -638,3 +638,49 @@ a.sec-tag.sec-link:hover { text-decoration: underline; }
 }
 @media (min-width:761px){.ts2-h{white-space:nowrap}.ts2-m{align-self:stretch}}
 @media (min-width:761px){.ts2-m{gap:18px}.ts2-m .ts2-c{gap:18px}.ts2-n b{font-size:26px}}
+/* Owner 14 Dec 12:43: phone homepage toward half - compact glance, results and footer (phone only) */
+@media (max-width:760px){
+  body[data-page="home"] .gl-note{display:none}
+  body[data-page="home"] #latest-list .form30{display:none}
+  body[data-page="home"] section[aria-labelledby="h-honest"] .mve-link,body[data-page="home"] section[aria-labelledby="h-honest"] > p:last-child{display:none}
+  footer .foot-grid{grid-template-columns:1fr 1fr !important;gap:18px 16px !important}
+  footer .foot-grid > div:first-child{grid-column:1 / -1}
+  footer .foot-grid > div:first-child > p:not(.foot-contact){display:none}
+  footer .foot-grid h4{font-size:15px;margin-bottom:6px}
+  footer .foot-grid ul li{margin:2px 0;font-size:14px}
+  footer .foot-grid > div:last-child ul{display:flex;flex-wrap:wrap;gap:2px 12px}
+  footer .foot-grid > div:last-child{grid-column:1 / -1}
+  footer .rg-box{padding:14px !important}
+  footer .rg-box p{font-size:13px !important;line-height:1.45 !important}
+}
+@media (max-width:760px){
+  footer .foot-grid > div:not(:first-child){grid-column:auto !important}
+  footer .foot-grid > div:last-child{grid-column:1 / -1 !important}
+  footer .foot-grid ul li,footer .foot-grid ul li a{padding-top:2px !important;padding-bottom:2px !important;line-height:1.35 !important;min-height:0 !important}
+  footer .foot-grid ul{margin:0 !important}
+  footer .foot-grid > div:last-child ul li{margin:0 !important}
+}
+/* Owner 14 Dec 12:44: Today's card on phones - totals on one row, the two Meisters side by side */
+@media (max-width:760px){
+  .today-strip.ts2{display:grid !important;grid-template-columns:1fr 1fr !important;gap:12px 10px !important;padding:14px !important}
+  .today-strip.ts2 > div:first-child{grid-column:1 !important;grid-row:1 !important}
+  .today-strip.ts2 > div:last-child{grid-column:2 !important;grid-row:1 !important;text-align:right !important;margin:0 !important}
+  .today-strip.ts2 .ts-big{font-size:26px !important}
+  .today-strip.ts2 .hl-sub{font-size:12.5px !important}
+  .today-strip.ts2 > .ts2-m{grid-row:2 !important;flex-direction:column !important;align-items:flex-start !important;gap:8px !important;padding:10px 12px !important;min-width:0 !important}
+  .ts2-h{font-size:14px !important;gap:6px !important;white-space:nowrap}
+  .ts2-h .badge{width:20px !important;height:20px !important;font-size:9px !important}
+  .ts2-m .ts2-c{gap:12px !important}
+  .ts2-n{gap:5px !important}
+  .ts2-n b{font-size:22px !important}
+  .ts2-n .tier{font-size:9.5px !important;padding:2px 7px !important}
+}
+@media (max-width:760px){.ts2-h .badge{display:none !important}.ts2-h{font-size:13.5px !important}.today-strip.ts2 > .ts2-m{padding:10px 11px !important}}
+@media (max-width:760px){.ts2-h .ts2-b{display:none !important}}
+@media (max-width:760px){:root body .ts2-h .ts2-b.badge.combo,:root body .ts2-h .ts2-b{display:none !important}}
+/* Owner 14 Dec 12:43: Performance on phones - sport charts swipe sideways instead of stacking */
+@media (max-width:760px){
+  #sections-chart .sm-grid{display:flex !important;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;padding-bottom:8px;-webkit-overflow-scrolling:touch}
+  #sections-chart .sm-grid > *{flex:0 0 86%;scroll-snap-align:start;min-width:0}
+  section[aria-labelledby="h-charts"] .panel-sub::after{content:" Swipe for each sport.";font-weight:700}
+}
