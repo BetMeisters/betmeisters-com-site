@@ -560,3 +560,45 @@ a.sec-tag.sec-link:hover { text-decoration: underline; }
   .who-box .who-in{padding:18px}
 }
 @media (max-width:760px){body[data-page="home"] .who-box{order:9}body[data-page="home"] .from-news{order:8}}
+/* Owner 14 Dec 12:25: How it works box - latest results fill the gap */
+.pf-how{display:flex;flex-direction:column}
+.pf-how .pf-lr{margin:4px 0 16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.10)}
+.pf-lr-l{list-style:none;margin:8px 0 10px;padding:0;display:grid;gap:6px}
+.pf-lr-l li{display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:center;font-size:14px;color:#DCE4F5}
+.pf-lr-r{font-size:11px;font-weight:800;letter-spacing:.05em;text-align:center;border-radius:6px;padding:3px 0}
+.pf-lr-l li.w .pf-lr-r{background:rgba(46,204,113,.18);color:#5FE39A}
+.pf-lr-l li.l .pf-lr-r{background:rgba(255,99,99,.16);color:#FF8A8A}
+.pf-lr-l li.v .pf-lr-r{background:rgba(255,255,255,.10);color:#B9C5DE}
+.pf-lr-s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pf-lr-p{font-weight:700;font-variant-numeric:tabular-nums}
+.pf-lr-l li.w .pf-lr-p{color:#5FE39A}.pf-lr-l li.l .pf-lr-p{color:#FF8A8A}
+.pf-lr-w{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:#B9C5DE}
+.pf-lr-w b.g{color:#5FE39A}.pf-lr-w b.r{color:#FF8A8A}
+.pf-lr-a{display:inline-block;margin-top:10px;font-size:15px}
+.pf-how > .pf-all:last-child{margin-top:auto}
+.pf-how .pf-links{margin:auto 0 0;display:flex;gap:22px;flex-wrap:wrap}
+/* Owner 14 Dec 12:26: Today's card - one compact card per Meister, nothing stretched */
+.today-strip.ts2{display:flex !important;flex-wrap:wrap;align-items:center;gap:16px 28px !important;grid-template-columns:none !important}
+.today-strip.ts2 > div:first-child,.today-strip.ts2 > div:last-child{grid-row:auto !important;grid-column:auto !important;margin:0 !important;padding:0 !important}
+.today-strip.ts2 > div:last-child{margin-left:auto !important;text-align:right}
+.ts2-m{display:flex;flex-direction:column;gap:8px;min-width:230px;padding:12px 16px;border-radius:14px;background:var(--paper-2,#F3F5FA);border:1px solid var(--line,#E3E8F2);text-decoration:none;color:inherit;transition:border-color .15s}
+.ts2-m:hover{border-color:#B9C5DE}
+.ts2-h{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;color:#0B1A3A}
+.ts2-h .badge{width:24px;height:24px;font-size:10px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%}
+.ts2-c{display:flex;gap:18px}
+.ts2-n{display:flex;align-items:center;gap:8px}
+.ts2-n b{font-family:var(--f-display);font-size:30px;line-height:1;color:#0B1A3A;min-width:18px}
+.ts2-n .tier{font-size:11px;padding:3px 9px}
+@media (max-width:760px){.today-strip.ts2{gap:12px !important}.ts2-m{flex:1 1 100%;min-width:0;flex-direction:row;justify-content:space-between;align-items:center}.today-strip.ts2 > div:last-child{margin-left:0 !important;text-align:left}}
+/* Owner 14 Dec 12:27: lead story fills its box - bigger headline, full summary, gold button pinned to the bottom */
+@media (min-width:901px){
+  .nh-leads,.nh-leads .nh-lead{height:100%}
+  .nh-leads .nh-lead{padding:30px 32px;gap:10px;background:radial-gradient(120% 90% at 100% 100%,rgba(255,198,41,.14) 0%,rgba(255,198,41,0) 55%),linear-gradient(135deg,var(--navy) 0%,var(--navy-2) 100%)}
+  .nh-leads .nh-lead b{font-size:clamp(26px,2.6vw,36px);line-height:1.12}
+  .nh-leads .nh-dek{-webkit-line-clamp:6;font-size:18px;line-height:1.55}
+  .nh-leads .nh-go{margin-top:auto;align-self:flex-start;background:#FFC629;color:#14130F !important;padding:11px 20px;border-radius:12px;font-weight:800}
+}
+/* today's card pills: natural width */
+.ts2-n .tier{width:auto !important;flex:0 0 auto}
+@media (max-width:760px){.ts2-m{flex-direction:column !important;align-items:flex-start !important}.ts2-c{gap:22px}}
+.ts2-n .tier{min-width:0 !important;padding:3px 10px !important}

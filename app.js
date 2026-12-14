@@ -1613,7 +1613,15 @@
         '<li><b>We price every game</b><span>Our chance comes from the sharp betting market with the bookmaker margin removed.</span></li>' +
         '<li><b>We tip only where the price is bigger</b><span>Every tip goes out before the start with its price, our chance and the stake.</span></li>' +
         '<li><b>Every result stays on the record</b><span>Winners and losers, settled from two sources and never edited.</span></li>' +
-      '</ol><a class="pf-all" href="/meisters">How the Meisters work →</a></div>' + "</div>";
+      '</ol>' + (function () { /* Owner 14 Dec 12:25: fill the How it works gap - latest results, computed live from the record */
+        var D = p2Done().slice(-6).reverse(), tot = 0; if (!D.length) return "";
+        D.forEach(function (t) { tot += profit(t); });
+        var w = weekStats(p2Set()), cur = ukWeek(new Date().toISOString()), tw = 0, tn = 0;
+        p2Set().forEach(function (t) { if (t.result === "open" || t.result === "void") return; if (ukWeek(t.combo && t.lastStart ? t.lastStart : t.start) === cur) { tw += profit(t); tn++; } });
+        var sg = function (v) { return (v > 0 ? "+" : v < 0 ? "\u2212" : "") + Math.abs(v).toFixed(2); };
+        return '<div class="pf-lr"><p class="pf-nk">Latest results</p><ul class="pf-lr-l">' + D.map(function (t) { var pl = profit(t), c = pl > 0 ? "w" : pl < 0 ? "l" : "v"; return '<li class="' + c + '"><span class="pf-lr-r">' + (c === "w" ? "WON" : c === "l" ? "LOST" : "VOID") + '</span><span class="pf-lr-s">' + esc(t.combo ? "Double" : (t.selection || t.sel || "")) + '</span><span class="pf-lr-p">' + sg(pl) + '</span></li>'; }).join("") + '</ul>' +
+          '<div class="pf-lr-w"><span>Last 6: <b class="' + (tot >= 0 ? "g" : "r") + '">' + sg(tot) + ' pts</b></span>' + (w.last != null ? '<span>Last week: <b class="' + (w.last >= 0 ? "g" : "r") + '">' + sg(w.last) + ' pts</b></span>' : '') + (tn ? '<span>This week: <b class="' + (tw >= 0 ? "g" : "r") + '">' + sg(tw) + ' pts</b></span>' : '') + '</div></div>';
+      })() + '<p class="pf-links"><a class="pf-all" href="/results">All results →</a><a class="pf-all" href="/meisters">How the Meisters work →</a></p></div>' + "</div>";
   }
   /* Owner 29 Nov 13:55: Free v Pro explained on the homepage (Pro goes members-only on 1 Jan 2027) */
   function freeVPro(el) {
@@ -1766,11 +1774,12 @@
     var today = dayKey(new Date().toISOString()), L = p2().filter(function (t) { return dayKey(tDay(t)) === today && !isRetired(t); }); /* retired FMM not on today's card */ /* Owner 12 Nov 15:14: every number here is TODAY'S EVENTS (games starting today, Kampala), never when the tip was published */
     if (!L.length) { el.innerHTML = ""; return; }
     var s = stats(L), c = function (f) { return L.filter(f).length; };
-    el.innerHTML = '<div class="today-strip"><div><p class="hl-label">Today\'s card</p><p class="ts-big">' + L.length + ' tips</p><p class="hl-sub">UK day \u00b7 ' + c(function (t) { return t.result === "open" && new Date(t.start) > Date.now(); }) + ' to start</p></div>' +
+    el.innerHTML = '<div class="today-strip ts2"><div><p class="hl-label">Today\'s card</p><p class="ts-big">' + L.length + ' tips</p><p class="hl-sub">UK day \u00b7 ' + c(function (t) { return t.result === "open" && new Date(t.start) > Date.now(); }) + ' to start</p></div>' +
       /* Owner 25 Nov 11:10: six boxes, each headed by the exact tier pill used on the tips, showing where today's card comes from */
-      [["Number Cruncher Free", "free", " ncm", function (t) { return t.meister === "cruncher" && t.tier !== "pro"; }], ["Number Cruncher Pro", "pro", " ncm", function (t) { return t.meister === "cruncher" && t.tier === "pro"; }],
- /* Owner 29 Nov 13:06: a Free and a Pro box for every Meister */ ["Doubles Free", "free", " combo", function (t) { return t.meister === "combo" && t.tier !== "pro"; }], ["Doubles Pro", "pro", " combo", function (t) { return t.meister === "combo" && t.tier === "pro"; }]].map(function (b) {
-        return '<div class="ts-m"><p class="hl-label ts-mlab"><span class="tier ' + b[1] + b[2] + '">' + miniShield() + b[0] + '</span></p><p class="ts-big">' + c(b[3]) + "</p></div>"; }).join("") +
+      /* Owner 14 Dec 12:26: one compact card per Meister (Free and Pro counts side by side) instead of four stretched boxes */
+      [["Number Cruncher", " ncm", "cruncher", "NC"], ["Doubles Meister", " combo", "combo", "DM"]].map(function (m) {
+        var f = c(function (t) { return t.meister === m[2] && t.tier !== "pro"; }), pr = c(function (t) { return t.meister === m[2] && t.tier === "pro"; });
+        return '<a class="ts2-m" href="/tips"><span class="ts2-h"><span class="badge ' + m[2] + '">' + m[3] + '</span>' + m[0] + '</span><span class="ts2-c"><span class="ts2-n"><b>' + f + '</b><span class="tier free' + m[1] + '">Free</span></span><span class="ts2-n"><b>' + pr + '</b><span class="tier pro' + m[1] + '">Pro</span></span></span></a>'; }).join("") +
       /* Owner 22 Nov 13:51: shorter strip wording (no repeated 'today', voids shown) */
       /* Owner 20 Nov 11:06: NAP / Specials box removed (it only spaced the bar); with NCMR the bar is 8 boxes on one line */
       /* Owner 9 Nov 16:42: same boundary as the Daily Record (games played today, Kampala), so the two always match */
