@@ -684,3 +684,25 @@ a.sec-tag.sec-link:hover { text-decoration: underline; }
   #sections-chart .sm-grid > *{flex:0 0 86%;scroll-snap-align:start;min-width:0}
   section[aria-labelledby="h-charts"] .panel-sub::after{content:" Swipe for each sport.";font-weight:700}
 }
+/* Owner 14 Dec 13:23: Performance on phones cut down like the homepage - numbers and charts stay, long explanations go (desktop unchanged) */
+@media (max-width:760px){
+  body[data-page="performance"] .gl-note,
+  body[data-page="performance"] .rec-key,
+  body[data-page="performance"] .panel-sub,
+  body[data-page="performance"] .pf2-mve > p,
+  body[data-page="performance"] .pf2-mve .mve-txt,
+  body[data-page="performance"] #pf-clv > p,
+  body[data-page="performance"] #pf-clv details,
+  body[data-page="performance"] #pf-clv .hl-grid > *:nth-child(n+2),
+  body[data-page="performance"] section[aria-labelledby="h-pvf"] .panel > p,
+  body[data-page="performance"] section[aria-labelledby="h-pvf"] > p{display:none !important}
+  body[data-page="performance"] #pf-clv .hl-grid{grid-template-columns:1fr !important}
+  body[data-page="performance"] .pf2-about ul{font-size:14px;line-height:1.45}
+  body[data-page="performance"] .pf2-about li{margin:4px 0}
+  body[data-page="performance"] main > section{margin-bottom:26px}
+}
+@media (max-width:760px){
+  body[data-page="performance"] .pf2-mve table,body[data-page="performance"] .pf2-mve .table-box{display:none !important}
+  body[data-page="performance"] section[aria-labelledby="h-mrec"],
+  body[data-page="performance"] section[aria-labelledby="h-stat"]{display:none !important}
+}
