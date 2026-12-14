@@ -555,7 +555,6 @@ a.sec-tag.sec-link:hover { text-decoration: underline; }
   #news-block .nh-dek,#news-block .nh-idek{display:none}
   #news-block .nh-list .nh-item:nth-child(n+3){display:none}
   #latest-list .res-list li:nth-child(n+5){display:none}
-  .who-box .who-pts{display:none}
   .who-box .sec-title{font-size:24px}
   .who-box .who-in{padding:18px}
 }
@@ -624,3 +623,18 @@ a.sec-tag.sec-link:hover { text-decoration: underline; }
   .pf-l .pf-stats > *{padding-top:16px !important;padding-bottom:16px !important}
   .pf-l .pf-founders{margin-bottom:0 !important}
 }
+/* Owner 14 Dec 12:36: Today's card - Meister cards share the full width, no empty space */
+@media (min-width:761px){
+  .today-strip.ts2{flex-wrap:nowrap}
+  .today-strip.ts2 > .ts2-m{flex:1 1 0;min-width:0}
+  .ts2-m .ts2-c{gap:0;justify-content:space-between;max-width:320px}
+  .ts2-m .ts2-n{gap:10px}
+  .today-strip.ts2 > div:last-child{margin-left:0 !important;flex:0 0 auto}
+}
+@media (min-width:761px){
+  .ts2-m{flex-direction:row !important;align-items:center;justify-content:space-between;padding:16px 20px}
+  .ts2-m .ts2-c{gap:24px;max-width:none;justify-content:flex-end}
+  .ts2-h{font-size:16px}
+}
+@media (min-width:761px){.ts2-h{white-space:nowrap}.ts2-m{align-self:stretch}}
+@media (min-width:761px){.ts2-m{gap:18px}.ts2-m .ts2-c{gap:18px}.ts2-n b{font-size:26px}}
