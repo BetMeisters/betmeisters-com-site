@@ -602,3 +602,14 @@ a.sec-tag.sec-link:hover { text-decoration: underline; }
 .ts2-n .tier{width:auto !important;flex:0 0 auto}
 @media (max-width:760px){.ts2-m{flex-direction:column !important;align-items:flex-start !important}.ts2-c{gap:22px}}
 .ts2-n .tier{min-width:0 !important;padding:3px 10px !important}
+/* Owner 14 Dec 12:30: squeeze How it works - smaller steps, same 52px column as the result pills so everything lines up */
+@media (min-width:761px){
+  .pf-how .pf-steps{gap:9px;margin:8px 0 12px}
+  .pf-how .pf-steps li{grid-template-columns:52px 1fr;column-gap:10px;row-gap:0}
+  .pf-how .pf-steps li::before{width:24px;height:24px;font-size:12.5px;justify-self:center;margin-top:1px}
+  .pf-how .pf-steps b{font-size:15px;line-height:1.3}
+  .pf-how .pf-steps span{font-size:13px;line-height:1.4}
+  .pf-how .pf-lr{margin:2px 0 12px;padding-top:12px}
+  .pf-lr-l{gap:5px;margin:6px 0 8px}
+  .pf-how .pf-links{margin-top:auto}
+}
