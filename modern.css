@@ -613,3 +613,14 @@ a.sec-tag.sec-link:hover { text-decoration: underline; }
   .pf-lr-l{gap:5px;margin:6px 0 8px}
   .pf-how .pf-links{margin-top:auto}
 }
+/* Owner 14 Dec 12:34: left side of the hero fills the same height as the How it works box (top and bottom aligned) */
+@media (min-width:901px){
+  .pf-in{align-items:stretch !important}
+  .pf-l{display:flex;flex-direction:column;justify-content:flex-start;padding:0 !important;margin:0 !important}
+  .pf-l h1{margin-top:0 !important}
+  .pf-l .pf-next{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;padding:20px 24px;margin:16px 0 14px}
+  .pf-l .pf-next b{font-size:26px}
+  .pf-l .pf-next .pf-nx-e{font-size:16px}
+  .pf-l .pf-stats > *{padding-top:16px !important;padding-bottom:16px !important}
+  .pf-l .pf-founders{margin-bottom:0 !important}
+}
