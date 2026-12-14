@@ -372,6 +372,12 @@ a.go-com{display:inline-block;margin-top:6px;padding:13px 22px;border-radius:6px
 .nf button{margin-top:6px;padding:13px 26px;border:0;border-radius:6px;background:#FFC629;color:#14130F;font:700 17px Barlow,Arial,sans-serif;cursor:pointer}
 .nf .fine{font-size:13px;color:#6b6656;margin:10px 0 0}
 
+/* Owner 14 Dec: one clear next step at the end of every article */
+.bm-cta-end{margin:26px 0 8px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.bm-cta-end .bm-gold{display:inline-block;background:#FFC629;color:#14130F;font-weight:800;padding:13px 22px;border-radius:12px;text-decoration:none;font-size:17px}
+.bm-cta-end .bm-gold:hover{filter:brightness(1.05)}
+.bm-cta-end .bm-x{font-weight:700;color:#1A4BA8;text-decoration:underline}
+
 #cc{position:fixed;left:12px;right:12px;bottom:12px;z-index:99;max-width:640px;margin:0 auto;background:#0B1A3A;color:#EAF0FB;border:1px solid #2A4478;border-radius:10px;padding:14px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;font:500 15px/1.45 Barlow,Arial,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.35)}
 #cc p{margin:0;flex:1 1 280px}#cc a{color:#FFC629}#cc div{display:flex;gap:8px}
 #cc button{font:700 14px Barlow,Arial,sans-serif;border-radius:6px;padding:9px 16px;cursor:pointer;border:1px solid #FFC629}

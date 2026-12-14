@@ -531,3 +531,32 @@ a.sec-tag.sec-link:hover { text-decoration: underline; }
 /* Owner 12 Dec: two Meisters (racing retired) - the two Meister columns evenly spaced and centred between the tip count and 'Today so far' */
 @media (min-width: 701px) { .today-strip > .ts-m { justify-content: center; } }
 @media (min-width: 701px) and (max-width: 1180px) { .today-strip { grid-template-columns: max-content repeat(2, minmax(0, 1fr)) max-content !important; } .today-strip > div:first-child, .today-strip > div:last-child { grid-column: auto !important; } }
+/* Owner 14 Dec 11:54 UX pass: next tip in the hero, trust box, info marks, shorter phone homepage */
+.pf-next{display:block;margin:14px 0 16px;padding:14px 16px;border-radius:14px;background:rgba(255,198,41,.10);border:1px solid rgba(255,198,41,.45);color:#fff;text-decoration:none}
+.pf-next:hover{background:rgba(255,198,41,.16)}
+.pf-next .pf-nx-k{display:block;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:#FFC629;font-weight:800}
+.pf-next b{display:block;font-size:20px;margin:4px 0 2px;line-height:1.25}
+.pf-next b em{font-style:normal;color:#FFC629}
+.pf-next .pf-nx-e{display:block;font-size:14px;color:#DCE4F5}
+.pf-next .pf-nx-f{display:block;font-size:13px;color:#A9B8D6;margin-top:6px}
+.gl-i{font-style:normal;font-size:11px;opacity:.7;cursor:help}
+.who-box .who-in{padding:24px}
+.who-box p{max-width:760px}
+.who-pts{margin:10px 0 14px;padding-left:18px}
+.who-pts li{margin:4px 0}
+@media (max-width:760px){
+  .pf .pf-how{display:none}
+  .pf .pf-stats{gap:8px}
+  .gl-chart-panel{display:none}
+  .page-head h1{margin-bottom:6px}
+}
+/* Owner 14 Dec item 6: shorter phone homepage - one lead guide + 2 headlines, last four results, compact trust box */
+@media (max-width:760px){
+  #news-block .nh-dek,#news-block .nh-idek{display:none}
+  #news-block .nh-list .nh-item:nth-child(n+3){display:none}
+  #latest-list .res-list li:nth-child(n+5){display:none}
+  .who-box .who-pts{display:none}
+  .who-box .sec-title{font-size:24px}
+  .who-box .who-in{padding:18px}
+}
+@media (max-width:760px){body[data-page="home"] .who-box{order:9}body[data-page="home"] .from-news{order:8}}
