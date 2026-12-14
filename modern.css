@@ -706,3 +706,7 @@ a.sec-tag.sec-link:hover { text-decoration: underline; }
   body[data-page="performance"] section[aria-labelledby="h-mrec"],
   body[data-page="performance"] section[aria-labelledby="h-stat"]{display:none !important}
 }
+.pf-live{border-color:rgba(110,231,160,.55);background:rgba(110,231,160,.08)}
+.pf-live .pf-nx-k{color:#6EE7A0}
+.pf-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#6EE7A0;margin-right:7px;vertical-align:1px;animation:pfp 1.6s infinite}
+@keyframes pfp{0%,100%{opacity:1}50%{opacity:.3}}
