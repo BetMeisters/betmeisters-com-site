@@ -710,3 +710,7 @@ a.sec-tag.sec-link:hover { text-decoration: underline; }
 .pf-live .pf-nx-k{color:#6EE7A0}
 .pf-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#6EE7A0;margin-right:7px;vertical-align:1px;animation:pfp 1.6s infinite}
 @keyframes pfp{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* 15 Dec (Owner 16:21): phones show 4 results, so the heading says Last four there */
+.l4{display:none}
+@media (max-width:760px){.l6{display:none}.l4{display:inline}}
