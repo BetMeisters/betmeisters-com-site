@@ -65,7 +65,7 @@
     var CC = L.every(function (l) { return typeof l.closeChance === "number" && l.closeChance > 0; }) ? L.reduce(function (m, l) { return m * l.closeChance; }, 1) : null;
     var sports = {}; L.forEach(function (l) { sports[l.sport || "Football"] = 1; }); var sp = Object.keys(sports).length === 1 ? Object.keys(sports)[0] : "Multiple sports";
     BM.TIPS.push({ id: a.id, published: a.publishedAt || a.published || L[0].start, meister: "combo", phase: 2, combo: true, legs: L, comboRet: lost ? 0 : f,
-      tier: (Math.round(P * 100) / 100 >= 4 ? "pro" : "free") /* Owner 29 Nov 13:02: DM Free = doubles under 4.00, DM Pro = 4.00+ (confirmed) */, sport: sp, comp: L.map(function (l) { return l.comp || ""; }).join(" + "),
+      tier: (Math.round(P * 100) / 100 >= 3.5 ? "pro" : "free") /* Owner 17 Dec 15:59: DM Free = doubles under 3.50, DM Pro = 3.50+ */, sport: sp, comp: L.map(function (l) { return l.comp || ""; }).join(" + "),
       selection: L.length === 2 ? "Double" : "Treble",
       market: (L.length === 2 ? "Double" : "Treble") + " (" + L.length + " legs)", betType: "Multiple", event: L.map(function (l) { return l.sel + " (" + l.event + ")"; }).join(" + "),
       start: L[0].start, lastStart: L[L.length - 1].start, settledAt: res === "open" ? undefined : (function () { var S = L.filter(function (l) { return l.settledAt; }).map(function (l) { return l.settledAt; }); if (!S.length) S = L.map(function (l) { return l.start; }); return S.sort(function (a, b) { return new Date(a) - new Date(b); }).pop(); })() /* 15 Dec fault fix: a double lost early sorted as 'newest' by its unplayed leg's start; use the last SETTLED leg, compared as dates */ /* Owner 13 Dec 08:58: doubles settle when their last leg is settled */, price: Math.round(P * 100) / 100, minPrice: null, prob: C, stake: a.stake || 1, bookie: "", result: res, note: a.note || "", nap: false, value: false, close: CC ? Math.round(1 / CC * 100) / 100 : null, closeChance: CC, clv: CC ? Math.round((P * CC - 1) * 10000) / 10000 : undefined });
@@ -1147,7 +1147,7 @@
       '<div class="legend"><span><i style="background:var(--navy-3)"></i>Chance implied by the price</span><span><i style="background:var(--orange)"></i>Our chance (shown on live tips)</span><span><b class="edge-chip pos">+3.0%</b> <b class="edge-chip neg">−9.8%</b> Edge</span></div>' +
       '<dl class="explain"><div><dt>Implied chance</dt><dd>1 ÷ decimal price. A 2.00 price says 50%. It includes the bookmaker\'s margin, so it runs a little high.</dd></div>' +
       '<div><dt>Our chance</dt><dd>Our own estimate, written down before we look at the odds and kept for checking later.</dd></div>' +
-      '<div><dt>Edge</dt><dd>Our chance × price − 1. From 20 Nov every Number Cruncher tip has an edge of +5% to +14%, the band where our record shows real value; +14% or more is treated as a price error and not tipped. NCM Pro = prices 2.00 to 5.99, our strongest range; NCM Free = everything else, open to everyone. <a href="/article-price-first">How it works</a>.</dd></div></dl>';
+      '<div><dt>Edge</dt><dd>Our chance × price − 1. From 20 Nov every Number Cruncher tip has an edge of +5% to +14%, the band where our record shows real value; +14% or more is treated as a price error and not tipped. NCM Pro = prices 2.00 and above; NCM Free = prices under 2.00, open to everyone. <a href="/article-price-first">How it works</a>.</dd></div></dl>';
     $$("[data-dp]", el).forEach(function (sel) { sel.addEventListener("change", function () { dp[sel.getAttribute("data-dp")] = sel.value; dp.all = false; dataPanel(el); }); });
     var mb = $("[data-dp-all]", el); if (mb) mb.addEventListener("click", function () { dp.all = !dp.all; dataPanel(el); });
   }
@@ -1451,7 +1451,7 @@
       grp("NCM", MCOLOR.cruncher, "Number Cruncher Meister only", "AI-assisted: stats and maths, every sport except horse racing. Every box here is NCM tips only.") +
       '<div class="score-grid g4">' +
       meisterCard("cruncher") +
-      SC("Number Cruncher Pro", L.filter(isNP), { tier: "pro", color: NCM_PRO, sub: "Our elite tips: prices 2.00 to 5.99" }) +
+      SC("Number Cruncher Pro", L.filter(isNP), { tier: "pro", color: NCM_PRO, sub: "Our elite tips: prices 2.00 and above" }) +
       SC("Number Cruncher Free", L.filter(isNF), { tier: "free", color: NCM_FREE, sub: "Open to everyone" }) +
       /* Owner 29 Nov 13:55: sport boxes live on the Meisters page */
       endG() +
@@ -1461,8 +1461,8 @@
       grp("DM", MCOLOR.combo, "Doubles Meister only", "Doubles, every leg priced above our fair price. A separate trial from 16 November, a full Meister from 25 November; doubles only from 29 November.") +
       '<div class="score-grid g4">' +
       meisterCard("combo") +
-      SC("Doubles Pro", L.filter(function (t) { return t.meister === "combo" && t.tier === "pro"; }), { tier: "pro", color: MPF.combo[0], sub: "Doubles priced 4.00 and up" }) +
-      SC("Doubles Free", L.filter(function (t) { return t.meister === "combo" && t.tier !== "pro"; }), { tier: "free", color: MPF.combo[1], sub: "Doubles priced under 4.00" }) +
+      SC("Doubles Pro", L.filter(function (t) { return t.meister === "combo" && t.tier === "pro"; }), { tier: "pro", color: MPF.combo[0], sub: "Doubles priced 3.50 and up" }) +
+      SC("Doubles Free", L.filter(function (t) { return t.meister === "combo" && t.tier !== "pro"; }), { tier: "free", color: MPF.combo[1], sub: "Doubles priced under 3.50" }) +
       endG() +
       /* Owner 26 Nov 10:01: "From any Meister" group removed with Meister Specials */
       REC_KEY;
@@ -2085,15 +2085,15 @@
           B("Over / Under", isTot, { color: G, sub: "Goals and points over or under" }) +
           B("Last 7 days", last7, { color: G, sub: "Recent form" })
           : m.id === "combo" ?
-          B("Doubles Pro", function (t) { return t.tier === "pro"; }, { tier: "pro", color: MPF.combo[0], sub: "Doubles priced 4.00 and up" }) +
-          B("Doubles Free", function (t) { return t.tier !== "pro"; }, { tier: "free", color: MPF.combo[1], sub: "Doubles priced under 4.00" }) +
+          B("Doubles Pro", function (t) { return t.tier === "pro"; }, { tier: "pro", color: MPF.combo[0], sub: "Doubles priced 3.50 and up" }) +
+          B("Doubles Free", function (t) { return t.tier !== "pro"; }, { tier: "free", color: MPF.combo[1], sub: "Doubles priced under 3.50" }) +
           B("Both legs football", function (t) { return (t.legs || []).every(function (l) { return /football/i.test(l.sport || "Football") && !/american/i.test(l.sport || ""); }); }, { color: G, sub: "Two football legs" }) +
           B("Mixed sports", function (t) { return !(t.legs || []).every(function (l) { return /football/i.test(l.sport || "Football") && !/american/i.test(l.sport || ""); }); }, { color: G, sub: "Legs from different sports" })
           : m.id === "meister" ?
           C("NAP \u00b7 TOM", function (t) { return t.humanNap; }, { tier: "hnap", sub: "TOM's NAP, from 19 Nov" }) +
           sportCards(["R", "F", "T", "B", "U", "O", "E"])
           :
-          B("Number Cruncher Pro", isNP, { tier: "pro", color: NCM_PRO, sub: "Prices 2.00 to 5.99" }) +
+          B("Number Cruncher Pro", isNP, { tier: "pro", color: NCM_PRO, sub: "Prices 2.00 and above" }) +
           B("Number Cruncher Free", isNF, { tier: "free", color: NCM_FREE, sub: "Open to everyone" }) +
           B("Football \u00b7 NCM", function (t) { return t.sport === "Football"; }, { color: G, sub: "NCM football tips" }) +
           B("Basketball \u00b7 NCM", function (t) { return t.sport === "Basketball"; }, { color: G, sub: "Including NBA and college · from 7 Dec: NBA, EuroLeague, EuroCup and ACB only" }) +
