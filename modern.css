@@ -765,3 +765,13 @@ details.pf2-fold > summary::-webkit-details-marker { display: none; }
 details.pf2-fold > summary::after { content: " \25BE"; }
 details.pf2-fold[open] > summary::after { content: " \25B4"; }
 details.pf2-fold[open] > summary { margin-bottom: 8px; }
+/* Owner 18 Dec 13:51: desktop Today's card - headline + Today so far on top, the two Meister boxes full width underneath (the longer sub-line squeezed the boxes and pushed the Pro count out) */
+@media (min-width:761px){
+  .today-strip.ts2{display:grid !important;grid-template-columns:1fr 1fr !important;gap:16px 16px !important;align-items:start}
+  .today-strip.ts2 > div:first-child{grid-column:1 !important;grid-row:1 !important}
+  .today-strip.ts2 > div:last-child{grid-column:2 !important;grid-row:1 !important;text-align:right !important;margin:0 !important}
+  .today-strip.ts2 > .ts2-m{grid-row:2 !important;min-width:0 !important;flex:none !important}
+  .ts2-m .ts2-c{flex:0 0 auto}
+}
+@media (min-width:761px) and (max-width:960px){.ts2-m{flex-direction:column !important;align-items:flex-start !important;gap:10px !important}}
+@media (max-width:380px){.ts2-m .ts2-c{gap:8px !important}.ts2-n{gap:4px !important}.ts2-n .tier{padding:2px 5px !important}.today-strip.ts2 > .ts2-m{padding:10px 8px !important}}
