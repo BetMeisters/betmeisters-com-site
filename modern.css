@@ -725,3 +725,6 @@ a.sec-tag.sec-link:hover { text-decoration: underline; }
 .pc-link a { color: var(--navy, #0E1A3A); text-decoration: underline; text-underline-offset: 3px; }
 .day-price.pc-open > summary .dpx-btn { display: none; }
 .day-price.pc-open > summary { cursor: default; pointer-events: none; }
+
+/* Owner 18 Dec 10:45 */
+.oc-later { font-weight: 600; opacity: .75; font-size: .85em; }

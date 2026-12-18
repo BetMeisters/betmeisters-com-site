@@ -1794,7 +1794,7 @@
       /* Owner 20 Nov 11:06: NAP / Specials box removed (it only spaced the bar); with NCMR the bar is 8 boxes on one line */
       /* Owner 9 Nov 16:42: same boundary as the Daily Record (games played today, Kampala), so the two always match */
       (function () { var D = p2Set().filter(function (t) { return dayKey(tDay(t)) === today; }), d = stats(D), op = p2().filter(function (t) { return t.result === "open" && dayKey(tDay(t)) === today; }).length;
-        return '<div><p class="hl-label">Today so far</p><p class="ts-big pts ' + cls(d.profit) + '">' + (D.length ? pts(d.profit) : "–") + '</p><p class="hl-sub">' + D.filter(function (t) { return /won|placed/.test(t.result); }).length + " won · " + D.filter(function (t) { return /lost/.test(t.result); }).length + " lost" + (D.filter(function (t) { return t.result === "void"; }).length ? " · " + D.filter(function (t) { return t.result === "void"; }).length + " void" : "") + " \u00b7 " + op + " to finish</p></div>"; })() + /* Owner 25 Nov 11:19: one line */
+        return '<div><p class="hl-label">Today so far</p><p class="ts-big pts ' + cls(d.profit) + '">' + (D.length ? pts(d.profit) : "–") + '</p><p class="hl-sub">' + D.filter(function (t) { return /won|placed/.test(t.result); }).length + " won · " + D.filter(function (t) { return /lost/.test(t.result); }).length + " lost" + (D.filter(function (t) { return t.result === "void"; }).length ? " · " + D.filter(function (t) { return t.result === "void"; }).length + " void" : "") + " \u00b7 " + op + " to finish today</p></div>"; })() + /* Owner 25 Nov 11:19: one line */
       /* Owner 16 Nov 10:32: site Meisters together first; then the separate records at the end: Combo (blue), then Acca (pink) */
       /* Owner 25 Nov 10:46: Combo box now one of the four Meister boxes */ "</div>";
       /* Owner 25 Nov: Acca Meister retired, its box removed */
@@ -1940,7 +1940,9 @@
         e.innerHTML = N.length ? '<section class="nap-home" aria-labelledby="h-nap"><div class="sec-head"><div><p class="eyebrow">Racing · our strongest horse today</p><h2 class="sec-title" id="h-nap">NAP of the day</h2></div><a class="more" href="/tips#nap">All NAPs</a></div><ul class="htips one">' + homeTip(N[0]) + "</ul></section>" : ""; })(); /* Owner 25 Nov 10:26: top Free/Pro/NAP/Specials row removed; NAP, Specials and Pro Picks show as tags on the Next tips boxes */
       (function () { var e = $("#propicks-home"); if (e) e.innerHTML = ""; })(); /* Owner 22 Nov 18:09: Pro Picks join the single top row */
       nextTips($("#next-tips"), 6);
-      var c = upcoming().length; $("#open-count").textContent = "All " + c + " open tips";
+      /* Owner 18 Dec 10:45: link counts every unsettled tip (to start, in play, between legs) and says how many finish after today, so it squares with "N to finish today" */
+      (function () { var oc = $("#open-count"); if (!oc) return; var tdy = dayKey(new Date().toISOString()), O = open(), later = O.filter(function (t) { return dayKey(tDay(t)) !== tdy; }), tmr = dayKey(new Date(Date.now() + 864e5).toISOString()), allTmr = later.every(function (t) { return dayKey(tDay(t)) === tmr; });
+        oc.innerHTML = "All " + O.length + " open tips" + (later.length ? ' <small class="oc-later">· ' + later.length + (allTmr ? (later.length === 1 ? " finishes tomorrow" : " finish tomorrow") : (later.length === 1 ? " finishes after today" : " finish after today")) + "</small>" : ""); })();
       inPlaySection($("#in-play-sec"), $("#in-play"), $("#in-play-n"), 3);
       todayStrip($("#today-strip"));
       $("#latest-list").innerHTML = resultsList(p2Done().filter(function (t) { return !isRetired(t); }).slice(-6).reverse());
