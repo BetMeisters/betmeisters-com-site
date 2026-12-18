@@ -235,7 +235,7 @@
   if (page === "article") {
     var a = D.articles.filter(function (x) { return x.id === hashId(); })[0];
     if (!a) { $("#main").innerHTML = '<div class="page"><h1>Story not found</h1><p><a href="index.html">Back to the front page</a></p></div>'; return; }
-    document.title = a.title + " · BetMeisters News";
+    document.title = a.seoTitle || (a.title + " · BetMeisters News"); /* 18 Dec: search title when set */ if (a.seoDesc) { var _md = document.querySelector('meta[name="description"]'); if (_md) _md.setAttribute("content", a.seoDesc); }
     $("#main").innerHTML = '<article class="art"><div class="kick"><a href="section.html#' + a.section + '" style="text-decoration:none">' + esc(secName(a.section)) + "</a> · " + esc(a.kicker.split(" · ").slice(1).join(" · ")) + "</div><h1>" + esc(a.title) + '</h1><p class="dek">' + esc(a.dek) + "</p>" +
       ((a.topics || []).length || (a.sports || []).length ? '<div class="chips topic-menu">' + (a.sports || []).map(function (t) { return '<a class="chip" href="previews.html#' + sportSlug(t) + '">' + esc(t) + "</a>"; }).join("") + (a.topics || []).map(function (t) { return '<a class="chip" href="news.html#' + topicSlug(t) + '">' + esc(t) + "</a>"; }).join("") + "</div>" : "") +
       '<div class="byline"><span>By the BetMeisters desk</span><span>' + dateOnly(a.date) + "</span><span>" + a.read + " min read</span></div>" +
