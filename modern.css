@@ -714,3 +714,14 @@ a.sec-tag.sec-link:hover { text-decoration: underline; }
 /* 15 Dec (Owner 16:21): phones show 4 results, so the heading says Last four there */
 .l4{display:none}
 @media (max-width:760px){.l6{display:none}.l4{display:inline}}
+
+/* Owner 18 Dec 10:17: Free and Pro pills one size - the tier word is boxed to the width of "Free" */
+.tier .tw { display: inline-grid; justify-items: start; }
+.tier .tw > b { grid-area: 1 / 1; font: inherit; }
+.tier .tw::after { content: "Free"; grid-area: 1 / 1; visibility: hidden; height: 0; overflow: hidden; }
+
+/* Owner 18 Dec 10:13: link from the tips page to /price-charts; charts open on that page */
+.pc-link { margin: 14px 0 4px; font-weight: 700; }
+.pc-link a { color: var(--navy, #0E1A3A); text-decoration: underline; text-underline-offset: 3px; }
+.day-price.pc-open > summary .dpx-btn { display: none; }
+.day-price.pc-open > summary { cursor: default; pointer-events: none; }

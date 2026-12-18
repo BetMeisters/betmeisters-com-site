@@ -359,8 +359,10 @@
   /* ---------- shared bits ---------- */
   /* Owner 20 Nov 09:34: NCM is the product we sell, so NCM tips say NCM Free / NCM Pro; TOM tips stay Free */
   function tierWord(t) { var w = t.tier === "pro" ? "Pro" : "Free"; return t.meister === "cruncher" ? "Number Cruncher \u00b7 " + w : t.meister === "ncmr" ? "Racing \u00b7 " + w : t.meister === "ncmp" ? "Premium \u00b7 " + w : t.meister === "combo" ? "Doubles \u00b7 " + w : w; } /* Owner 14 Dec 11:54: plain labels, no NCM/DM codes on badges */
+  /* Owner 18 Dec 10:17: every tier pill one size - the Free/Pro word sits in a box as wide as "Free", so Pro and Free pills match in any font */
+  function tierWordHTML(t) { var w = tierWord(t), i = w.lastIndexOf(" "); return '<span class="tl">' + (i < 0 ? '<span class="tw"><b>' + w + "</b></span>" : w.slice(0, i + 1) + '<span class="tw"><b>' + w.slice(i + 1) + "</b></span>") + "</span>"; }
   function tierPills(t) {
-    var h = '<span class="tier ' + t.tier + (t.meister === "cruncher" ? " ncm" : t.meister === "ncmr" ? " ncmr" : t.meister === "ncmp" ? " ncmp" : t.meister === "combo" ? " combo" : "") + '">' + miniShield() + tierWord(t) + "</span>";
+    var h = '<span class="tier ' + t.tier + (t.meister === "cruncher" ? " ncm" : t.meister === "ncmr" ? " ncmr" : t.meister === "ncmp" ? " ncmp" : t.meister === "combo" ? " combo" : "") + '">' + miniShield() + tierWordHTML(t) + "</span>";
     if (false && t.nap) h += ' <span class="tier nap">' + miniShield() + "NAP</span>";
     if (t.botd) h += ' <span class="tier botd" title="Bet of the Day: our pick of the day, staked at 2 points">' + miniShield() + "Bet of the Day</span>"; /* Owner 5 Dec 15:22 */
     if (false && t.humanNap) h += ' <span class="tier hnap">' + miniShield() + "NAP \u00b7 TOM</span>";
@@ -404,7 +406,7 @@
   function isNP(t) { return t.tier === "pro" && t.meister === "cruncher"; }
   /* Owner 12 Dec 13:52: 'Value pick' pill (new colour) on single tips priced 3.00+ with our fair chance under 35% - priced above its real chance, expected to lose more often than win */
   function isValuePick(t) { var p = parseFloat(t.price), c = parseFloat(t.chance != null ? t.chance : (t.prob != null ? t.prob : t.fairChance)); if (!(c > 0) && t.fair) c = 1 / parseFloat(t.fair); if (!(c > 0) && t.minPrice) c = 1 / parseFloat(t.minPrice); return t.type !== "Combo" && t.meister !== "combo" && !t.legs && p >= 3 && c > 0 && c < 0.35; }
-  function tierPill(t) { return '<span class="tier ' + t.tier + (t.meister === "cruncher" ? " ncm" : t.meister === "ncmr" ? " ncmr" : t.meister === "ncmp" ? " ncmp" : t.meister === "combo" ? " combo" : "") + '">' + miniShield() + tierWord(t) + "</span>" + (isValuePick(t) ? ' <span class="tier valuepick" title="Value pick: priced above its real chance, but expect it to lose more often than win">' + miniShield() + "Value pick</span>" : "") + (t.botd ? ' <span class="tier botd" title="Bet of the Day: our pick of the day, staked at 2 points">' + miniShield() + "Bet of the Day</span>" : ""); } /* Owner 5 Dec 15:22: Bet of the Day pill (a box comes later) */
+  function tierPill(t) { return '<span class="tier ' + t.tier + (t.meister === "cruncher" ? " ncm" : t.meister === "ncmr" ? " ncmr" : t.meister === "ncmp" ? " ncmp" : t.meister === "combo" ? " combo" : "") + '">' + miniShield() + tierWordHTML(t) + "</span>" + (isValuePick(t) ? ' <span class="tier valuepick" title="Value pick: priced above its real chance, but expect it to lose more often than win">' + miniShield() + "Value pick</span>" : "") + (t.botd ? ' <span class="tier botd" title="Bet of the Day: our pick of the day, staked at 2 points">' + miniShield() + "Bet of the Day</span>" : ""); } /* Owner 5 Dec 15:22: Bet of the Day pill (a box comes later) */
   /* Owner 5 Nov 10:42: show the Meister section (e.g. TOMT) and the sport clearly on every tip since 5 November */
   var SEC_SPORT = { F: "Football", R: "Racing", T: "Tennis", B: "Basketball", U: "US sports", O: "Other sports", E: "eSports" };
   var SEC_PRE = { combo: "CM", ncmp: "NCMP", tomret: "TOM", ncmrold: "NCMROLD", tomold: "AHT", meister: "TOM", cruncher: "NCM", ncmr: "NCM", margins: "FMM" };
@@ -781,12 +783,12 @@
   /* Owner 23 Nov 15:53-16:08: one site, menu Home · Tips · Results · News (BM_MERGE) */
   /* Owner 30 Nov 10:59: menu Home | Tips | Results | News | Guides | Reviews (Meisters under Tips, Guides top level, Best odds index under Reviews, FPL under News) */
   var GNAV = [["home", "/", "Home", []],
-    ["tips", "/tips", "Tips", [["Tips", "/tips", "tips"], ["__sports__"] /* Owner 30 Nov 22:17: By sport (all 8 sport pages) */, ["The Meisters", "/meisters", "meisters"]].concat(VALUE_CHECKER ? [["Value checker", "/value", "value"]] : []).concat([["Non-runners today", "/non-runners", "nonrunners"]])],
+    ["tips", "/tips", "Tips", [["Tips", "/tips", "tips"], ["__sports__"] /* Owner 30 Nov 22:17: By sport (all 8 sport pages) */, ["The Meisters", "/meisters", "meisters"], ["Price charts", "/price-charts", "pricecharts"]].concat(VALUE_CHECKER ? [["Value checker", "/value", "value"]] : []).concat([["Non-runners today", "/non-runners", "nonrunners"]])],
     ["results", "/results", "Results", [["Results", "/results", "results"], ["Performance", "/performance", "performance"]]],
     ["news", "/news/", "News", [["News home", "/news/", "nhome"], ["Previews", "/news/previews.html", "nprev"], ["Industry news", "/news/news.html", "nnews"], ["Fantasy Premier League", "/news/fpl.html", "nfpl"]]],
     ["guides", "/news/guides.html", "Guides", []],
     ["reviews", "/news/bookie-reviews.html", "Reviews", [["Bookmaker reviews", "/news/bookie-reviews.html", "nrev"], ["Best odds index", "/news/which-uk-bookmaker-has-the-best-odds.html", "nodds"], ["How we score", "/news/how-we-score.html", "nhow"]]]];
-  var activeNav = window.BM_MERGE ? page : ({ article: "news", review: "reviews", propicks: "tips" }[page] || page);
+  var activeNav = window.BM_MERGE ? page : ({ article: "news", review: "reviews", propicks: "tips", pricecharts: "tips" }[page] || page);
   /* Owner 30 Nov 22:17: sport pages in the Tips menu. Desktop: a "By sport" block (2 columns). Mobile: a "By sport" fold-out inside Tips. */
   var SPORT_PAGES = [["Football", "/football-tips"], ["Tennis", "/tennis-tips"], ["Basketball", "/basketball-tips"], ["NFL", "/nfl-tips"], ["Ice hockey", "/ice-hockey-tips"], ["Darts", "/darts-tips"], ["Snooker", "/snooker-tips"]];
   function sportsMenu() { var here = location.pathname.replace(/\.html$/, "").replace(/\/$/, "");
@@ -1979,6 +1981,16 @@
       /* Owner 26 Nov 11:04: second homepage chart, Pro v Free running profit (the main sales hook) */
       if ($("#pvf-chart")) multiChart($("#pvf-chart"), [{ name: "Pro", color: TIER_COLOR.pro, test: function (t) { return t.tier === "pro"; } }, { name: "Free", color: TIER_COLOR.free, test: function (t) { return t.tier === "free"; } }], p2()); /* Owner 29 Nov 12:58: DM Pro/Free doubles count in the site-wide Pro v Free */
     },
+    /* Owner 18 Dec 10:13: "What the price says" for every open tip, on its own page, charts already open (one per UK day) */
+    pricecharts: function () {
+      var el = $("#price-charts"); if (!el) return;
+      var list = upcoming(), groups = [], cur = null;
+      list.forEach(function (t) { var k = dayKey(tDay(t)); if (!cur || cur.k !== k) { cur = { k: k, items: [] }; groups.push(cur); } cur.items.push(t); });
+      var n = $("#pc-n"); if (n) n.textContent = list.length;
+      el.innerHTML = groups.length ? groups.map(function (g) {
+        return '<section class="tday"><h3 class="tday-h">' + esc(dayLabel(g.k)) + ' <span class="count">' + g.items.length + (g.items.length === 1 ? " tip" : " tips") + "</span></h3>" + dayPrice(g.items).replace('<details class="day-price">', '<details class="day-price pc-open" open>') + "</section>";
+      }).join("") : '<div class="empty">No open tips right now. New tips are published through the day, from 07:00 UK.</div>';
+    },
     tips: function () {
       var draw = function () {
         var today = dayKey(new Date().toISOString()), tmr = dayKey(new Date(Date.now() + 864e5).toISOString());
@@ -1990,7 +2002,7 @@
         inPlaySection($("#in-play-sec"), $("#in-play"), $("#in-play-n"));
         (function () { var ot = $("#open-tips"), rc = $("#racing-today"); if (!ot) return; if (!rc) { rc = document.createElement("div"); rc.id = "racing-today"; ot.parentNode.insertBefore(rc, ot); }
           rc.innerHTML = ""; /* Owner 12 Dec: racing retired */ })();
-        $("#open-tips").innerHTML = tipList(o, "No open tips match these filters.", false, true);
+        $("#open-tips").innerHTML = tipList(o, "No open tips match these filters.", false, false); /* Owner 18 Dec 10:13: "What the price says" bars moved to /price-charts */
         $("#settled-tips").innerHTML = tipList(s, "No settled tips match these filters.");
         $("#open-n").textContent = o.length;
         (function () { var ws = $("#open-wait-sec"); if (!ws) return; var W = narrow(applyFilt(waiting())); ws.hidden = !W.length; $("#open-wait-n").textContent = W.length; $("#open-wait").innerHTML = W.length ? tipList(W, "", false, false) : ""; /* Owner 12 Dec 17:18: no "What the price says" bar on Open (between legs) - upcoming only */ })();
