@@ -282,6 +282,8 @@
   function upcoming() { return open().filter(function (t) { return !isLive(t) && !isWaiting(t); }); }
   function live() { return open().filter(isLive); }
   /* Owner 5 Dec 23:51 + 6 Dec 00:09: a double counts on the UK day its LAST leg is played (a closed day, month or year never changes later) */
+  /* Owner 18 Dec 10:50 (4): small (i) that shows one plain sentence on tap or hover */
+  function ix(tip) { return ' <button type="button" class="ix" aria-label="What this means" data-tip="' + esc(tip) + '">i</button>'; }
   function tDay(t) { return t && t.combo && t.lastStart ? t.lastStart : t.start; }
   /* Owner 18 Dec 10:38: in OPEN lists a double sits on the day of its next leg to start (pre-match = leg 1), so it does not split the day;
      results and every day figure keep tDay (the last leg's UK day) */
@@ -1079,7 +1081,7 @@
       '<span class="num">' + (r.lock ? "–" : pct(1 / r.price)) + (!r.lock && r.edge != null ? '<span class="edge-chip ' + cls(r.edge) + '" title="Edge">' + pct(r.edge, true) + "</span>" : "") + "</span></div>";
   }
   function tipPriceRow(t) { var lock = locked(t), m = meisterById(t.meister), tm = fmtTime(t.start); return { lbl: lock ? "Pro selection" : selHTML(t), sub: tm.eat + " UK · " + esc(t.sport) + " · " + esc(m.short || m.name), event: t.event, price: t.price, prob: t.prob, edge: edgeOf(t), lock: lock }; }
-  var PRICE_LEGEND = '<div class="legend"><span><i style="background:var(--navy-3)"></i>Chance implied by the price</span><span><i style="background:var(--orange)"></i>Our chance</span><span><b class="edge-chip pos">+3.0%</b> Edge</span></div>';
+  var PRICE_LEGEND = '<div class="legend"><span><i style="background:var(--navy-3)"></i>Chance implied by the price</span><span><i style="background:var(--orange)"></i>Our chance</span><span><b class="edge-chip pos">+3.0%</b> Edge' + ix("How much bigger the price is than it should be: our chance \u00d7 price \u2212 1. +6% means about 6p extra value per \u00a31 staked, over time.") + '</span></div>';
   /* Owner 12 Nov 12:28-12:37: "What the price says" fold-out bar (CTA header + chart), used under each Tips day and under each home block */
   function priceBar(rows, what, inner) {
     if (!rows.length) return "";
@@ -1295,6 +1297,17 @@
     });
   }
   /* compact row: one line per tip, opens to the full card */
+  /* Owner 18 Dec 10:50 (3): a double shows where it is in its journey - leg 1 of 2 before the start, leg 1 won while it waits, the leg in play */
+  function dblStatus(t) {
+    if (!t.combo || !t.legs || t.result !== "open") return "";
+    var L = t.legs.slice().sort(function (x, y) { return new Date(x.start) - new Date(y.start); }), n = L.length, won = L.filter(function (l) { return /won|void/.test(l.result || ""); }).length;
+    var live = L.filter(legLive)[0], next = L.filter(function (l) { return (!l.result || l.result === "open") && new Date(l.start) > Date.now(); })[0], txt;
+    if (live) txt = "Leg " + (L.indexOf(live) + 1) + " of " + n + " in play";
+    else if (!won && next) txt = "Leg 1 of " + n + " at " + fmtTime(next.start).eat + " UK";
+    else if (next) txt = (won === 1 ? "Leg 1 won" : won + " legs won") + " \u00b7 leg " + (L.indexOf(next) + 1) + " at " + fmtTime(next.start).eat + " UK";
+    else return "";
+    return '<b class="dbl-st">' + txt + "</b> \u00b7 ";
+  }
   function tipRow(t) {
     var tm = fmtTime(nextLegStart(t)), lock = locked(t), done = t.result !== "open";
     var right = done
@@ -1302,7 +1315,7 @@
       : '<span class="tr-price">' + (lock ? "–" : fmtOdds(t.price)) + '</span><span class="tr-stake">' + stakeLbl(t) + "</span>";
     return '<details class="trow" data-tier="' + t.tier + '"><summary>' +
       '<span class="tr-time">' + tm.eat + ' UK' + ALT(tm, "<small>", "</small>") + '</span>' +
-      '<span class="tr-main"><span class="tr-sel">' + (lock ? ICON.lock + " Pro tip" : selHTML(t)) + '</span><span class="tr-ev">' + (t.combo ? t.legs.map(function (l) { return esc(l.sel) + " @ " + fmtOdds(l.price) + " (" + esc(l.event) + ")"; }).join(" \u00b7 ") : esc(t.event) + " · " + esc(t.sport) + (t.comp && t.comp !== t.sport ? " · " + esc(t.comp) : "")) + "</span></span>" +
+      '<span class="tr-main"><span class="tr-sel">' + (lock ? ICON.lock + " Pro tip" : selHTML(t)) + '</span><span class="tr-ev">' + (t.combo ? dblStatus(t) + t.legs.map(function (l) { return esc(l.sel) + " @ " + fmtOdds(l.price) + " (" + esc(l.event) + ")"; }).join(" \u00b7 ") : esc(t.event) + " · " + esc(t.sport) + (t.comp && t.comp !== t.sport ? " · " + esc(t.comp) : "")) + "</span></span>" +
       '<span class="tr-tags">' + tierPill(t) + '<span class="badge ' + t.meister + '" title="' + esc(meisterById(t.meister).name) + '">' + esc(meisterById(t.meister).initials) + "</span>" + secTag(t) + extraTags(t) + "</span>" +
       '<span class="tr-right">' + right + '</span><span class="tr-chev" aria-hidden="true"></span></summary>' +
       '<div class="tr-body"><ul class="htips one">' + homeTip(t) + "</ul></div></details>";
@@ -1784,7 +1797,10 @@
     var today = dayKey(new Date().toISOString()), L = p2().filter(function (t) { return dayKey(tDay(t)) === today && !isRetired(t); }); /* retired FMM not on today's card */ /* Owner 12 Nov 15:14: every number here is TODAY'S EVENTS (games starting today, Kampala), never when the tip was published */
     if (!L.length) { el.innerHTML = ""; return; }
     var s = stats(L), c = function (f) { return L.filter(f).length; };
-    el.innerHTML = '<div class="today-strip ts2"><div><p class="hl-label">Today\'s card</p><p class="ts-big">' + L.length + ' tips</p><p class="hl-sub">UK day \u00b7 ' + c(function (t) { return t.result === "open" && new Date(t.start) > Date.now(); }) + ' to start</p></div>' +
+    el.innerHTML = '<div class="today-strip ts2"><div><p class="hl-label">Today\'s card</p><p class="ts-big">' + L.length + ' tips</p><p class="hl-sub">' + (function () { /* Owner 18 Dec 10:50 (2): the card adds up on its own - settled + in play + waiting on a 2nd leg + to start */
+        var ps = [], se = c(function (t) { return t.result !== "open"; }), ip = c(function (t) { return isLive(t); }), wt = c(function (t) { return isWaiting(t); }), ts = c(function (t) { return t.result === "open" && new Date(t.start) > Date.now(); });
+        if (se) ps.push(se + " settled"); if (ip) ps.push(ip + " in play"); if (wt) ps.push(wt + " waiting on a 2nd leg"); ps.push(ts + " to start");
+        return ps.join(" \u00b7 ") + ix("UK day. Every tip on today\u2019s card is one of these: settled, in play, a double waiting on its second leg, or still to start."); })() + '</p></div>' +
       /* Owner 25 Nov 11:10: six boxes, each headed by the exact tier pill used on the tips, showing where today's card comes from */
       /* Owner 14 Dec 12:26: one compact card per Meister (Free and Pro counts side by side) instead of four stretched boxes */
       [["Number Cruncher", " ncm", "cruncher", "NC"], ["Doubles Meister", " combo", "combo", "DM"]].map(function (m) {
@@ -1794,7 +1810,7 @@
       /* Owner 20 Nov 11:06: NAP / Specials box removed (it only spaced the bar); with NCMR the bar is 8 boxes on one line */
       /* Owner 9 Nov 16:42: same boundary as the Daily Record (games played today, Kampala), so the two always match */
       (function () { var D = p2Set().filter(function (t) { return dayKey(tDay(t)) === today; }), d = stats(D), op = p2().filter(function (t) { return t.result === "open" && dayKey(tDay(t)) === today; }).length;
-        return '<div><p class="hl-label">Today so far</p><p class="ts-big pts ' + cls(d.profit) + '">' + (D.length ? pts(d.profit) : "–") + '</p><p class="hl-sub">' + D.filter(function (t) { return /won|placed/.test(t.result); }).length + " won · " + D.filter(function (t) { return /lost/.test(t.result); }).length + " lost" + (D.filter(function (t) { return t.result === "void"; }).length ? " · " + D.filter(function (t) { return t.result === "void"; }).length + " void" : "") + " \u00b7 " + op + " to finish today</p></div>"; })() + /* Owner 25 Nov 11:19: one line */
+        return '<div><p class="hl-label">Today so far</p><p class="ts-big pts ' + cls(d.profit) + '">' + (D.length ? pts(d.profit) : "–") + '</p><p class="hl-sub">' + D.filter(function (t) { return /won|placed/.test(t.result); }).length + " won · " + D.filter(function (t) { return /lost/.test(t.result); }).length + " lost" + (D.filter(function (t) { return t.result === "void"; }).length ? " · " + D.filter(function (t) { return t.result === "void"; }).length + " void" : "") + " \u00b7 " + op + " to finish today" + ix("Today\u2019s tips not settled yet: still to start, in play, or a double waiting on its second leg. A double counts on the day its last leg is played.") + "</p></div>"; })() + /* Owner 25 Nov 11:19: one line */
       /* Owner 16 Nov 10:32: site Meisters together first; then the separate records at the end: Combo (blue), then Acca (pink) */
       /* Owner 25 Nov 10:46: Combo box now one of the four Meister boxes */ "</div>";
       /* Owner 25 Nov: Acca Meister retired, its box removed */
@@ -1942,7 +1958,9 @@
       nextTips($("#next-tips"), 6);
       /* Owner 18 Dec 10:45: link counts every unsettled tip (to start, in play, between legs) and says how many finish after today, so it squares with "N to finish today" */
       (function () { var oc = $("#open-count"); if (!oc) return; var tdy = dayKey(new Date().toISOString()), O = open(), later = O.filter(function (t) { return dayKey(tDay(t)) !== tdy; }), tmr = dayKey(new Date(Date.now() + 864e5).toISOString()), allTmr = later.every(function (t) { return dayKey(tDay(t)) === tmr; });
-        oc.innerHTML = "All " + O.length + " open tips" + (later.length ? ' <small class="oc-later">· ' + later.length + (allTmr ? (later.length === 1 ? " finishes tomorrow" : " finish tomorrow") : (later.length === 1 ? " finishes after today" : " finish after today")) + "</small>" : ""); })();
+        oc.innerHTML = "All " + O.length + " open tips" + (later.length ? ' <small class="oc-later">· ' + later.length + (allTmr ? (later.length === 1 ? " finishes tomorrow" : " finish tomorrow") : (later.length === 1 ? " finishes after today" : " finish after today")) + "</small>" : "");
+        if (!oc.nextElementSibling || !oc.nextElementSibling.classList.contains("ix")) oc.insertAdjacentHTML("afterend", ix("Every tip not settled yet: still to start, in play, or a double waiting on its second leg. Some finish after today, so this can be bigger than today\u2019s \u2018to finish\u2019 number."));
+      })();
       inPlaySection($("#in-play-sec"), $("#in-play"), $("#in-play-n"), 3);
       todayStrip($("#today-strip"));
       $("#latest-list").innerHTML = resultsList(p2Done().filter(function (t) { return !isRetired(t); }).slice(-6).reverse());

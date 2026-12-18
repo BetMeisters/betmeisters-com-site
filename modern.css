@@ -728,3 +728,20 @@ a.sec-tag.sec-link:hover { text-decoration: underline; }
 
 /* Owner 18 Dec 10:45 */
 .oc-later { font-weight: 600; opacity: .75; font-size: .85em; }
+
+/* Owner 18 Dec 10:50 (1): the selection never cuts off - it wraps, so a line like +0.25 or +3.5 always shows in full; the match line still shortens */
+.trow .tr-sel { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; display: block; line-height: 1.25; }
+
+/* Owner 18 Dec 10:50 (4): (i) explainers - one plain sentence on hover or tap */
+.ix { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; margin-left: 4px; padding: 0; border-radius: 50%; border: 1.5px solid currentColor; background: transparent; color: inherit; opacity: .7; font: 700 10px/1 var(--f-body, sans-serif); font-style: normal; cursor: help; vertical-align: middle; letter-spacing: 0; text-transform: none; }
+.ix:hover, .ix:focus { opacity: 1; outline: none; }
+.ix::after { content: attr(data-tip); position: absolute; z-index: 50; bottom: calc(100% + 8px); right: -8px; width: min(260px, 78vw); padding: 9px 11px; border-radius: 10px; background: #0E1A3A; color: #fff; font: 500 13px/1.4 var(--f-body, sans-serif); text-align: left; white-space: normal; box-shadow: 0 6px 20px rgba(0,0,0,.25); opacity: 0; visibility: hidden; transition: opacity .12s; pointer-events: none; }
+.ix:hover::after, .ix:focus::after { opacity: 1; visibility: visible; }
+h2 .ix { width: 20px; height: 20px; font-size: 12px; }
+h2 .ix::after { right: auto; left: 0; }
+/* Owner 18 Dec 10:50 (3): double status on its row */
+.dbl-st { font-weight: 700; color: var(--ink-2, #33405F); }
+
+/* Owner 18 Dec 10:50 (5): one plain explainer line under each tips section */
+.sec-foot { margin: 10px 2px 0; font-size: 13.5px; line-height: 1.45; color: var(--ink-3, #5B6680); }
+@media (max-width: 600px) { .ix::after { z-index: 99999; position: fixed; left: 16px; right: 16px; bottom: 18px; top: auto; width: auto; font-size: 14px; } h2 .ix::after { left: 16px; } }
