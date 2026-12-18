@@ -1801,6 +1801,14 @@
         var ps = [], se = c(function (t) { return t.result !== "open"; }), ip = c(function (t) { return isLive(t); }), wt = c(function (t) { return isWaiting(t); }), ts = c(function (t) { return t.result === "open" && new Date(t.start) > Date.now(); });
         if (se) ps.push(se + " settled"); if (ip) ps.push(ip + " in play"); if (wt) ps.push(wt + " waiting on a 2nd leg"); ps.push(ts + " to start");
         return ps.join(" \u00b7 ") + ix("UK day. Every tip on today\u2019s card is one of these: settled, in play, a double waiting on its second leg, or still to start."); })() + '</p></div>' +
+      /* Owner 18 Dec 13:57: In play now, centred between Today's card and Today so far - always shown, 0 included */
+      (function () { var LV = live(), sg = LV.filter(function (t) { return !t.combo; }).length, db = LV.length - sg;
+        var nx = upcoming().map(function (t) { return t.start; }).concat(waiting().map(nextLegStart)).filter(function (x) { return new Date(x) > Date.now(); }).sort(function (a, b) { return new Date(a) - new Date(b); })[0];
+        var hm = nx ? new Intl.DateTimeFormat("en-GB", { timeZone: SITE_TZ, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(nx)) : "";
+        var ear = LV.filter(function (t) { return dayKey(tDay(t)) !== today; }).length;
+        var sub = LV.length ? sg + (sg === 1 ? " single" : " singles") + " \u00b7 " + db + (db === 1 ? " double" : " doubles") + (ear ? " (" + ear + " from an earlier day\u2019s card)" : "") : "Nothing live right now";
+        if (hm) sub += " \u00b7 next starts " + hm;
+        return '<div class="ts2-live"><p class="hl-label"><span class="ts2-dot' + (LV.length ? " on" : "") + '"></span>In play now</p><p class="ts-big">' + LV.length + '</p><p class="hl-sub">' + sub + ix("Tips and doubles with a game under way right now. A double from an earlier day\u2019s card counts here while one of its legs is playing, so this can be more than today\u2019s in-play figure. Times are UK.") + '</p></div>'; })() +
       /* Owner 25 Nov 11:10: six boxes, each headed by the exact tier pill used on the tips, showing where today's card comes from */
       /* Owner 14 Dec 12:26: one compact card per Meister (Free and Pro counts side by side) instead of four stretched boxes */
       [["Number Cruncher", " ncm", "cruncher", "NC"], ["Doubles Meister", " combo", "combo", "DM"]].map(function (m) {
