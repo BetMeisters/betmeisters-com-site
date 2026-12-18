@@ -283,6 +283,9 @@
   function live() { return open().filter(isLive); }
   /* Owner 5 Dec 23:51 + 6 Dec 00:09: a double counts on the UK day its LAST leg is played (a closed day, month or year never changes later) */
   function tDay(t) { return t && t.combo && t.lastStart ? t.lastStart : t.start; }
+  /* Owner 18 Dec 10:38: in OPEN lists a double sits on the day of its next leg to start (pre-match = leg 1), so it does not split the day;
+     results and every day figure keep tDay (the last leg's UK day) */
+  function listDay(t) { return t && t.result === "open" ? nextLegStart(t) : tDay(t); }
   function dayKey(iso) { return new Intl.DateTimeFormat("en-CA", { timeZone: SITE_TZ }).format(new Date(iso)); } /* Owner 20 Nov 12:43: every day boundary is the UK day */
   function ipScore(t) {
     // live scores switched off on the site 31 Oct: they only updated at each pass, so they went stale
@@ -1253,7 +1256,7 @@
     if (!el) return;
     var days = [], sports = [], bts = [];
     var onTips = document.body.getAttribute("data-page") === "tips"; /* Owner 25 Nov 11:13: Tips lists only sports and bet types we have open tips in; Results keeps every sport ever tipped */
-    list.forEach(function (t) { var k = dayKey(tDay(t)); if (days.indexOf(k) < 0) days.push(k); if (onTips && t.result !== "open") return; if (sports.indexOf(t.sport) < 0) sports.push(t.sport); var bt = betType(t); if (bts.indexOf(bt) < 0) bts.push(bt); });
+    list.forEach(function (t) { var k = dayKey(listDay(t)); if (days.indexOf(k) < 0) days.push(k); if (onTips && t.result !== "open") return; if (sports.indexOf(t.sport) < 0) sports.push(t.sport); var bt = betType(t); if (bts.indexOf(bt) < 0) bts.push(bt); });
     days.sort(); sports.sort();
     if (filt.day !== "all" && days.indexOf(filt.day) < 0) days.push(filt.day);
     if (filt.sport !== "all" && sports.indexOf(filt.sport) < 0) sports.push(filt.sport);
@@ -1287,7 +1290,7 @@
   function narrow(list) {
     var q = filt.q.trim().toLowerCase();
     return list.filter(function (t) {
-      return (filt.day === "all" || dayKey(tDay(t)) === filt.day) && (filt.sport === "all" || t.sport === filt.sport) && (filt.bt === "all" || betType(t) === filt.bt) &&
+      return (filt.day === "all" || dayKey(listDay(t)) === filt.day) && (filt.sport === "all" || t.sport === filt.sport) && (filt.bt === "all" || betType(t) === filt.bt) &&
         (!q || [t.event, t.comp, t.sport, locked(t) ? "" : t.selection].join(" ").toLowerCase().indexOf(q) >= 0);
     });
   }
@@ -1307,7 +1310,7 @@
   function tipList(list, emptyMsg, newestFirst, withPrice) {
     if (!list.length) return '<div class="empty">' + emptyMsg + "</div>";
     var groups = [], cur = null;
-    list.forEach(function (t) { var k = dayKey(tDay(t)); if (!cur || cur.k !== k) { cur = { k: k, items: [] }; groups.push(cur); } cur.items.push(t); });
+    list.forEach(function (t) { var k = dayKey(listDay(t)); if (!cur || cur.k !== k) { cur = { k: k, items: [] }; groups.push(cur); } cur.items.push(t); });
     return groups.map(function (g) {
       return '<section class="tday"><h3 class="tday-h">' + esc(dayLabel(g.k)) + ' <span class="count">' + g.items.length + (g.items.length === 1 ? " tip" : " tips") + '</span></h3><div class="tlist">' + g.items.map(tipRow).join("") + "</div>" + (withPrice ? dayPrice(g.items) : "") + "</section>";
     }).join("");
@@ -1985,7 +1988,7 @@
     pricecharts: function () {
       var el = $("#price-charts"); if (!el) return;
       var list = upcoming(), groups = [], cur = null;
-      list.forEach(function (t) { var k = dayKey(tDay(t)); if (!cur || cur.k !== k) { cur = { k: k, items: [] }; groups.push(cur); } cur.items.push(t); });
+      list.forEach(function (t) { var k = dayKey(listDay(t)); if (!cur || cur.k !== k) { cur = { k: k, items: [] }; groups.push(cur); } cur.items.push(t); });
       var n = $("#pc-n"); if (n) n.textContent = list.length;
       el.innerHTML = groups.length ? groups.map(function (g) {
         return '<section class="tday"><h3 class="tday-h">' + esc(dayLabel(g.k)) + ' <span class="count">' + g.items.length + (g.items.length === 1 ? " tip" : " tips") + "</span></h3>" + dayPrice(g.items).replace('<details class="day-price">', '<details class="day-price pc-open" open>') + "</section>";
