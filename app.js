@@ -1794,7 +1794,7 @@
       "</tbody></table></div>" + '<p class="rec-key">By the day each game was played (UK time), so a late finish counts on the day it started. <b>Tips</b> are settled tips only; games still to run are added when they finish. <b>Day P/L</b> and <b>Running</b> include every tip since 5 November.</p>';
   }
   function todayStrip(el) {
-    var today = dayKey(new Date().toISOString()), L = p2().filter(function (t) { return dayKey(tDay(t)) === today && !isRetired(t); }); /* retired FMM not on today's card */ /* Owner 12 Nov 15:14: every number here is TODAY'S EVENTS (games starting today, Kampala), never when the tip was published */
+    var today = dayKey(new Date().toISOString()), L = p2().filter(function (t) { return dayKey(listDay(t)) === today && !isRetired(t); }); /* Owner 18 Dec 14:19: an open double sits on its NEXT leg's day (same as the tips list), so a double whose 2nd leg plays today is on today's card */ /* retired FMM not on today's card */ /* Owner 12 Nov 15:14: every number here is TODAY'S EVENTS (games starting today, Kampala), never when the tip was published */
     if (!L.length) { el.innerHTML = ""; return; }
     var s = stats(L), c = function (f) { return L.filter(f).length; };
     el.innerHTML = '<div class="today-strip ts2"><div><p class="hl-label">Today\'s card</p><p class="ts-big">' + L.length + ' tips</p><p class="hl-sub">' + (function () { /* Owner 18 Dec 10:50 (2): the card adds up on its own - settled + in play + waiting on a 2nd leg + to start */
@@ -1805,10 +1805,9 @@
       (function () { var LV = live(), sg = LV.filter(function (t) { return !t.combo; }).length, db = LV.length - sg;
         var nx = upcoming().map(function (t) { return t.start; }).concat(waiting().map(nextLegStart)).filter(function (x) { return new Date(x) > Date.now(); }).sort(function (a, b) { return new Date(a) - new Date(b); })[0];
         var hm = nx ? new Intl.DateTimeFormat("en-GB", { timeZone: SITE_TZ, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(nx)) : "";
-        var ear = LV.filter(function (t) { return dayKey(tDay(t)) !== today; }).length;
-        var sub = LV.length ? sg + (sg === 1 ? " single" : " singles") + " \u00b7 " + db + (db === 1 ? " double" : " doubles") + (ear ? " (" + ear + " from an earlier day\u2019s card)" : "") : "Nothing live right now";
+        var sub = LV.length ? sg + (sg === 1 ? " single" : " singles") + " \u00b7 " + db + (db === 1 ? " double" : " doubles") : "Nothing live right now";
         if (hm) sub += " \u00b7 next starts " + hm;
-        return '<div class="ts2-live"><p class="hl-label"><span class="ts2-dot' + (LV.length ? " on" : "") + '"></span>In play now</p><p class="ts-big">' + LV.length + '</p><p class="hl-sub">' + sub + ix("Tips and doubles with a game under way right now. A double from an earlier day\u2019s card counts here while one of its legs is playing, so this can be more than today\u2019s in-play figure. Times are UK.") + '</p></div>'; })() +
+        return '<div class="ts2-live"><p class="hl-label"><span class="ts2-dot' + (LV.length ? " on" : "") + '"></span>In play now</p><p class="ts-big">' + LV.length + '</p><p class="hl-sub">' + sub + ix("Tips and doubles with a game under way right now. A double counts while one of its legs is playing. Times are UK.") + '</p></div>'; })() +
       /* Owner 25 Nov 11:10: six boxes, each headed by the exact tier pill used on the tips, showing where today's card comes from */
       /* Owner 14 Dec 12:26: one compact card per Meister (Free and Pro counts side by side) instead of four stretched boxes */
       [["Number Cruncher", " ncm", "cruncher", "NC"], ["Doubles Meister", " combo", "combo", "DM"]].map(function (m) {
@@ -1817,7 +1816,7 @@
       /* Owner 22 Nov 13:51: shorter strip wording (no repeated 'today', voids shown) */
       /* Owner 20 Nov 11:06: NAP / Specials box removed (it only spaced the bar); with NCMR the bar is 8 boxes on one line */
       /* Owner 9 Nov 16:42: same boundary as the Daily Record (games played today, Kampala), so the two always match */
-      (function () { var D = p2Set().filter(function (t) { return dayKey(tDay(t)) === today; }), d = stats(D), op = p2().filter(function (t) { return t.result === "open" && dayKey(tDay(t)) === today; }).length;
+      (function () { var D = p2Set().filter(function (t) { return dayKey(tDay(t)) === today; }), d = stats(D), op = p2().filter(function (t) { return t.result === "open" && dayKey(listDay(t)) === today; }).length;
         return '<div><p class="hl-label">Today so far</p><p class="ts-big pts ' + cls(d.profit) + '">' + (D.length ? pts(d.profit) : "–") + '</p><p class="hl-sub">' + D.filter(function (t) { return /won|placed/.test(t.result); }).length + " won · " + D.filter(function (t) { return /lost/.test(t.result); }).length + " lost" + (D.filter(function (t) { return t.result === "void"; }).length ? " · " + D.filter(function (t) { return t.result === "void"; }).length + " void" : "") + " \u00b7 " + op + " to finish today" + ix("Today\u2019s tips not settled yet: still to start, in play, or a double waiting on its second leg. A double counts on the day its last leg is played.") + "</p></div>"; })() + /* Owner 25 Nov 11:19: one line */
       /* Owner 16 Nov 10:32: site Meisters together first; then the separate records at the end: Combo (blue), then Acca (pink) */
       /* Owner 25 Nov 10:46: Combo box now one of the four Meister boxes */ "</div>";
