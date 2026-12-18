@@ -309,7 +309,7 @@
   }
   function inPlayList(list) {
     return '<ul class="inplay-list">' + list.map(function (t) {
-      var tm = fmtTime(t.start), lock = locked(t);
+      var tm = fmtTime(nextLegStart(t)), lock = locked(t); /* Owner 18 Dec 16:13: a double shows the start of the leg in play, not leg 1 */
       /* Owner 6 Nov 09:47: in-play rows open to the full tip card (event, market, price, chance, published time) */
       return '<li><details><summary><span class="live-dot" aria-hidden="true"></span>' +
         '<span class="ip-time"><b>' + tm.eat + '</b> UK' + ALT(tm, "<small>", "</small>") + "</span>" +
@@ -342,7 +342,7 @@
     /* Owner 16 Nov 11:05 (flow): on the home page ONE In play section holds tips, combos and accas; the Tips page stays tips only */
     /* Owner 17 Nov 10:13: accas and combos in play live on the Accas and Combos pages only; home In play = tips only */
     var multi = false;
-    var l = applyFilt(live()).sort(byStart).reverse(), A = multi ? accasLive() : [], C = multi ? combosLive() : [];
+    var l = applyFilt(live()).sort(function (x, y) { return new Date(nextLegStart(y)) - new Date(nextLegStart(x)); }), /* Owner 18 Dec 16:13: newest start first, by the leg in play for doubles */ A = multi ? accasLive() : [], C = multi ? combosLive() : [];
     if (!sec) return;
     sec.hidden = !l.length && !A.length && !C.length;
     if (countEl) countEl.textContent = l.length + A.length + C.length;
