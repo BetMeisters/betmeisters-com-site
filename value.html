@@ -19,8 +19,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="styles.css?v=20261218111914">
-<link rel="stylesheet" href="modern.css?v=20261218111914">
+<link rel="stylesheet" href="styles.css?v=20261218113545">
+<link rel="stylesheet" href="modern.css?v=20261218113545">
 <style>:root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); } [hidden] { display: none !important; }</style>
 <link rel="canonical" href="https://betmeisters.com/value">
 </head>
@@ -112,11 +112,11 @@
 <div class="vt-bar" id="bar"></div>
 <div id="bm-footer"></div>
 <script>window.BM_PUBLIC=1</script><script>window.BM_MERGE=1</script>
-<script src="data.js?v=20261218111914"></script>
-<script src="news_feed.js?v=20261218111914"></script>
-<script src="app.js?v=20261218111914"></script>
-<script src="modern.js?v=20261218111914"></script>
-<script src="consent.js?v=20261218111914"></script>
+<script src="data.js?v=20261218113545"></script>
+<script src="news_feed.js?v=20261218113545"></script>
+<script src="app.js?v=20261218113545"></script>
+<script src="modern.js?v=20261218113545"></script>
+<script src="consent.js?v=20261218113545"></script>
 <script>
 (function(){
 var SP={'football':'Football','basketball':'Basketball','american-football':'NFL & college','ice-hockey':'Ice hockey','tennis':'Tennis','handball':'Handball','volleyball':'Volleyball'};
@@ -124,7 +124,7 @@ var TOP=[/UEFA Champions League$/,/England - Premier League/,/NBA$/,/NFL$/,/Euro
 var D=null,sport='all',vonly=false,show=10,open=null,acca=[],stake=10,sheet=false;
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s).replace(/[&<>"]/g,function(m){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]})}
-function when(s){try{return new Date(s).toLocaleString([], {weekday:'short',hour:'2-digit',minute:'2-digit'})}catch(e){return s}}
+function when(s){try{return new Date(s).toLocaleString('en-GB', {weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'Europe/London'})+' UK'}catch(e){return s}} /* Owner 18 Dec: UK 24-hour time like the rest of the site */
 function lg(l){return l.replace(/^International Clubs - /,'').replace(/^International - /,'')}
 function rank(e){for(var i=0;i<TOP.length;i++)if(TOP[i].test(e.lg))return i;return 99}
 function pc(x){var r=Math.round(x*1000)/10;return (r>0?'+':r<0?'−':'')+Math.abs(r).toFixed(1)+'%'}
@@ -180,7 +180,7 @@ function fromHash(){var h=decodeURIComponent(location.hash.slice(1)),B=window.BM
  else if(h.indexOf('m-')===0){var a=(B.COMBOS||[]).concat(B.ACCAS||[]).filter(function(x){return x.id===h.slice(2)})[0];if(a){acca=a.legs.map(function(l,i){return{k:'h'+i,e:l.event,sel:l.sel,p:l.chance,your:(+l.price).toFixed(2)}});sheet=true;side()}}}
 ours();
 fetch('value_data.json').then(function(r){return r.json()}).then(function(d){D=d;fill();list();side();fromHash();
- $('stamp').textContent='Prices and fair chances from our scan of '+new Date(d.at).toLocaleString([], {weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' (your time), '+d.ev.length+' games over the next three days. Refreshed with every scan.'})
+ $('stamp').textContent='Prices and fair chances from our scan of '+new Date(d.at).toLocaleString('en-GB', {weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'Europe/London'})+' UK, '+d.ev.length+' games over the next three days. Refreshed with every scan.'})
  .catch(function(){$('list').innerHTML='<div class="vt-empty">Could not load the price data. Please reload.</div>'});
 })();
 </script>

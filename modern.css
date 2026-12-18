@@ -745,3 +745,23 @@ h2 .ix::after { right: auto; left: 0; }
 /* Owner 18 Dec 10:50 (5): one plain explainer line under each tips section */
 .sec-foot { margin: 10px 2px 0; font-size: 13.5px; line-height: 1.45; color: var(--ink-3, #5B6680); }
 @media (max-width: 600px) { .ix::after { z-index: 99999; position: fixed; left: 16px; right: 16px; bottom: 18px; top: auto; width: auto; font-size: 14px; } h2 .ix::after { left: 16px; } }
+
+/* Owner 18 Dec 11:29 site clean-up */
+/* (1) home results and next-up lists: the selection never cuts off */
+.res-list .sel, .up-list .sel { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }
+/* (16) next-tip cards: the last line wraps instead of cutting off */
+.htip .htip-ln { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }
+/* (2) wide tables on phones: soft edge shadows and a swipe hint */
+@media (max-width: 700px) {
+  .gl-wrap.gl-over { background: linear-gradient(to right, #fff 30%, rgba(255,255,255,0)) left/24px 100% no-repeat local, linear-gradient(to left, #fff 30%, rgba(255,255,255,0)) right/24px 100% no-repeat local, radial-gradient(farthest-side at 0 50%, rgba(14,26,58,.18), transparent) left/12px 100% no-repeat scroll, radial-gradient(farthest-side at 100% 50%, rgba(14,26,58,.18), transparent) right/12px 100% no-repeat scroll; }
+  .gl-wrap.gl-over::after { content: "Swipe for more \2192"; position: sticky; left: 0; display: block; padding: 6px 2px 2px; font-size: 12px; font-weight: 600; color: var(--ink-3, #5B6680); }
+}
+/* (3) the (i) sits next to the "All N open tips" link */
+.oc-wrap { display: inline-flex; align-items: center; gap: 2px; }
+.oc-wrap .ix { color: var(--ink-3, #5B6680); }
+/* (17) performance: how the record is counted folds away */
+details.pf2-fold > summary { cursor: pointer; font-weight: 700; list-style: none; padding: 2px 0; }
+details.pf2-fold > summary::-webkit-details-marker { display: none; }
+details.pf2-fold > summary::after { content: " \25BE"; }
+details.pf2-fold[open] > summary::after { content: " \25B4"; }
+details.pf2-fold[open] > summary { margin-bottom: 8px; }
