@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Live now · BetMeisters</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.svg">
+<style>
+:root{--bg:#0B1A3A;--card:#12244d;--line:rgba(255,255,255,.08);--txt:#E8EEFB;--mut:#9FB0D3;--gold:#F5C542;--win:#3DDC84;--lev:#F5C542;--lose:#FF6B6B}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+header{padding:18px 16px 8px;max-width:760px;margin:0 auto}h1{margin:0;font-size:22px}h1 b{color:var(--gold)}
+.sub{color:var(--mut);font-size:13px;margin-top:4px}
+main{max-width:760px;margin:0 auto;padding:8px 12px 40px}
+h2{font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:18px 4px 8px}
+.row{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--mut);border-radius:10px;padding:10px 12px;margin:6px 0}
+.row.w{border-left-color:var(--win)}.row.l{border-left-color:var(--lose)}.row.d{border-left-color:var(--lev)}
+.main{flex:1;min-width:0}.sel{font-weight:600}.ev{color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc{text-align:right;min-width:86px}.sc b{font-size:17px}.sc div{color:var(--mut);font-size:12px}
+.empty{color:var(--mut);padding:20px 4px}footer{color:var(--mut);font-size:12px;text-align:center;padding:20px}
+</style>
+</head>
+<body>
+<header><h1>BET<b>MEISTERS</b> · live now</h1><div class="sub" id="upd">Every tip and double leg in play, with the latest score. Refreshes every minute.</div></header>
+<main id="out"><div class="empty">Loading…</div></main>
+<footer>Scores from live feeds; results are settled from two independent sources. 18+ | BeGambleAware | Please gamble responsibly</footer>
+<script>
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function cls(h){h=(h||'').toLowerCase();if(/winning|on course|covered|won/.test(h))return'w';if(/losing|lost|gone|needs/.test(h))return'l';if(/level|push/.test(h))return'd';return''}
+function uk(a){var p=a.split(':');var h=(+p[0]+21)%24;return (h<10?'0':'')+h+':'+p[1]}
+function render(){
+  var B=window.BM||{},now=Date.now(),rows=[],legs=[];
+  (B.TIPS||[]).forEach(function(t){if(!t||t.result!=='open'||!t.start)return;var s=Date.parse(t.start);if(isNaN(s)||s>now||s<now-6*3600e3)return;rows.push(t)});
+  (B.COMBOS||[]).forEach(function(c){if(!c||!c.legs||c.legs.length!==2)return;if(c.legs.some(function(l){return l.result==='lost'}))return;c.legs.forEach(function(l,i){if((l.result||'open')!=='open'||!l.start)return;var s=Date.parse(l.start);if(isNaN(s)||s>now||s<now-6*3600e3)return;legs.push({c:c,l:l,i:i})})});
+  rows.sort(function(a,b){return Date.parse(a.start)-Date.parse(b.start)});
+  var h='<h2>Singles in play ('+rows.length+')</h2>';
+  if(!rows.length)h+='<div class="empty">No singles in play right now.</div>';
+  rows.forEach(function(t){var L=t.live||{};h+='<div class="row '+cls(L.how)+'"><div class="main"><div class="sel">'+esc(t.selection)+' @ '+esc((+t.price).toFixed(2))+'</div><div class="ev">'+esc(t.event)+' · '+esc(t.sport||'')+'</div></div><div class="sc"><b>'+esc(L.score||'–')+'</b><div>'+esc(L.status||'no live score yet')+(L.how?' · '+esc(L.how):'')+'</div></div></div>'});
+  h+='<h2>Double legs in play ('+legs.length+')</h2>';
+  if(!legs.length)h+='<div class="empty">No double legs in play right now.</div>';
+  legs.forEach(function(x){var L=x.l.live||{};h+='<div class="row '+cls(L.how)+'"><div class="main"><div class="sel">'+esc(x.l.sel)+' @ '+esc((+x.l.price).toFixed(2))+'</div><div class="ev">'+esc(x.l.event)+' · leg '+(x.i+1)+' of '+esc(x.c.id)+'</div></div><div class="sc"><b>'+esc(L.score||'–')+'</b><div>'+esc(L.status||'')+'</div></div></div>'});
+  document.getElementById('out').innerHTML=h;
+  var at=rows.map(function(t){return (t.live||{}).at}).filter(Boolean).sort().pop();
+  document.getElementById('upd').textContent='Every tip and double leg in play, with the latest score'+(at?' (scores at '+uk(at)+' UK)':'')+'. Refreshes every minute.';
+}
+function load(){var s=document.createElement('script');s.src='data.js?t='+Date.now();s.onload=function(){render();s.remove()};document.head.appendChild(s)}
+load();setInterval(load,60000);
+</script>
+</body>
+</html>
