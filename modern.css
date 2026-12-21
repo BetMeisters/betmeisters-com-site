@@ -796,3 +796,27 @@ details.pf2-fold[open] > summary { margin-bottom: 8px; }
   .today-strip.ts2 > .ts2-live .hl-label,.today-strip.ts2 > .ts2-live .hl-sub{margin:0}
   .today-strip.ts2 > .ts2-m{grid-row:3 !important}
 }
+
+/* Owner 21 Dec 21:54: Results additions (last 10, profit day by day, What you would have made) */
+#res-extra{margin:6px 0 18px}
+.rx-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r,14px);padding:16px;margin:0 0 14px;box-shadow:var(--shadow)}
+.rx-tag{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin:0 0 6px}
+.rx-h{font-size:19px;margin:0 0 2px;color:var(--ink)}.rx-sub{font-size:13px;color:var(--ink-3);margin:0 0 10px}
+.rx-l10{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.rx-dots{display:flex;gap:7px}.rx-dot{width:16px;height:16px;border-radius:50%;display:inline-block}
+.rx-w{background:#14A44D}.rx-l{background:#D93A3A}.rx-v{background:#9AA4B8}.rx-hl{background:linear-gradient(90deg,#D93A3A 50%,#9AA4B8 50%)}.rx-hw{background:linear-gradient(90deg,#14A44D 50%,#9AA4B8 50%)}
+.rx-l10t{margin:0;font-size:13px;color:var(--ink-2)}.rx-l10t b{color:var(--ink)}
+.rx-card svg{width:100%;height:auto;display:block}.rx-ax{font-size:20px;fill:var(--ink-3)}.rx-grid{stroke:var(--line)}.rx-base{stroke:var(--line)}
+.rx-line{fill:none;stroke:var(--ink);stroke-width:2.4}.rx-up{fill:#9FD8B3}.rx-dn{fill:#F2A9A9}.rx-end{font-size:24px;font-weight:700}.rx-end.pos{fill:#14A44D}.rx-end.neg{fill:#D93A3A}
+.rx-leg{display:flex;gap:14px;font-size:12px;color:var(--ink-3);margin:6px 0 0;flex-wrap:wrap}.rx-leg i{display:inline-block;width:12px;height:3px;background:var(--ink);vertical-align:middle;margin-right:5px}.rx-leg i.b{height:10px;width:10px;background:#9FD8B3}
+.rx-big{font-size:40px;font-weight:800;letter-spacing:-.02em;margin:2px 0}.rx-big.pos,.rx-stats .pos{color:#14A44D}.rx-big.neg,.rx-stats .neg{color:#D93A3A}
+.rx-chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}.rx-chips span{background:var(--surface-2);border-radius:999px;padding:4px 11px;font-size:13px;color:var(--ink-2)}
+.rx-grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.rx-calc label{font-size:12px;color:var(--ink-3);display:block;margin:0 0 4px}.rx-lab{margin-top:12px!important}
+.rx-step{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.rx-step button{border:0;background:var(--surface-2);width:40px;height:40px;font-size:18px;color:var(--ink);cursor:pointer}.rx-step span{flex:1;text-align:center;font-weight:700;color:var(--ink)}
+.rx-seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.rx-seg button{flex:1;border:0;background:var(--surface);padding:9px 4px;font-size:13px;cursor:pointer;color:var(--ink-2)}
+.rx-seg button.on{background:var(--ink);color:var(--bg);font-weight:700}
+.rx-stats{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);margin-top:12px}.rx-stats div{padding:10px 4px 0}
+.rx-stats small{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3)}.rx-stats b{font-size:18px;color:var(--ink)}
+.rx-note{font-size:12px;color:var(--ink-3);margin:10px 0 0}
+.rx-dot{cursor:pointer}.rx-tap{font-size:12px;color:var(--ink-2);margin:6px 0 0}.rx-chips span.rx-bust{background:#FDE7E7;color:#B42318;font-weight:700}

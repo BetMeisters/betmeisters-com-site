@@ -228,6 +228,57 @@
   }
   function pts(x) { if (x == null) return "–"; var r = Math.round(x * 100) / 100; return (r > 0 ? "+" : r < 0 ? "−" : "") + Math.abs(r).toFixed(2); }
   function pct(x, signed) { if (x == null) return "–"; var r = Math.round(x * 1000) / 10; return (signed && r > 0 ? "+" : r < 0 ? "−" : "") + Math.abs(r).toFixed(1) + "%"; }
+  /* Owner 21 Dec 21:54: Results page additions - last 10 dots, profit day by day, 'What you would have made'. All three follow the tier
+     buttons and use exactly the list the summary line counts (same profit(), same UK days), so every figure matches the site. */
+  var RX = { bank: 500, unit: 10, since: "all" }, RX_BANKS = [100, 250, 500, 1000, 2000, 5000], RX_UNITS = [1, 2, 5, 10, 20, 50];
+  function resExtra(box, list) {
+    if (!box) return;
+    var L = list.filter(function (t) { return t.result && t.result !== "open"; }).sort(function (a, b) { return setT(a) - setT(b); });
+    if (!L.length) { box.innerHTML = ""; return; }
+    var gbp = function (x) { var r = Math.round(x); return (r < 0 ? "\u2212" : "+") + "\u00a3" + Math.abs(r).toLocaleString("en-GB"); };
+    /* last 10 */
+    var last = L.slice(-10).reverse(), dc = function (t) { var p = profit(t); return t.result === "void" || Math.abs(p) < 1e-9 ? "v" : t.result === "half-lost" ? "hl" : t.result === "half-won" ? "hw" : p > 0 ? "w" : "l"; };
+    var lw = last.filter(function (t) { return profit(t) > 0; }).length, ll = last.filter(function (t) { return profit(t) < 0; }).length, lp = last.reduce(function (a, t) { return a + profit(t); }, 0);
+    var dots = '<div class="rx-card rx-l10"><div><p class="rx-tag">Last 10 results</p><div class="rx-dots">' + last.map(function (t) { var c = dc(t); return '<span role="button" tabindex="0" class="rx-dot rx-' + c + '" title="' + esc((t.combo ? "Double @ " + fmtOdds(t.price) : (t.selection || "") + " @ " + fmtOdds(t.price)) + " \u00b7 " + (t.event || "") + " \u00b7 " + t.result) + '"></span>'; }).join("") + '</div><p class="rx-tap" id="rx-tap"></p></div><p class="rx-l10t"><b>' + lw + " won, " + ll + " lost</b> \u00b7 " + pts(lp) + ' pts<br><small>newest first \u00b7 tap a dot for the bet</small></p></div>';
+    /* day by day */
+    var days = {}; L.forEach(function (t) { var k = dayKey(tDay(t)); days[k] = (days[k] || 0) + profit(t); });
+    var D = Object.keys(days).sort(), V = D.map(function (k) { return days[k]; }), c = 0, C = V.map(function (v) { return c += v; });
+    var W = Math.max(820, Math.round((box.clientWidth || 400) * 1.7)), H = 340, pl = 70, pr = 8, pt = 34, pb = 30, n = D.length, bw = (W - pl - pr) / n;
+    var hi = Math.max.apply(null, C.concat([0])), lo = Math.min.apply(null, C.concat([0])), bhi = Math.max.apply(null, V.map(Math.abs).concat([1e-9]));
+    var span = (hi - lo) || 1, y = function (v) { return pt + (hi - v) / span * (H - pt - pb - 70); }, by0 = H - pb - 35, bs = 30 / bhi;
+    var step = Math.max(1, Math.pow(10, Math.floor(Math.log10(Math.max(Math.abs(hi), Math.abs(lo), 1)))));
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Running profit and each day">';
+    for (var g = Math.ceil(lo / step) * step; g <= hi; g += step) s += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y(g) + '" y2="' + y(g) + '" class="rx-grid"/><text class="rx-ax" x="' + (pl - 6) + '" y="' + (y(g) + 6) + '" text-anchor="end">' + (g > 0 ? "+" : "") + g + '</text>';
+    V.forEach(function (v, i) { var h = Math.abs(v) * bs; s += '<rect x="' + (pl + i * bw + bw * .15) + '" width="' + (bw * .7) + '" y="' + (v >= 0 ? by0 - h : by0) + '" height="' + Math.max(h, 1) + '" class="' + (v >= 0 ? "rx-up" : "rx-dn") + '" rx="1"><title>' + D[i] + ": " + pts(v) + ' pts</title></rect>'; });
+    s += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + by0 + '" y2="' + by0 + '" class="rx-base"/>';
+    s += '<polyline class="rx-line" points="' + C.map(function (v, i) { return (pl + i * bw + bw / 2).toFixed(1) + "," + y(v).toFixed(1); }).join(" ") + '"/>';
+    var lab = n > 1 ? [0, Math.floor(n / 3), Math.floor(2 * n / 3), n - 1] : [0];
+    lab.forEach(function (i, j) { var d = new Date(D[i] + "T12:00:00Z"); s += '<text class="rx-ax" x="' + (i === n - 1 && n > 1 ? W - pr : i === 0 ? pl : pl + i * bw + bw / 2) + '" y="' + (H - 2) + '" text-anchor="' + (i === n - 1 && n > 1 ? "end" : i === 0 ? "start" : "middle") + '">' + d.getUTCDate() + " " + d.toLocaleString("en-GB", { month: "short", timeZone: "UTC" }) + '</text>'; });
+    s += '<text x="' + (W - pr) + '" y="' + (pt - 8) + '" text-anchor="end" class="rx-end ' + (C[n - 1] >= 0 ? "pos" : "neg") + '">' + pts(C[n - 1]) + ' pts</text></svg>';
+    var d0 = new Date(D[0] + "T12:00:00Z"), from = d0.getUTCDate() + " " + d0.toLocaleString("en-GB", { month: "short", timeZone: "UTC" });
+    var chart = '<div class="rx-card"><p class="rx-tag">Every settled bet since ' + from + '</p><h3 class="rx-h">Profit, day by day</h3><p class="rx-sub">The tiers chosen above, by UK day. Winners and losers.</p>' + s + '<p class="rx-leg"><span><i></i>Running total (pts)</span><span><i class="b"></i>Each day (green up, red down)</span></p></div>';
+    var calc = '<div class="rx-card rx-calc"><p class="rx-tag">What you would have made</p><div class="rx-big" id="rx-money"></div><div class="rx-chips" id="rx-chips"></div>' +
+      '<div class="rx-grid2"><div><label>Starting bank</label><div class="rx-step"><button type="button" data-rx="bank" data-d="-1" aria-label="Lower bank">\u2212</button><span id="rx-bank"></span><button type="button" data-rx="bank" data-d="1" aria-label="Raise bank">+</button></div></div>' +
+      '<div><label>\u00a3 per point</label><div class="rx-step"><button type="button" data-rx="unit" data-d="-1" aria-label="Lower stake">\u2212</button><span id="rx-unit"></span><button type="button" data-rx="unit" data-d="1" aria-label="Raise stake">+</button></div></div></div>' +
+      '<label class="rx-lab">Since</label><div class="rx-seg" id="rx-since"><button type="button" data-v="all">' + from + '</button><button type="button" data-v="30">Last 30 days</button><button type="button" data-v="7">Last 7 days</button></div>' +
+      '<div class="rx-stats"><div><small>Bets</small><b id="rx-n"></b></div><div><small>Return on stakes</small><b id="rx-roi"></b></div><div><small>Worst drop</small><b id="rx-dd"></b></div></div>' +
+      '<p class="rx-note">From our real settled bets, at the published prices and stakes, for the tiers chosen above. Past results do not guarantee future results. 18+ | BeGambleAware | Please gamble responsibly</p></div>';
+    box.innerHTML = dots + chart + calc;
+    var calcDraw = function () {
+      var B = L; if (RX.since !== "all") { var cutK = dayKey(Date.now() - (RX.since - 1) * 864e5); B = L.filter(function (t) { return dayKey(tDay(t)) >= cutK; }); } /* UK days: last 7 = today and the 6 UK days before, as the chart */
+      var cum = 0, peak = 0, dd = 0, st = 0, bust = null; B.forEach(function (t) { cum += profit(t); st += t.stake || 1; peak = Math.max(peak, cum); dd = Math.min(dd, cum - peak); if (bust == null && RX.bank + cum * RX.unit <= 0) bust = tDay(t); });
+      var m = cum * RX.unit, me = $("#rx-money"); me.textContent = bust ? "Bank ran out" : gbp(m); me.className = "rx-big " + (bust || m < 0 ? "neg" : "pos"); /* review: no green profit once the bank has gone */
+      $("#rx-chips").innerHTML = '<span>\u00a3' + RX.bank.toLocaleString("en-GB") + ' bank</span><span>\u00a3' + RX.unit + ' a point</span>' + (bust ? '<span class="rx-bust">bank ran out on ' + new Date(bust).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: SITE_TZ }) + ' \u00b7 use a smaller stake</span>' : '<span>bank now \u00a3' + Math.round(RX.bank + m).toLocaleString("en-GB") + '</span>');
+      $("#rx-bank").textContent = "\u00a3" + RX.bank.toLocaleString("en-GB"); $("#rx-unit").textContent = "\u00a3" + RX.unit;
+      var sB = stats(B); $("#rx-n").textContent = sB.settled; var r = $("#rx-roi"); r.textContent = sB.roi == null ? "\u2013" : pct(sB.roi, true); /* same counting as the summary line (voids not counted) */ r.className = cum >= 0 ? "pos" : "neg";
+      $("#rx-dd").textContent = dd < 0 ? gbp(dd * RX.unit) : "\u00a30";
+      [].forEach.call(box.querySelectorAll("#rx-since button"), function (b) { b.classList.toggle("on", b.getAttribute("data-v") === RX.since); });
+    };
+    [].forEach.call(box.querySelectorAll("[data-rx]"), function (b) { b.addEventListener("click", function () { var k = b.getAttribute("data-rx"), A = k === "bank" ? RX_BANKS : RX_UNITS, i = A.indexOf(RX[k]) + +b.getAttribute("data-d"); RX[k] = A[Math.max(0, Math.min(A.length - 1, i))]; calcDraw(); }); });
+    [].forEach.call(box.querySelectorAll("#rx-since button"), function (b) { b.addEventListener("click", function () { RX.since = b.getAttribute("data-v"); calcDraw(); }); });
+    [].forEach.call(box.querySelectorAll(".rx-dot"), function (d) { var show = function () { $("#rx-tap").textContent = d.getAttribute("title"); }; d.addEventListener("click", show); d.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); show(); } }); });
+    calcDraw();
+  }
   function cls(x) { return x > 0.0001 ? "pos" : x < -0.0001 ? "neg" : ""; }
   /* Owner 24 Nov 19:52: Bet Value Checker on price-based picks only (NCM tips, Combo Meister, Acca Meister; TOM/OCM/OAM keep stats only, 46.005).
      Fair price = 1 / our fair chance. The punter types the price they can get and sees value v fair. */
@@ -2073,6 +2124,7 @@
         if ($("#res-chart")) cumChart($("#res-chart"), list);
         var s = stats(list);
         $("#res-summary").textContent = s.settled + " settled · " + s.won + " won · " + s.lost + " lost · " + pts(s.profit) + " pts · ROI " + pct(s.roi, true);
+        resExtra($("#res-extra"), list); /* Owner 21 Dec 21:54 */
         /* Owner 12 Nov 14:52: same day-grouped list as the Tips page; every tip drops down into its card */
         var rows = list.slice().sort(function (a, b) { return new Date(tDay(b)) - new Date(tDay(a)) || new Date(b.lastStart || b.start) - new Date(a.lastStart || a.start); }), total = rows.length; /* Owner 14 Dec: newest match day first, one header per day (was settle order, so days repeated) */
         rows = rows.slice(0, resLimit);
