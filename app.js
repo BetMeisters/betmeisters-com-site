@@ -542,7 +542,7 @@
     }
     /* Owner 5 Nov 16:51: every open tip shows an Exchange line (keeps the cards aligned and says where the chance comes from) */
     var lqS = lq ? ' · <span class="lq ' + t.liquidity + '">' + lq + "</span>" : "";
-    if (t.fairSrc === "Exchanges") return '<p class="tip-market exch-line"><b>Exchange:</b> chance from Smarkets + Matchbook; bet at the bookmaker price' + lqS + "</p>";
+    if (t.fairSrc === "Exchanges") return '<p class="tip-market exch-line"><b>Exchange:</b> chance from the exchanges; bet at the bookmaker price' + lqS + "</p>";
     /* Owner 9 Nov 14:16: checked on Betfair Exchange via the sharp market; exchNone = no current exchange price for this market */
     if (t.exchNone) return '<p class="tip-market exch-line"><b>Exchange:</b> no current Betfair Exchange price; chance from ' + esc(t.fairSrc || "the bookmakers") + ", bookmakers only" + lqS + "</p>";
     if (t.fairSrc) return '<p class="tip-market exch-line"><b>Exchange:</b> not checked; chance from ' + esc(t.fairSrc) + ", bookmakers only" + lqS + "</p>";
