@@ -538,7 +538,7 @@
     var lq = { deep: "Big stakes usually fine", medium: "Medium stakes", thin: "Small stakes only" }[t.liquidity] || "";
     if (t.exch) {
       var at = fmtTime(t.exch.at);
-      return '<p class="tip-market exch-line"><b>Exchange:</b> ' + fmtOdds(t.exch.price) + " on " + esc(t.exch.src || "Smarkets") + " · £" + Number(t.exch.avail).toLocaleString("en-GB") + " available at " + at.eat + " UK" + (lq ? ' · <span class="lq ' + t.liquidity + '">' + lq + "</span>" : "") + "</p>";
+      return '<p class="tip-market exch-line"><b>Exchange:</b> ' + fmtOdds(t.exch.price) + " on the exchange · £" + Number(t.exch.avail).toLocaleString("en-GB") + " available at " + at.eat + " UK" + (lq ? ' · <span class="lq ' + t.liquidity + '">' + lq + "</span>" : "") + "</p>";
     }
     /* Owner 5 Nov 16:51: every open tip shows an Exchange line (keeps the cards aligned and says where the chance comes from) */
     var lqS = lq ? ' · <span class="lq ' + t.liquidity + '">' + lq + "</span>" : "";
