@@ -38,11 +38,11 @@ BM.MEISTERS = [
     bio: "An AI-assisted Meister that finds value with statistics and the sharp market, then makes every bet pass a written sporting case. It works out a fair price for every selection from sharp prices and the exchanges, and looks at a bet only when a UK bookmaker beats that price, usually by 5% or more, and checks it again on the live sharp market just before it goes out. A second bookmaker or the exchange confirms the price, except where one bookmaker is allowed at a bigger edge. Then the sporting case decides: team news, motivation and form are read, and one clear red flag stops the bet. It covers many leagues, not only the top ones. Every tip shows its chance and its closing price, so the record can be checked as well as the profit.",
     specialities: ["AI-assisted", "Stats and maths", "Football", "Tennis", "Basketball"],
     method: [
-      "Every sport except horse racing: from 20 Nov the Number Cruncher's racing has its own record as the NCM Racing Meister",
+      "Football, basketball and other sports, every tip priced against the sharp market",
       "AI-assisted: estimates the chance from Pinnacle, the exchanges and the bookmaker consensus",
-      "Fair price = 1 ÷ chance. From 17 Dec: a bet is looked at when the best price beats it, usually by 5% or more, checked again on the live sharp market before it goes out, and tipped when the sporting case finds no red flag (team news, motivation, form). Football: unders only on goal totals, no overs or draws. 7 to 16 Dec: from 2%, second bookmaker or exchange, top competitions only. Before 7 Dec: 5% to 14%, edge alone. Pro = prices 2.00 and above, Free = prices under 2.00 (from 17 Dec; earlier tips re-tagged to match)",
+      "Fair price = 1 ÷ chance. A bet is looked at when the best price beats it, usually by 5% or more, checked again on the live sharp market before it goes out, and tipped when the sporting case finds no red flag (team news, motivation, form). Football: unders only on goal totals, no overs or draws. Pro = prices 2.00 and above, Free = prices under 2.00",
       "Published early, before the market catches up: get on at the published price, not at the off",
-      "Records the closing price (in racing the Betfair starting price from 19 Nov, the bookmaker starting price before) for every tip, to show whether it beat the market"
+      "Records the closing price for every tip, to show whether it beat the market"
     ]
   },
   {
@@ -59,7 +59,7 @@ BM.MEISTERS = [
       "Tips when the best price beats the fair price by 1.5% to 13.5%; 13.5% or more is treated as a price error",
       "Free = edge 1.5% to 4.49%; Pro = edge 4.5% to 13.49%; prices 1.50 to 10.00; 1 point, half a point at 6.00 or more",
       "One bookmaker is enough (named on the tip); the price is checked again a few minutes later, and at 7.5% or more it must also beat the exchange where the exchange prices the game",
-      "One bet per event; record from 25 November, separate from the Number Cruncher Meister"
+      "One bet per event; its own record, separate from the Number Cruncher Meister"
     ]
   },
   {
@@ -86,13 +86,13 @@ BM.MEISTERS = [
     initials: "DM",
     who: "AI-assisted Meister · doubles",
     role: "Doubles with edge · its own record",
-    bio: "The Doubles Meister builds doubles, in every sport including horse racing, from two legs that are each priced above our fair price, so the whole double carries an edge. It started as a separate trial on 16 November (as the Combo Meister) and became a full Meister on 25 November; from 29 November it sells doubles only, and every figure on this site is its doubles record. Every double is a tip: published before the first leg starts, with its combined price, its chance and its result kept on the record. Legs follow the same price rules as our singles, and every leg is checked again just before the double is published.",
-    specialities: ["Doubles", "Edge and a case on every leg", "Football", "Basketball", "Racing"],
+    bio: "The Doubles Meister builds doubles from two legs that are each priced above our fair price, so the whole double carries an edge. Every figure on this site is its doubles record. Every double is a tip: published before the first leg starts, with its combined price, its chance and its result kept on the record. Legs follow the same price rules as our singles, and every leg is checked again just before the double is published.",
+    specialities: ["Doubles", "Edge and a case on every leg", "Football", "Basketball"],
     method: [
-      "From 17 Dec: every leg beats our fair price (usually by 5% or more), is confirmed by a second bookmaker or the exchange, and passes its own sporting case. Legs priced 1.30 to 3.00, combined price capped at 6.99. Free under 3.50, Pro at 3.50 and above. 7 to 16 Dec: legs from 2% with a second bookmaker, top competitions only. Before 7 Dec: 5% to 12% per leg, at least 40% likely",
+      "Every leg beats our fair price (usually by 5% or more), is confirmed by a second bookmaker or the exchange, and passes its own sporting case. Legs priced 1.30 to 3.00, combined price capped at 6.99. Free under 3.50, Pro at 3.50 and above.",
       "Every double at 1 point; combined edge shown on every double",
       "Legs follow our singles' price rules, and every leg needs two prices: a second bookmaker or the exchange at or above the fair price; every leg checked again before publishing",
-      "Doubles only from 29 November. Record from 16 November (doubles)"
+      "Doubles only, with its own record"
     ]
   },
   {

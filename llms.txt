@@ -1,6 +1,6 @@
 # BetMeisters
 
-> BetMeisters (betmeisters.com) publishes betting tips for football, horse racing, tennis, basketball and other sports. Every tip is published before the start with its price, bookmaker, stake and the chance we give it, worked out from the sharp betting market with the bookmaker margin removed. Every result, win or lose, stays on the public record from 5 November 2026. No affiliate links in any tip. 18+ only. Please gamble responsibly: BeGambleAware.org.
+> BetMeisters (betmeisters.com) publishes betting tips for football, horse racing, tennis, basketball and other sports. Every tip is published before the start with its price, bookmaker, stake and the chance we give it, worked out from the sharp betting market with the bookmaker margin removed. Every result, win or lose, stays on the public record. No affiliate links in any tip. 18+ only. Please gamble responsibly: BeGambleAware.org.
 
 ## Tips and record
 - [Today's tips](https://betmeisters.com/tips): open tips with price, stake, chance and start time

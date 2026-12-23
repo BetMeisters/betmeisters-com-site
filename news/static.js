@@ -87,18 +87,18 @@
     var when = function (iso) { var d = new Date(iso), uk = new Intl.DateTimeFormat('en-GB', Object.assign({ timeZone: 'Europe/London', weekday: 'short' }, hm)).format(d), lt = ''; try { var l = new Intl.DateTimeFormat('en-GB', hm).format(d), u = new Intl.DateTimeFormat('en-GB', Object.assign({ timeZone: 'Europe/London' }, hm)).format(d); if (l !== u) lt = ' · ' + l + ' your time'; } catch (x) {} return uk + ' UK' + lt; };
     fetch('/tips_feed.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (f) {
       var rec = f.record || {}, sg = function (v) { return (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(2); };
-      if (strip && rec.pts != null) strip.querySelector('.bmf-s2').textContent = 'All Meisters ' + sg(rec.pts) + ' pts since 5 Nov, every loser counted';
+      if (strip && rec.pts != null) strip.querySelector('.bmf-s2').textContent = 'Active Meisters ' + sg(rec.pts) + ' pts, every loser counted';
       var front = document.querySelector('.front');
       if (front && (f.next || []).length && !document.querySelector('.bmf-top')) { var tr = document.createElement('section'); tr.className = 'bmf-top';
         tr.innerHTML = '<div class="sec-h"><h2>Next tips · free until 1 January</h2><a href="' + U + '">All of today\'s tips →</a></div><ul class="bmf">' + f.next.slice(0, 3).map(function (t) {
           return '<li><a href="' + U + '"><span class="bmf-t">' + e(when(t.start)) + ' · ' + e(t.tier) + ' · ' + e(t.who) + '</span><b>' + e(t.sel) + ' @ ' + (+t.price).toFixed(2) + '</b><span class="bmf-e">' + e(t.event) + (t.chance ? ' · chance ' + Math.round(t.chance * 100) + '%' : '') + '</span></a></li>'; }).join('') + '</ul>' +
           /* Owner 30 Nov site review: Meister boxes removed here (the record strip lower down shows them once) */ (false && (f.meisters || []).length ? '<div class="bmf-mrow">' + f.meisters.map(function (m) { return '<a href="' + U + '"><span>' + e(m.name) + '</span><b class="' + (m.pts >= 0 ? 'pos' : 'neg') + '">' + sg(m.pts) + ' pts</b><i>' + m.n + ' settled</i></a>'; }).join('') +
-            '<a class="tot" href="' + U + '"><span>All Meisters since 5 Nov</span><b>' + sg(rec.pts) + ' pts</b><i>' + rec.tips + ' settled · ' + (rec.roi >= 0 ? '+' : '−') + Math.abs(rec.roi).toFixed(1) + '% return</i></a></div>' : '');
+            '<a class="tot" href="' + U + '"><span>Active Meisters</span><b>' + sg(rec.pts) + ' pts</b><i>' + rec.tips + ' settled · ' + (rec.roi >= 0 ? '+' : '−') + Math.abs(rec.roi).toFixed(1) + '% return</i></a></div>' : '');
         front.parentNode.insertBefore(tr, front.nextSibling); }
       if (!box) return;
       var M = f.meisters || [];
       box.innerHTML = (M.length ? '<div class="bmf-ms">' + M.map(function (m) { return '<a href="' + U + '"><span class="bmf-mn">' + e(m.name) + '</span><b class="' + (m.pts >= 0 ? 'pos' : 'neg') + '">' + sg(m.pts) + ' pts</b><span class="bmf-ms-s">' + m.n + ' settled · ' + m.won + ' won</span></a>'; }).join('') + '</div>' : '') +
-        '<p class="bmf-rec"><b>All Meisters since 5 November:</b> ' + sg(rec.pts) + ' pts from ' + rec.tips + ' settled tips (' + (rec.roi >= 0 ? '+' : '−') + Math.abs(rec.roi).toFixed(1) + '% return), every loser counted. <b>Every tip is free to read until 1 January.</b></p>' +
+        '<p class="bmf-rec"><b>Active Meisters:</b> ' + sg(rec.pts) + ' pts from ' + rec.tips + ' settled tips (' + (rec.roi >= 0 ? '+' : '−') + Math.abs(rec.roi).toFixed(1) + '% return), every loser counted. <b>Every tip is free to read until 1 January.</b></p>' +
         ((f.next || []).length ? '<div class="bmf-h">Next tips, free to read</div><ul class="bmf">' + f.next.map(function (t) {
           return '<li><a href="' + U + '"><span class="bmf-t">' + e(when(t.start)) + ' · ' + e(t.tier) + ' · ' + e(t.who) + '</span><b>' + e(t.sel) + ' @ ' + (+t.price).toFixed(2) + '</b><span class="bmf-e">' + e(t.event) + (t.chance ? ' · chance ' + Math.round(t.chance * 100) + '%' : '') + '</span></a></li>'; }).join('') + '</ul>' : '<p>No open tips right now: new tips are published through the day.</p>') +
         '<p class="bmf-f">From the BetMeisters tips pages. Tips are opinions, not guarantees. 18+ only.</p>';
