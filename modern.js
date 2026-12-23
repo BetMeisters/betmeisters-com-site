@@ -14,7 +14,7 @@
       return '<a class="mh-nt" href="/tips"><span class="mh-nm">' + uk(t.start) + ' UK · ' + esc(t.sport) + ' · ' + esc(t.who) + '</span><b>' + esc(t.sel) + ' <em>@ ' + Number(t.price).toFixed(2) + '</em></b><span class="mh-ne">' + esc(t.event) + (t.chance ? ' · our chance ' + Math.round(t.chance * 100) + '%' : '') + '</span></a>';
     }).join('') + '<a class="mh-all" href="/tips">All of today\'s tips →</a></aside>' : '';
     h.innerHTML = '<div class="in"><div class="mh-l"><h1>Every tip priced.<br><span>Every result kept.</span></h1>' +
-      '<p>Our Meisters publish every tip before the start, with the price and the chance we give it. Winners and losers stay on the record. Pro tips are free until 1 January 2027.</p>' + '' +
+      '<p>Our Meisters publish every tip before the start, with the price and the chance we give it. Winners and losers stay on the record. Pro tips are free for now. Founding offer from January: a one-off £1 gets you in as a founding member. Full prices from 1 April 2027.</p>' + '' +
       '<div class="acts"><a class="cta" href="/tips">See today\'s tips →</a><a class="cta2" href="/meisters">How the Meisters work</a></div>' +
       (r ? '<div class="st"><div><b class="' + (r.pts >= 0 ? 'g' : '') + '">' + sg(r.pts) + '</b><span>points, Active Meisters</span></div><div><b>' + (r.tips >= 1000 ? Number(r.tips).toLocaleString('en-GB') : r.tips) + '</b><span>settled tips, voids not counted</span></div><div><b>' + (r.roi >= 0 ? '+' : '−') + Math.abs(r.roi).toFixed(1) + '%</b><span>return on stakes</span></div>' +
         (c ? '<div><b>' + c.pct + '%</b><span>beat the closing price</span></div>' : '') + '</div>' : '') + '</div>' + side + '</div>';
@@ -76,6 +76,8 @@
       st.innerHTML = '<div><b class="' + (r.pts >= 0 ? 'g' : '') + '">' + sgn(r.pts) + '</b><span>points, Active Meisters</span></div><div><b>' + (r.tips >= 1000 ? Number(r.tips).toLocaleString('en-GB') : r.tips) + '</b><span>settled tips, voids not counted</span></div><div><b>' + (r.roi >= 0 ? '+' : '−') + Math.abs(r.roi).toFixed(1) + '%</b><span>return on stakes</span></div>' + (c ? '<div><b>' + c.pct + '%</b><span>beat the closing price</span></div>' : '');
       left.appendChild(st);
     }
+    /* trust_2412 (approved Owner 24 Dec 01:37-01:39): all-in record line (computed live by app.js) and the CSV download, under the four figures */
+    if (pg === 'results' && window.BM_ALLIN_LINE) left.insertAdjacentHTML('beforeend', window.BM_ALLIN_LINE(true, 'ai-head') + '<p class="ai-csv"><a href="/tips.csv" download>\u2193 Download every tip (CSV)</a><span>every settled tip since 5 Nov 2026 (no racing), updated after each settle</span></p>');
     w.appendChild(left); if (html) w.appendChild(side); head.classList.add('ph-big'); if (!html) head.classList.add('ph-solo');
   }
   if (/^(tips|results)$/.test(document.body.getAttribute('data-page') || '')) fetch('tips_feed.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(sidePanel).catch(function () { sidePanel(null); });

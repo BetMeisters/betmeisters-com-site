@@ -960,14 +960,14 @@ window.BMLive = (function () {
   function phoneMenu() { var here = location.pathname.replace(/\.html$/, "").replace(/\/$/, "");
     var L = function (h, t) { return '<a href="' + h + '"' + (here === h.replace(/\/$/, "") ? ' aria-current="page"' : "") + ">" + t + "</a>"; };
     var MORE = [["/news/about.html", "About us"], ["/news/bookie-reviews.html", "Bookmaker reviews"], ["/news/which-uk-bookmaker-has-the-best-odds.html", "Best odds index"], ["/news/how-we-score.html", "How we score reviews"], ["/price-charts", "Price charts"]].concat(VALUE_CHECKER ? [["/value", "Value checker"]] : []).concat([["/how-we-pick", "How we pick"] /* 23 Dec (draft) HOW WE PICK */, ["/news/safer-gambling.html", "Safer gambling"], ["/privacy", "Privacy and cookies"]]);
-    return '<div class="pm"><a class="pm-quick" href="/tips">Today\'s tips \u2192</a><div class="pm-lv">' + navLive("pm-l") + "</div>" + /* Owner 23 Dec (draft): In play / Open with live counts */ '<a class="pm-pro" href="/pro"' + (here === "/pro" ? ' aria-current="page"' : "") + '>Pro tips <small>Free until 1 Jan 2027</small></a>' + /* [SHARED CHANGE pro_2312] */
+    return '<div class="pm"><a class="pm-quick" href="/tips">Today\'s tips \u2192</a><div class="pm-lv">' + navLive("pm-l") + "</div>" + /* Owner 23 Dec (draft): In play / Open with live counts */ '<a class="pm-pro" href="/pro"' + (here === "/pro" ? ' aria-current="page"' : "") + '>Pro tips <small>Free for now</small></a>' + /* [SHARED CHANGE pro_2312] */
       '<details class="pm-g"' + (SPORT_PAGES.some(function (x) { return here === x[1]; }) ? " open" : "") + '><summary>Tips by sport <span class="pm-c" aria-hidden="true">\u203a</span></summary><div class="pm-sp">' + SPORT_PAGES.map(function (x) { return L(x[1], x[0]); }).join("") + "</div></details>" +
       L("/results", "Results &amp; record") + L("/meisters", "The Meisters") + L("/news/", "News &amp; guides") + L("/performance", "Performance") +
       '<details class="pm-g pm-more"><summary>More <span class="pm-c" aria-hidden="true">\u203a</span></summary><div class="pm-ml">' + MORE.map(function (x) { return L(x[0], x[1]); }).join("") + "</div></details></div>"; }
   function brand() { return '<a class="brand" href="/" aria-label="BetMeisters home">' + shield("#FFC629") + '<span class="brand-word"><span>BET</span>MEISTERS<small class="brand-tag">TRUST THE MEISTERS</small></span></a>'; }
   function header() {
     var seg = function (key, opts, cur) { return '<span class="seg" role="group">' + opts.map(function (o) { return '<button type="button" data-' + key + '="' + o[0] + '" aria-pressed="' + (o[0] === cur) + '">' + o[1] + "</button>"; }).join("") + "</span>"; };
-    return '<div class="utility"><div class="wrap util-grid"><span class="rg"><a class="util-free" href="/pro">Pro tips free until 1 Jan 2027</a><span class="util-rg"><span class="util-dot"> · </span>18+<span class="util-only"> only</span> · Bet responsibly</span></span>' +
+    return '<div class="utility"><div class="wrap util-grid"><span class="rg"><a class="util-free" href="/pro">Pro tips free for now</a><span class="util-rg"><span class="util-dot"> · </span>18+<span class="util-only"> only</span> · Bet responsibly</span></span>' +
       (window.BM_PUBLIC ? "" : '<span class="util-access"><label class="seg-label" for="access-select">Preview as</label><select id="access-select" class="access-select">' +
       [["full", "Full Meister Access"], ["visitor", "Visitor · no subscription"]].concat(MEISTERS.filter(function (m) { return m.id !== "removed"; }).map(function (m) { return ["sub:" + m.id, m.name + " only"]; }))
         .map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === access ? " selected" : "") + ">" + esc(o[1]) + "</option>"; }).join("") +
@@ -1866,14 +1866,14 @@ window.BMLive = (function () {
     el.innerHTML = '<div class="pf-in hx-g"><div class="hx-hd"><h1>Every tip priced. <span>Every result kept.</span></h1>' +
       '<p class="pf-sub">Two Meisters. Every tip published before the start, with its price and our chance. Winners and losers stay on the record.</p></div><div class="hx-left">' + nextTipCard() +
       '<div class="pf-stats">' + st(pts(m.profit), "points, Active Meisters", m.profit >= 0 ? "g" : "") + st(pct(m.roi, true), "return on stakes") +
-      (function () { var w = weekStats(p2Set()); return w.weeks ? st(w.up + " of " + w.weeks, "weeks in profit (full weeks, UK)", w.up * 2 >= w.weeks ? "g" : "") : ""; })() + st(cn(p2Set().filter(function (t) { return t.result !== "void"; }).length), "settled tips, voids not counted") + "</div>" +
+      (function () { var w = weekStats(p2Set()); return w.weeks ? st(w.up + " of " + w.weeks, "weeks in profit (full weeks, UK)", w.up * 2 >= w.weeks ? "g" : "") : ""; })() + st(cn(p2Set().filter(function (t) { return t.result !== "void"; }).length), "settled tips, voids not counted") + "</div>" + allInLine(true) + /* trust_2412: all-in record line under the four figures */
       /* Owner 29 Nov 13:55: the hero's news panel (news is lower down) becomes 'How it works' for newcomers */
       '<div class="hx-card pf-how"><p class="pf-nk">How it works</p><ol class="pf-steps">' +
         '<li><b>We price every game</b><span>Our chance comes from the sharp betting market with the bookmaker margin removed.</span></li>' +
         '<li><b>We tip only where the price is bigger</b><span>Every tip goes out before the start with its price, our chance and the stake.</span></li>' +
         '<li><b>Every result stays on the record</b><span>Winners and losers, settled from two sources and never edited.</span></li>' +
       '</ol></div></div>' +
-      '<div class="hx-ft"><div class="pf-acts"><a class="pf-cta" href="/tips">See today\'s tips →</a><a class="pf-cta2" href="/meisters">Meet the Meisters</a></div><p class="pf-founders" style="margin-top:12px;font-size:14px;color:#DCE4F5">Pro tips are free until 1 January 2027.</p></div>' + (function () { /* Owner 14 Dec 12:25: fill the How it works gap - latest results, computed live from the record */
+      '<div class="hx-ft"><div class="pf-acts"><a class="pf-cta" href="/tips">See today\'s tips →</a><a class="pf-cta2" href="/meisters">Meet the Meisters</a></div><p class="pf-founders" style="margin-top:12px;font-size:14px;color:#DCE4F5">Pro tips are free for now. Founding offer from January: a one-off £1 gets you in as a founding member. Full prices from 1 April 2027.</p></div>' + (function () { /* Owner 14 Dec 12:25: fill the How it works gap - latest results, computed live from the record */
         var D = p2Done().slice(-6).reverse(), tot = 0; if (!D.length) return "";
         D.forEach(function (t) { tot += profit(t); });
         var w = weekStats(p2Set()), cur = ukWeek(new Date().toISOString()), tw = 0, tn = 0;
@@ -1891,7 +1891,7 @@ window.BMLive = (function () {
           '<p class="pf-links hx-links"><a class="pf-all" href="/results">All results →</a><a class="pf-all" href="/meisters">How the Meisters work →</a></p>';
       })() + "</div>";
   }
-  /* Owner 29 Nov 13:55: Free v Pro explained on the homepage (Pro goes members-only on 1 Jan 2027) */
+  /* Owner 29 Nov 13:55: Free v Pro explained on the homepage (Pro goes members-only in January 2027) */
   function freeVPro(el) {
     if (!el) return;
     var L = p2(), P = L.filter(function (t) { return t.tier === "pro"; }), F = L.filter(function (t) { return t.tier !== "pro"; });
@@ -1900,7 +1900,7 @@ window.BMLive = (function () {
     var card = function (k, title, line, m, cnt, extra) { return '<div class="fvp-c fvp-' + k + '"><p class="fvp-k">' + title + '</p><p class="fvp-line">' + line + '</p><p class="fvp-n"><b class="pts ' + cls(m.profit) + '">' + pts(m.profit) + ' pts</b><span>' + cn(cnt) + ' settled tips · return ' + pct(m.roi, true) + '</span></p>' + extra + "</div>"; };
     el.innerHTML = '<section aria-labelledby="h-fvp"><div class="sec-head"><div><p class="eyebrow">Two tiers, one record</p><h2 class="sec-title" id="h-fvp">Free v Pro</h2></div><a class="more" href="/performance#h-pvf">Pro v Free charts</a></div>' +
       '<div class="fvp">' + card("free", "Free", "Open to everyone, always. Every Meister has Free tips.", mf, n(F), "") +
-      card("pro", "Pro", "Each Meister\u2019s strongest tips by its own rules. Free for everyone until 1 January 2027, then for members.", mp, n(P), "") +
+      card("pro", "Pro", "Each Meister\u2019s strongest tips by its own rules. Free for everyone for now, then for members.", mp, n(P), "") +
       "</div></section>";
   }
   function meistersGlance(el, chartEl) {
@@ -2444,6 +2444,8 @@ window.BMLive = (function () {
       /* Owner 12 Nov 12:20: the numbers and the charts moved off the home page */
       if ($("#pf-today")) todayStrip($("#pf-today")); /* Owner 29 Nov: Today removed from Performance */
       headline($("#p2-headline"), p2(), { four: true });
+      if ($("#p2-headline")) $("#p2-headline").insertAdjacentHTML("beforeend", allInLine(false)); /* trust_2412: all-in record line under The numbers */
+      if ($("#pf-allin-about")) $("#pf-allin-about").innerHTML = allInAbout(); /* trust_2412: How the record is counted */
       if (window.BM_PERF2) perfTierTable($("#scorecards")); else p2Board($("#scorecards"));
       if (window.BM_PERF2) { meistersGlance($("#glance"), $("#glance-chart")); madeVExpected($("#mve")); }
       if ($("#pf-mrec")) meisterRecord($("#pf-mrec"));
@@ -2625,7 +2627,7 @@ window.BMLive = (function () {
       $("#dx-hero").innerHTML = '<div class="dx-hero-in"><div class="dx-hl"><h1>Doubles Meister</h1>' +
         '<p class="dx-sub">Doubles built from legs that each beat the fair price, each confirmed by a second bookmaker or the exchange and passing its own sporting case, so the combined price carries an edge too. Both legs must win.</p>' /* wording from meisters.html and the existing 'How a double works' line */ +
         '<div class="dx-figs">' + fig(pts(m.profit), "points", m.profit >= 0 ? "g" : "r") + fig(pct(m.roi, true), "return on stakes") + fig(cn(nSet), "settled doubles, voids not counted") + fig(cn(m.won), "doubles landed") + "</div>" +
-        '<p class="dx-free">Pro tips are free until 1 January 2027.</p></div>' +
+        '<p class="dx-free">Pro tips are free for now. Founding offer from January: a one-off £1 gets you in as a founding member. Full prices from 1 April 2027.</p></div>' +
         '<aside class="dx-today-sum" aria-label="Today\u2019s doubles at a glance"><p class="dx-k">Today\u2019s doubles</p>' +
         (TD.length ? '<p class="dx-big"><b>' + TD.length + "</b> " + (TD.length === 1 ? "double" : "doubles") + " on the card</p>" + bar() + '<ul class="dx-key">' + key("won", "won") + key("lost", "lost") + key("void", "void") + key("live", "in play") + key("wait", "first leg landed, second to come") + key("soon", "to come") + "</ul>" +
           (nextLeg ? '<p class="dx-next">Next leg <b>' + ukDayShort(nextLeg.l.start) + " " + uk(nextLeg.l.start) + " UK</b> \u00b7 " + (locked(nextLeg.t) ? "Pro double" : esc(nextLeg.l.sel)) + "</p>" : "") +
@@ -2902,7 +2904,7 @@ window.BMLive = (function () {
       '<p class="tp-when">' + (t.combo ? "First leg " : oop(t) ? "Not before " : "Kick-off ") + tpDate(t.start) + " · " + esc(meisterById(t.meister).name) + "</p></div>" + stamp + "</div>" +
       tpPriceLine(t, lock) + "</div></header>";
     var main = "";
-    if (lock) main += '<section class="tp-card tp-lock">' + ICON.lock + "<div><h2 class=\"tp-h2\">The selection is for subscribers</h2><p>This is a Pro tip from " + esc(meisterById(t.meister).name) + '. <a href="#join" data-join>Subscribe</a> to this Meister or get Full Meister Access to see it. Pro tips are free until 1 January 2027.</p><p>The full tip, the price and the result show here for everyone once it is settled.</p></div></section>';
+    if (lock) main += '<section class="tp-card tp-lock">' + ICON.lock + "<div><h2 class=\"tp-h2\">The selection is for subscribers</h2><p>This is a Pro tip from " + esc(meisterById(t.meister).name) + '. <a href="#join" data-join>Subscribe</a> to this Meister or get Full Meister Access to see it. Pro tips are free for now. Founding offer from January: a one-off £1 gets you in as a founding member. Full prices from 1 April 2027.</p><p>The full tip, the price and the result show here for everyone once it is settled.</p></div></section>';
     if (done && st) main += '<section class="tp-card tp-res r-' + t.result + '"><h2 class="tp-h2">The result</h2><p class="tp-score">' + esc(st.text) + "</p>" + tpSources(st) + (t.settledAt ? '<p class="tp-sub">Settled ' + tpDate(t.settledAt) + "</p>" : "") + "</section>";
     if (t.combo) main += '<section class="tp-card"><h2 class="tp-h2">The two legs</h2><p class="tp-lede">' + (lock ? "" : "Both legs must win: " + t.legs.map(function (l) { return fmtOdds(l.price); }).join(" \u00d7 ") + " = " + fmtOdds(t.price) + ". One loser and the double loses; a void leg leaves the other as a single.") + "</p>" + tpLegs(t, lock) + (t.note && !lock ? '<p class="tp-note">' + esc(tpScrub(t.note)) + "</p>" : "") + "</section>";
     else if (!lock) {
@@ -3005,6 +3007,41 @@ window.BMLive = (function () {
     });
   };
   /* ===== end TIP PAGES + SEARCH ===== */
+  /* ===== [ALL-IN RECORD trust_2412] Owner 24 Dec 01:37-01:39 (approved): the all-in record line, small writing under the main Active Meisters figures
+     (homepage, Results header, Performance "The numbers") and a point in "How the record is counted". Every settled tip published in Phase 2
+     (from 5 Nov 06:00 UK): Active and Retired Meisters, singles, doubles and the retired trebles and 4+ leg accas. Hidden tips (taken down before the
+     start because our price data was wrong) out; racing (retired) out with the same racing tests as BM.TIPS_NCMR / BM.COMBOS_RACING. Same stats() and
+     profit() as every figure on the site; multiples priced with the Doubles Meister's leg maths. Also feeds the build's tips.csv (com/tips_csv.js). ===== */
+  function allInList(opt) {
+    opt = opt || {};
+    var FROM = new Date("2026-11-05T06:00:00Z").getTime();
+    var rac = function (t) { return t.meister === "ncmr" || t.meister === "ncmrold" || /racing/i.test(t.sport || "") || t.betType === "Each way" || t.section === "TOMR"; };  /* reviewer must-fix 24 Dec: TOM racing doubles stored as singles (sport Multiples) */
+    var racM = function (a) { return a.racing || (a.legs || []).some(function (l) { return /racing/i.test(l.sport || "") || / \d{1,2}:\d{2} /.test(l.event || ""); }); };
+    var multi = function (a) {
+      var L = a.legs.slice().sort(function (x, y) { return new Date(x.start) - new Date(y.start); });
+      var P = L.reduce(function (m, l) { return m * l.price; }, 1);
+      var lost = L.some(function (l) { return l.result === "lost"; }), open = L.some(function (l) { return !l.result || l.result === "open"; });
+      var f = L.reduce(function (m, l) { var r = l.result; return m * (r === "won" ? l.price : r === "void" ? 1 : r === "half-won" ? (1 + l.price) / 2 : r === "half-lost" ? 0.5 : 1); }, 1);
+      return { id: a.id, combo: true, legs: L, nLegs: L.length, comboRet: lost ? 0 : f, price: Math.round(P * 100) / 100, stake: a.stake || 1, start: L[0].start, lastStart: L[L.length - 1].start, meister: a.meister, tier: a.tier, src: a, racing: racM(a),
+        result: lost ? "lost" : open ? "open" : f > 1.0001 ? "won" : f < 0.9999 ? "lost" : "void" };
+    };
+    var out = [], seen = {};
+    BM.ALL_POSTED.tips.forEach(function (t) { if (t.phase !== 2 || t.hidden || rac(t) || t.meister === "close") return; out.push(t); });
+    BM.ALL_POSTED.multis.forEach(function (a) { if (seen[a.id] || a.hidden || !a.legs || !a.legs.length) return; seen[a.id] = 1; var m = multi(a);
+      if (new Date(a.publishedAt || a.published || m.start).getTime() < FROM || m.racing) return; out.push(m); });
+    return out.filter(function (t) { return t.result && t.result !== "open"; });
+  }
+  function allInLine(dark, cls) {
+    var A = stats(allInList()), act = stats(p2Set());
+    return '<p class="ai-line' + (dark ? " ai-dark" : "") + (cls ? " " + cls : "") + '" data-allin="1"><b>Active Meisters</b> ' + pts(act.profit) + ' pts<span class="ai-sep" aria-hidden="true">\u00b7</span><b>All-in record</b> (incl. retired methods) <span style="white-space:nowrap">' + pts(A.profit) + " pts on " + cn(A.settled) + ' tips</span><a href="/performance#h-about">How it\u2019s counted</a></p>';
+  }
+  function allInAbout() {
+    var A = stats(allInList());
+    return '<b>All-in record:</b> every settled tip published since 5 Nov 2026, from the Active Meisters and the retired methods, singles, doubles and the retired trebles and accas, with the same points rules as every other figure. Racing (retired) is left out, and so are tips taken down before the start because our price data was wrong. Currently ' + pts(A.profit) + " pts on " + cn(A.settled) + " settled tips, " + pct(A.roi, true) + " on stakes.";
+  }
+  window.BM_ALLIN = function () { var L = allInList(), s = stats(L), act = {}; p2().forEach(function (t) { act[t.id] = t; }); s.list = L; s.site = function (t) { return act[t.id] || null; }; s.name = function (id) { return meisterById(id).name; }; s.profitOf = profit; return s; };
+  window.BM_ALLIN_LINE = allInLine;
+  /* ===== end ALL-IN RECORD ===== */
   /* ===== [PRO PAGE pro_2312] Owner 23 Dec (draft): the Pro page (/pro). Every figure comes from p2() through the same stats() and profit() as Performance and Results; nothing is recalculated another way. ===== */
   RENDER.pro = function () {
     var L = p2(), isPro = function (t) { return t.tier === "pro"; };
