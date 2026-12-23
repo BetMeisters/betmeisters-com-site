@@ -1844,3 +1844,9 @@ body[data-page="results"] .page-head:not(.ph-big) { min-height: 342px; }
 @media (min-width: 761px) { #res-story:empty { min-height: 1200px; } }
 @media (min-width: 1000px) { #res-story:empty { min-height: 1010px; } }
 @media (min-width: 1101px) { #res-sports:empty { min-height: 36px; } #res-story:empty { min-height: 750px; } }
+
+/* 23 Dec IN-PLAY FAULT FIX (inplay_fix_2312): the old compact home rule in styles.css (body[data-page="home"] .inplay-list .ip-main > :not(.ip-sel):not(.ip-ev) {display:none})
+   also hid the live-score slot, so home In play rows showed no score, minute or pill. Show the score line whenever live.json has the match
+   (singles: .ip-score; double legs already show through .leg-chips above). With no live score yet the row stays compact as before. */
+body[data-page="home"] .inplay-list .ip-main > .ip-score:has(.lv) { display: flex !important; flex-direction: column; align-items: flex-start; gap: 2px; }
+.ip-what { font-size: 12px; font-weight: 600; color: var(--ink-3, #5B6B88); margin-left: 6px; letter-spacing: 0; text-transform: none; }

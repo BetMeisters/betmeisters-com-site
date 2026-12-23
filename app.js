@@ -400,6 +400,10 @@ window.BMLive = (function () {
   function nextLegStart(t) { if (!t.combo || !t.legs || t.result !== "open" || new Date(t.start) > Date.now()) return t.start; var L = t.legs.filter(function (l) { return !l.result || l.result === "open"; }).sort(function (x, y) { return new Date(x.start) - new Date(y.start); }); return L.length ? L[0].start : t.start; }
   function upcoming() { return open().filter(function (t) { return !isLive(t) && !isWaiting(t); }); }
   function live() { return open().filter(isLive); }
+  /* 23 Dec in-play fix: ONE count for "in play" everywhere (hero, In play section, menu, Now board, Today strip) = live(): singles under way
+     plus doubles with a leg being played (a double counts once). Doubles between legs are "Open", not in play. Same words as the Today strip. */
+  function ipWords(L) { var sg = L.filter(function (t) { return !t.combo; }).length, db = L.length - sg; return sg + (sg === 1 ? " single" : " singles") + " + " + db + (db === 1 ? " double" : " doubles"); }
+  function ipCount(el, L) { if (!el) return; el.textContent = cn(L.length); var w = el.nextElementSibling; if (!w || !w.classList.contains("ip-what")) { w = document.createElement("span"); w.className = "ip-what"; el.parentNode.insertBefore(w, el.nextSibling); } w.textContent = L.length ? ipWords(L) + " in play" : ""; }
   /* Owner 5 Dec 23:51 + 6 Dec 00:09: a double counts on the UK day its LAST leg is played (a closed day, month or year never changes later) */
   /* Owner 18 Dec 10:50 (4): small (i) that shows one plain sentence on tap or hover */
   function ix(tip) { return ' <button type="button" class="ix" aria-label="What this means" data-tip="' + esc(tip) + '">i</button>'; }
@@ -465,7 +469,7 @@ window.BMLive = (function () {
     var l = applyFilt(live()).sort(function (x, y) { return new Date(nextLegStart(y)) - new Date(nextLegStart(x)); }), /* Owner 18 Dec 16:13: newest start first, by the leg in play for doubles */ A = multi ? accasLive() : [], C = multi ? combosLive() : [];
     if (!sec) return;
     sec.hidden = !l.length && !A.length && !C.length;
-    if (countEl) countEl.textContent = l.length + A.length + C.length;
+    if (countEl) ipCount(countEl, l); /* 23 Dec in-play fix: count + "x singles + y doubles in play" (A and C are always empty: multi = false) */
     /* Owner 12 Nov 12:45: nothing vanishes between the off and the result; the home strip shows the first few and expands in place */
     var tipsH = l.length ? (max && l.length > max ? inPlayList(l.slice(0, max)) + '<div class="ip-rest" hidden>' + inPlayList(l.slice(max)) + '</div><button type="button" class="inplay-more ip-toggle">Show all ' + cn(l.length) + " tips in play ▾</button>" : inPlayList(l)) : "";
     var accH = A.length ? '<div class="ip-accas"><p class="ip-sub">Accas in play · ' + A.length + "</p>" + A.map(accaLiveRow).join("") + "</div>" : "";
@@ -1691,7 +1695,7 @@ window.BMLive = (function () {
     var tl = function (lab, c, sub) { return tile(lab, clvTxt(c.avg), sub, c.avg == null ? "" : cls(c.avg)); };
     var h = tl("Average CLV", all, cn(all.n) + " bets measured, Active Meisters (a double counts once)") +
       tile("Beat the close · per bet", all.beat == null ? "\u2013" : pct(all.beat), "Share of those " + cn(all.n) + " bets with CLV above zero (a double counts once)", all.beat == null ? "" : all.beat >= 0.5 ? "pos" : "neg") +
-      tl("Official CLV", off, off.n ? cn(off.n) + " bets since 14 Nov, when CLV became our measure" : "First closes land as today's games start") +
+      tl("Official CLV", off, off.n ? cn(off.n) + " bets with a closing price, measured from when CLV became our measure" /* labels_fix 23 Dec: owner rule, no record-start dates */ : "First closes land as today's games start") +
       tl("Last 7 days", w, cn(w.n) + " tips") + tl("NCM", ncm, cn(ncm.n) + " tips");
     var by = {}; L.forEach(function (t) { if (clvOf(t) == null || t.result === "void") return; var k = dayKey(tDay(t)); (by[k] = by[k] || []).push(clvOf(t)); });
     var ks = Object.keys(by).sort();
@@ -1765,9 +1769,11 @@ window.BMLive = (function () {
   function ukWeek(iso) { var d = new Date(ukDay(iso) + "T00:00:00Z"), w = (d.getUTCDay() + 6) % 7; d.setUTCDate(d.getUTCDate() - w); return d.toISOString().slice(0, 10); }
   function weekStats(list) { var W = {}; list.forEach(function (t) { if (t.result === "open" || t.result === "void") return; var k = ukWeek(t.combo && t.lastStart ? t.lastStart : t.start); W[k] = (W[k] || 0) + profit(t); }); var cur = ukWeek(new Date().toISOString()), f0 = list.reduce(function (m, t) { var d = ukDay(t.start); return !m || d < m ? d : m; }, ""), ks = Object.keys(W).filter(function (k) { return k < cur && k >= f0; }).sort(); /* 23 Dec sweep fix (M6): full UK weeks (Mon-Sun) only - a week that began before the record's first day is a part week */ return { weeks: ks.length, up: ks.filter(function (k) { return W[k] > 0; }).length, last: ks.length ? W[ks[ks.length - 1]] : null, lastKey: ks.length ? ks[ks.length - 1] : null, W: W }; }
   function nextTipCard() { var now = Date.now(), O = p2().filter(function (t) { return t.result === "open" && new Date(t.start).getTime() > now; }).sort(byStart); var t = O[0]; if (!t) { /* Owner 14 Dec 14:38: never leave the hero empty - show what is in play, or the latest result */
-      var IP = p2().filter(function (x) { return x.result === "open" && new Date(x.start).getTime() <= now; }).sort(byStart);
-      if (IP.length) { var y = IP[IP.length - 1];
-        return '<a class="pf-next pf-live" href="' + tipURL(y) + '"><span class="pf-nx-k"><i class="pf-dot"></i>In play now \u00b7 ' + esc(y.sport || "") + (IP.length > 1 ? ' \u00b7 ' + IP.length + ' tips running' : '') + '</span><b>' + esc(y.selection || y.sel || "") + ' <em>@ ' + Number(y.price).toFixed(2) + '</em></b><span class="pf-nx-e">' + esc(y.event || "") + '</span>' + (window.BMLive ? '<span class="pf-nx-lv">' + BMLive.slot(y.combo ? ((y.legs || []).filter(legLive)[0] || {})._k : y.id, "chip", locked(y)) + '</span>' : '') + '<span class="pf-nx-f">' + tierWord(y) + ' \u00b7 Next tips go out at the next hourly scan \u00b7 Follow it live \u2192</span></a>'; }
+      /* 23 Dec in-play fix: the hero counted every open bet past its first start (doubles between legs too: "5 tips running" v In play 1).
+         It now uses live(), the same list and count as the In play section and the menu, and features the bet most recently kicked off. */
+      var IP = live().sort(function (a, b) { return new Date(nextLegStart(a)) - new Date(nextLegStart(b)); });
+      if (IP.length) { var y = IP[IP.length - 1], yl = y.combo ? (y.legs || []).filter(legLive)[0] || {} : null, ylk = locked(y);
+        return '<a class="pf-next pf-live" href="' + tipURL(y) + '"><span class="pf-nx-k"><i class="pf-dot"></i>In play now \u00b7 ' + esc((yl ? yl.sport : y.sport) || "") + (IP.length > 1 ? ' \u00b7 ' + cn(IP.length) + ' in play (' + ipWords(IP) + ')' : '') + '</span><b>' + (ylk ? "Pro tip" : esc(yl ? yl.sel || "" : y.selection || y.sel || "") + ' <em>@ ' + Number(yl ? yl.price : y.price).toFixed(2) + '</em>') + '</b><span class="pf-nx-e">' + esc(yl ? (yl.event || "") + " \u00b7 double leg " + ((y.legs || []).indexOf(yl) + 1) + " of " + (y.legs || []).length + " \u00b7 double @ " + Number(y.price).toFixed(2) : y.event || "") + '</span>' + (window.BMLive ? '<span class="pf-nx-lv">' + BMLive.slot(yl ? yl._k : y.id, "chip", ylk) + '</span>' : '') + '<span class="pf-nx-f">' + tierWord(y) + ' \u00b7 Next tips go out at the next hourly scan \u00b7 Follow it live \u2192</span></a>'; }
       var D = p2Done(); var z = D[D.length - 1]; if (!z) return "";
       return '<a class="pf-next" href="' + tipURL(z) + '"><span class="pf-nx-k">Latest result \u00b7 ' + esc(z.sport || (z.combo ? "Double" : "")) + '</span><b>' + esc(z.combo ? "Double" : (z.selection || z.sel || "")) + ' <em>' + (profit(z) >= 0 ? "+" : "\u2212") + Math.abs(profit(z)).toFixed(2) + ' pts</em></b><span class="pf-nx-e">' + esc(z.event || "") + '</span><span class="pf-nx-f">No tip open right now \u00b7 we scan every hour and post the moment a price is worth it \u00b7 All results \u2192</span></a>'; } var tm = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(t.start));
     return /* 23 Dec draft: tip pages */ '<a class="pf-next" href="' + tipURL(t) + '"><span class="pf-nx-k">Next tip \u00b7 ' + esc(tm) + ' UK \u00b7 ' + esc(t.sport || "") + '</span><b>' + esc(t.selection || t.sel || "") + ' <em>@ ' + Number(t.price).toFixed(2) + '</em></b><span class="pf-nx-e">' + esc(t.event || "") + '</span><span class="pf-nx-f">' + tierWord(t) + (O.length > 1 ? ' \u00b7 +' + (O.length - 1) + ' more today' : '') + ' \u00b7 See the full case \u2192</span></a>'; }
@@ -2206,8 +2212,8 @@ window.BMLive = (function () {
   setInterval(function () { $$("[data-trcd]").forEach(function (el) { el.textContent = trCd(el.getAttribute("data-trcd")); }); }, 1000);
   /* Menu: In play and Open with their live counts (same lists as the Tips page sections) */
   function navLive(cls0) { var a = live().length, b = waiting().length;
-    return '<a class="' + (cls0 || "gn-live") + '" href="/tips#in-play-sec"><i class="tcx-dot' + (a ? "" : " off") + '" aria-hidden="true"></i>In play <b data-navc="ip">(' + cn(a) + ')</b></a><a class="' + (cls0 || "gn-live") + '" href="/tips#open-wait-sec"><i class="tcx-ring" aria-hidden="true"></i>Open <b data-navc="op">(' + cn(b) + ")</b></a>"; }
-  function navCounts() { var a = "(" + cn(live().length) + ")", b = "(" + cn(waiting().length) + ")"; $$('[data-navc="ip"]').forEach(function (e) { e.textContent = a; }); $$('[data-navc="op"]').forEach(function (e) { e.textContent = b; }); }
+    return '<a class="' + (cls0 || "gn-live") + '" href="/tips#in-play-sec"><i class="tcx-dot' + (a ? "" : " off") + '" aria-hidden="true"></i>In play <b data-navc="ip" title="' + ipWords(live()) + ' in play">(' + cn(a) + ')</b></a><a class="' + (cls0 || "gn-live") + '" href="/tips#open-wait-sec"><i class="tcx-ring" aria-hidden="true"></i>Open <b data-navc="op">(' + cn(b) + ")</b></a>"; }
+  function navCounts() { var a = "(" + cn(live().length) + ")", b = "(" + cn(waiting().length) + ")", at = ipWords(live()) + " in play"; $$('[data-navc="ip"]').forEach(function (e) { e.textContent = a; e.title = at; }); $$('[data-navc="op"]').forEach(function (e) { e.textContent = b; }); }
   /* Results page: sport chips (current sports, plus Retired sports for past results from sports we no longer tip) */
   var TR_SP = [["all", "All sports"], ["Football", "Football"], ["Basketball", "Basketball"], ["American football", "NFL"], ["Tennis", "Tennis"], ["Esports", "eSports"], ["mixed", "Mixed doubles"], ["retired", "Retired sports"]];
   /* every settled tip or double sits under exactly one chip, so the chips add up to All: a double goes under its sport when both legs share it
@@ -2338,7 +2344,7 @@ window.BMLive = (function () {
         narrowBar($("#when-bar"), base.concat(allSettled), draw);
         var o = narrow(base), s = narrow(allSettled).slice().sort(function (a, b) { return new Date(tDay(b)) - new Date(tDay(a)); }).slice(0, 20); /* Owner 14 Dec: one header per match day */
         /* Owner 23 Dec (draft): In play as cards - the same list and order inPlaySection used (applyFilt(live()), newest start first); the section stays on screen when empty */
-        (function () { var sec = $("#in-play-sec"); if (!sec) return; var l = applyFilt(live()).sort(function (x, y) { return new Date(nextLegStart(y)) - new Date(nextLegStart(x)); }); sec.hidden = false; $("#in-play-n").textContent = l.length;
+        (function () { var sec = $("#in-play-sec"); if (!sec) return; var l = applyFilt(live()).sort(function (x, y) { return new Date(nextLegStart(y)) - new Date(nextLegStart(x)); }); sec.hidden = false; ipCount($("#in-play-n"), l);
           $("#in-play").innerHTML = tipCardsX(l, "live", "Nothing in play right now. When a tip starts it moves here until its result is confirmed."); })();
         (function () { var ot = $("#open-tips"), rc = $("#racing-today"); if (!ot) return; if (!rc) { rc = document.createElement("div"); rc.id = "racing-today"; ot.parentNode.insertBefore(rc, ot); }
           rc.innerHTML = ""; /* Owner 12 Dec: racing retired */ })();
