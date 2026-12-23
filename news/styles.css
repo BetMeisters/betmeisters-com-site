@@ -399,3 +399,17 @@ a.go-com{display:inline-block;margin-top:6px;padding:13px 22px;border-radius:6px
 .nf .tick input{width:20px;height:20px;margin:2px 0 0;accent-color:#B8860B;flex:none}
 .nf button{margin-top:6px;padding:13px 26px;border:0;border-radius:6px;background:#FFC629;color:#14130F;font:700 17px Barlow,Arial,sans-serif;cursor:pointer}
 .nf .fine{font-size:13px;color:#6b6656;margin:10px 0 0}
+
+/* ===== speed_2312 (draft 23 Dec): cookie bar. Slim bar on phones, Reject and Accept equal, page padded so the bar never covers the last buttons. consent.js unchanged. ===== */
+#cc{position:fixed;left:50%;right:auto;bottom:16px;margin:0;flex-wrap:nowrap;transform:translateX(-50%);width:calc(100% - 32px);max-width:620px;z-index:99;box-sizing:border-box;background:#0B1A3A;color:#EAF0FB;border:1px solid #2A4478;border-radius:14px;padding:12px 14px 12px 18px;display:flex;gap:14px;align-items:center;font:500 14.5px/1.4 Barlow,Arial,sans-serif;box-shadow:0 10px 30px rgba(7,17,42,.35)}
+#cc p{margin:0;flex:1 1 auto}#cc a{color:#FFC629;text-underline-offset:2px}
+#cc div{display:flex;gap:8px;flex:0 0 auto}
+#cc button{font:700 14px/1 Barlow,Arial,sans-serif;min-width:92px;min-height:40px;padding:0 16px;border-radius:10px;cursor:pointer;border:0;color:#0B1A3A}
+#cc button[data-v=no]{background:#EAF0FB}#cc button[data-v=yes]{background:#FFC629}
+#cc button:hover{filter:brightness(1.06)}#cc button:focus-visible{outline:3px solid #FFC629;outline-offset:2px}#cc button[data-v=yes]:focus-visible{outline-color:#EAF0FB}
+body:has(#cc){padding-bottom:96px}
+@media(max-width:600px){
+#cc{left:0;right:0;bottom:0;transform:none;width:auto;max-width:none;border-radius:14px 14px 0 0;border-width:1px 0 0;padding:9px 12px calc(9px + env(safe-area-inset-bottom));gap:10px;font-size:12.5px;line-height:1.3;box-shadow:0 -6px 20px rgba(7,17,42,.28)}
+#cc div{gap:6px}#cc button{min-width:68px;min-height:38px;padding:0 10px;font-size:13.5px;border-radius:9px}
+body:has(#cc){padding-bottom:calc(72px + env(safe-area-inset-bottom))}}
+/* ===== end speed_2312 cookie bar ===== */

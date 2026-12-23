@@ -16,18 +16,26 @@
 <meta name="twitter:description" content="Pro tips free until 1 January 2027. The full BetMeisters record: every settled tip, profit by tier and by Meister.">
 <meta name="twitter:image" content="https://betmeisters.com/og-image.png?v=1212">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="styles.css?v=20261223170242">
-<link rel="stylesheet" href="modern.css?v=20261223170242">
+<link rel="preload" href="/fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style id="bm-fonts">@font-face{font-family:'Barlow';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/barlow-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}@font-face{font-family:'Barlow';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/barlow-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'Barlow';font-style:normal;font-weight:500;font-display:swap;src:url(/fonts/barlow-latin-ext-500-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}@font-face{font-family:'Barlow';font-style:normal;font-weight:500;font-display:swap;src:url(/fonts/barlow-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'Barlow';font-style:normal;font-weight:600;font-display:swap;src:url(/fonts/barlow-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}@font-face{font-family:'Barlow';font-style:normal;font-weight:600;font-display:swap;src:url(/fonts/barlow-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'Barlow';font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/barlow-latin-ext-700-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}@font-face{font-family:'Barlow';font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/barlow-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'Barlow';font-style:normal;font-weight:800;font-display:swap;src:url(/fonts/barlow-latin-ext-800-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}@font-face{font-family:'Barlow';font-style:normal;font-weight:800;font-display:swap;src:url(/fonts/barlow-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/barlow-condensed-latin-ext-700-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/barlow-condensed-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:800;font-display:swap;src:url(/fonts/barlow-condensed-latin-ext-800-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:800;font-display:swap;src:url(/fonts/barlow-condensed-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}#bm-header{display:block;min-height:167.5px}@media(min-width:561px){#bm-header{min-height:157.4px}}@media(min-width:761px){#bm-header{min-height:136.5px}}@media(min-width:901px){#bm-header{min-height:134.3px}}#proof:not(:has(.pf-in)){min-height:880px}@media(min-width:901px){#proof:not(:has(.pf-in)){min-height:580px}}#open-tips:empty{min-height:70vh}body:has(#bm-footer) main>section~section,body:has(#bm-footer) main>div~section{visibility:hidden;animation:bm-show 0s 6s forwards}@keyframes bm-show{to{visibility:visible}}</style>
+<link rel="stylesheet" href="styles.css?v=20261223180316">
+<link rel="stylesheet" href="modern.css?v=20261223180316">
 <style>:root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); } [hidden] { display: none !important; }</style>
 <link rel="canonical" href="https://betmeisters.com/results">
+<meta name="theme-color" content="#0B1A3A">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
 </head>
 <body data-page="results">
 <div id="bm-header"></div>
 <div class="page-head"><div class="wrap"><nav class="sub-tabs" aria-label="Results sections"><a href="/results" class="on">All results</a><a href="/performance">Performance</a><a href="/meisters">The Meisters</a></nav><p class="eyebrow">The full record</p><h1>Every <span>result</span></h1><p>Winners and losers stay on the record. Profit is in points at the advised stake and the published price, so you can check every number.</p></div></div>
 <main class="wrap">
+  <section class="rs-sec" aria-labelledby="h-story">
+    <div id="res-sports"></div>
+    <h2 class="sec-title" id="h-story">How it is going</h2>
+    <div id="res-story"></div>
+  </section>
   <section aria-label="Filters">
     <div id="res-filters"></div>
     <div id="res-narrow"></div>
@@ -36,55 +44,19 @@
     <p class="eyebrow" id="res-summary"></p>
     <div id="res-extra"></div>
     <div class="sec-head"><div><h2 class="sec-title" id="h-all">Every settled tip</h2></div></div>
+    <div id="res-dayline"></div>
     <div id="res-table"></div>
   </section>
   <div id="pp-line"></div>
-  <section aria-labelledby="h-combo-res" class="mres-sec" hidden>
-    <div class="sec-head"><div><p class="eyebrow">Doubles Meister · separate record, not in the tip totals</p><h2 class="sec-title" id="h-combo-res">Settled doubles</h2></div><a class="more" href="combo.html">Doubles Meister record</a></div>
-    <p class="mres-line" id="res-combo-line"></p><div id="res-combos"></div>
-  </section>
   
   <p class="pf-note" style="margin:0" id="res-note">Every settled tip and double, winners and losers, newest first. Tap a tip to open its card. Charts and stats are on <a href="/performance">Performance</a>.</p>
 </main>
 <div id="bm-footer"></div>
 <script>window.BM_PUBLIC=1</script><script>window.BM_MERGE=1</script>
-<script src="data.js?v=20261223170242"></script>
-<script src="news_feed.js?v=20261223170242"></script>
-<script src="app.js?v=20261223170242"></script>
-<script src="modern.js?v=20261223170242"></script>
-<script src="consent.js?v=20261223170242"></script>
-<script>
-/* Owner 23 Nov 18:05: combos and accas on Results use the same compact rows as the tips, clearly marked, each in its own section; tap a row for every leg */
-(function () { var U = BM.accaUI; if (!U) return;
-  var KIND = { combo: ["Doubles Meister", "#7FD3FF", "DM"], tom: ["Original Combo Meister", "#9A6BD1", "OC"], rcm: ["Doubles Meister", "#B5651D", "DM"], acca: ["Acca Meister", "#FF5FA2", "AM"], oam: ["Original Acca Meister", "#D99A00", "OA"] };
-  function kindOf(a, isAcca) { if (isAcca) return (a.meister === "tom" || a.meister === "meister") ? KIND.oam : KIND.acca; return KIND[a.meister] || KIND.combo; }
-  function first(a) { return a.legs.slice().sort(function (x, y) { return new Date(x.start) - new Date(y.start); }); }
-  function row(a, isAcca) {
-    var k = kindOf(a, isAcca), st = U.state(a), P = U.price(a), p = U.pts(a), L = first(a), tm = U.time(L[0].start);
-    var won = a.legs.filter(function (l) { return /won|void/.test(l.result || ""); }).length;
-    return '<details class="trow mxrow" id="' + U.esc(a.id) + '" style="--mk:' + k[1] + '"><summary>' +
-      '<span class="tr-time">' + tm.eat + ' UK</span>' +
-      '<span class="tr-main"><span class="tr-sel"><span class="mk-tag">' + (isAcca ? "Acca" : "Combo") + '</span> ' + U.esc(a.title || (L.length + "-fold")) + ' <b>@ ' + U.odds(P) + '</b></span><span class="tr-ev">' + U.esc(k[0]) + ' · ' + won + ' of ' + L.length + ' legs landed · ' + a.stake + ' pt</span></span>' +
-      '<span class="tr-tags"><span class="badge mk-badge" title="' + U.esc(k[0]) + '">' + k[2] + '</span></span>' +
-      '<span class="tr-right"><span class="res ' + st + '">' + st + '</span><span class="tr-pl pts ' + U.cls(p) + '">' + U.ptsFmt(p) + '</span></span><span class="tr-chev" aria-hidden="true"></span></summary>' +
-      '<div class="tr-body"><ol class="acca-legs">' + L.map(U.legRow).join("") + '</ol>' + (a.note ? '<p class="acca-note">' + U.esc(a.note) + '</p>' : '') + '</div></details>';
-  }
-  function block(list, isAcca, listEl, lineEl, word) {
-    var set = list.filter(function (a) { return U.state(a) !== "open"; }).sort(function (x, y) { return new Date(first(y)[0].start) - new Date(first(x)[0].start); });
-    var w = set.filter(function (a) { return U.state(a) === "won"; }).length, P = set.reduce(function (m, a) { return m + U.pts(a); }, 0);
-    lineEl.textContent = set.length ? (set.length + " settled · " + w + " won · " + U.ptsFmt(P) + " pts. Newest first; tap one to see every leg.") : ("No settled " + word + " yet.");
-    var lim = 15;
-    function draw() {
-      var rows = set.slice(0, lim), groups = [], cur = null;
-      rows.forEach(function (a) { var key = U.dayKey(first(a)[0].start); if (!cur || cur.k !== key) { cur = { k: key, items: [] }; groups.push(cur); } cur.items.push(a); });
-      listEl.innerHTML = groups.map(function (g) { return '<section class="tday"><h3 class="tday-h">' + U.esc(U.dayLabel(g.k)) + ' <span class="count">' + g.items.length + " " + (g.items.length === 1 ? word.replace(/s$/, "") : word) + '</span></h3><div class="tlist">' + g.items.map(function (a) { return row(a, isAcca); }).join("") + "</div></section>"; }).join("") +
-        (set.length > lim ? '<p style="text-align:center;margin-top:14px"><button type="button" class="pill mres-more">Show ' + Math.min(15, set.length - lim) + ' more (' + (set.length - lim) + ' hidden)</button></p>' : "");
-      var mb = listEl.querySelector(".mres-more"); if (mb) mb.addEventListener("click", function () { lim += 15; draw(); });
-    }
-    draw();
-  }
-  block((BM.COMBOS || []).filter(function (a) { return a.legs && !a.hidden; }), false, document.getElementById("res-combos"), document.getElementById("res-combo-line"), "combos");
-})();
-</script>
+<script src="data.js?v=20261223180316"></script>
+<script src="news_feed.js?v=20261223180316"></script>
+<script src="app.js?v=20261223180316"></script>
+<script src="modern.js?v=20261223180316"></script>
+<script src="consent.js?v=20261223180316"></script>
 </body>
 </html>

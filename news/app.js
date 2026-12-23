@@ -4,8 +4,8 @@
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
   var BM_URL = "/tips";
   var tz = function (iso, zone, opt) { return new Intl.DateTimeFormat("en-GB", Object.assign({ timeZone: zone }, opt)).format(new Date(iso)); };
-  var when = function (iso) { return tz(iso, "Africa/Kampala", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false }) + " EAT · " + tz(iso, "Europe/London", { hour: "2-digit", minute: "2-digit", hour12: false }) + " UK"; };
-  var dateOnly = function (iso) { return tz(iso, "Africa/Kampala", { day: "numeric", month: "long", year: "numeric" }); };
+  var when = function (iso) { return tz(iso, "Europe/London", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false }) + " UK"; }; /* newsfix 23 Dec (draft): UK time only */
+  var dateOnly = function (iso) { return tz(iso, "Europe/London", { day: "numeric", month: "long", year: "numeric" }); };
   var secName = function (k) { var s = D.sections.filter(function (x) { return x[0] === k; })[0]; return s ? s[1] : k; };
   var byDate = function (a, b) { return new Date(b.date) - new Date(a.date); };
   var TOPICS = [["general", "General news"], ["sports-betting", "Sports betting"], ["bonuses", "Bonuses, rewards and VIP"], ["sweeps-markets", "Sweepstakes and prediction markets"], ["crypto", "Crypto"], ["licensing", "Licensing and regulation"], ["enforcement", "Enforcement"], ["safer-gambling", "Safer gambling"], ["accas-combos", "Accas and doubles"]];
@@ -14,9 +14,17 @@
   /* Owner 16 Nov 17:34: preview types (daily racing card, daily football, other sports roundup, event previews, weekend football from Thursday) and an FPL section */
   var PTYPES = [["tip", "Tip previews"], ["racing-card", "Racing card"], ["daily-football", "Daily football"], ["other-sports", "Other sports roundup"], ["event", "Event previews"], ["weekend-football", "Weekend football"], ["acca", "Acca previews"], ["combo", "Doubles previews"]];
   var ptOf = function (a) { return a.previewType || "tip"; };
+  /* newsfix 23 Dec (draft): the live offer only (football, basketball, NFL, tennis, eSports). Dropped preview types (racing card, acca) and dropped sports
+     are not offered as filters or menu entries; previews whose sports are all dropped sit under "Retired sports" (history, still linked). */
+  var LIVE_SP = ["football", "basketball", "nfl", "tennis", "esports"], LIVE_PT = ["tip", "daily-football", "other-sports", "event", "weekend-football", "combo"];
+  var SPORTS_LIVE = LIVE_SP.map(function (k) { return SPORTS.filter(function (t) { return t[0] === k; })[0]; }).filter(Boolean);
+  var PTYPES_LIVE = PTYPES.filter(function (t) { return LIVE_PT.indexOf(t[0]) >= 0; });
+  var SPN = { "American football": "NFL", "Esports": "eSports" };
+  var liveSportOf = function (n) { var k = sportSlug(SPN[n] || n); return LIVE_SP.indexOf(k) >= 0; };
+  var retiredOnly = function (a) { var s = a.sports || []; return s.length > 0 && !s.some(liveSportOf); };
   var FPLT = [["deadline", "Deadline previews"], ["review", "Weekly reviews"], ["guide", "FPL guides"]];
   var bmBox = function () { return '<a class="tip bm-link" href="' + BM_URL + '" rel="noopener"><span><span class="t-who">BetMeisters tips</span><br><span class="t-sel">See today\'s tips, chances and the full public record</span><br><span class="t-ev">Every tip, win or lose · no affiliate deals, adverts or sponsorship</span></span><span class="t-px">→</span></a>'; };
-  var sportSlug = function (name) { var t = SPORTS.filter(function (x) { return x[1] === name; })[0]; return t ? t[0] : ""; };
+  var sportSlug = function (name) { name = ({ "American football": "NFL", "Esports": "eSports" })[name] || name; var t = SPORTS.filter(function (x) { return x[1] === name; })[0]; return t ? t[0] : ""; }; /* newsfix: article tags use American football / Esports */
   var topicSlug = function (name) { var t = TOPICS.filter(function (x) { return x[1] === name; })[0]; return t ? t[0] : ""; };
   /* Owner 16 Nov 16:51: one tag list for articles AND reviews (same tags as the tips' sport tags); most items carry more than one */
   var REVCATS = [["bookies", "Bookie reviews", "Sports betting"], ["sweeps-markets", "Sweepstakes and prediction reviews", "Sweepstakes and prediction markets"], ["crypto", "Crypto site reviews", "Crypto"]];
@@ -40,14 +48,14 @@
   var sec = page === "section" ? hashId() : page === "article" ? ((D.articles.filter(function (a) { return a.id === hashId(); })[0] || {}).section) : page;
   var NAV = [["index.html", "Latest", page === "home"], /* Owner 25 Nov: "Home" pill renamed so it is not confused with the site home */
     /* Owner 25 Nov 15:24: Reviews moved to their own top menu (.com GNAV), out of the news strip */
-    ["news.html", "News", page === "news" || (page === "article" && art0.section !== "guides" && art0.section !== "previews"), [["news.html", "All news"]].concat(TOPICS.map(function (t) { return [topHref(t[0]), t[1]]; }))],
+    ["news.html", "News", page === "news" || (page === "article" && art0.section !== "guides" && art0.section !== "previews"), [["news.html", "All news"]].concat(TOPICS.filter(function (t) { return t[0] !== "accas-combos"; }).map(function (t) { return [topHref(t[0]), t[1]]; }))],
     ["bonuses.html", "Bonuses", page === "bonuses", [["bonuses.html", "All bonuses"], ["bonuses.html#sports-betting", "Sports betting offers"], ["bonuses.html#how-it-works", "How offers are chosen"]]],
-    ["previews.html", "Previews", sec === "previews" || page === "previews" || (page === "article" && art0.section === "previews"), [["previews.html", "All previews"]].concat(PTYPES.map(function (t) { return ["previews.html#" + t[0], t[1]]; })).concat(SPORTS.slice(0, 8).map(function (t) { return ["previews.html#" + t[0], t[1]]; }))],
+    ["previews.html", "Previews", sec === "previews" || page === "previews" || (page === "article" && art0.section === "previews"), [["previews.html", "All previews"]].concat(PTYPES_LIVE.map(function (t) { return ["previews.html#" + t[0], t[1]]; })).concat(SPORTS_LIVE.map(function (t) { return ["previews.html#" + t[0], t[1]]; }))],
     ["fpl.html", "FPL", page === "fpl" || (page === "article" && art0.section === "fpl"), [["fpl.html", "All FPL"]].concat(FPLT.map(function (t) { return ["fpl.html#" + t[0], t[1]]; }))],
     ["section.html#guides", "Guides", sec === "guides"]];
   $("#hdr").innerHTML =
     '<div class="notice">18+ only · This site contains affiliate links · We list licensed operators only and show where each is allowed · <a href="https://www.begambleaware.org" rel="noopener">BeGambleAware.org</a></div>' +
-    '<div class="wrap"><div class="edition"><span>' + tz(new Date().toISOString(), "Africa/Kampala", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + '</span><span>Kampala · London</span></div>' +
+    '<div class="wrap"><div class="edition"><span>' + tz(new Date().toISOString(), "Europe/London", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + '</span><span>London</span></div>' +
     '<a class="mast" href="index.html"><span class="shield" aria-hidden="true">BM</span><span><span class="wm" style="display:block">BetMeisters<span>.news</span></span><span class="tg" style="display:block">Betting · Casino · Markets</span></span></a>' +
     '<nav class="sections" aria-label="Sections">' + NAV.map(function (n) { var a = '<a href="' + n[0] + '"' + (n[2] ? ' class="on"' : "") + ">" + n[1] + (n[3] ? ' <span class="caret" aria-hidden="true">▾</span>' : "") + "</a>"; return n[3] ? '<span class="dd">' + a + '<span class="dd-menu">' + n[3].map(function (m) { return '<a href="' + m[0] + '">' + m[1] + "</a>"; }).join("") + "</span></span>" : a; }).join("") + "</nav></div>";
   $("#ftr").innerHTML = '<footer class="foot"><div class="wrap"><div class="foot-cols">' +
@@ -60,13 +68,13 @@
 
   /* ---------- pieces ---------- */
   /* Owner 17 Nov 09:02: smaller, clearer bet boxes. One compact layout for singles and multiples: label row, selection, event, then a stats line; legs as a tight list */
-  var shortWhen = function (iso) { return tz(iso, "Africa/Kampala", { weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false }) + " EAT"; };
+  var shortWhen = function (iso) { return tz(iso, "Europe/London", { weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false }) + " UK"; };
   var shortWho = function (w) { return { "Number Cruncher Meister": "Number Cruncher", "The Original Meister": "Original Meister" }[w] || String(w || ""); };
   /* Owner 17 Nov 10:20: Pro Picks teaser. Never names a pick, an event or a price: counts, sports, average edge and the record only */
   function ppTeaser(art) {
-    var P = D.proPicks, today = tz(new Date().toISOString(), "Africa/Kampala", { year: "numeric", month: "2-digit", day: "2-digit" });
+    var P = D.proPicks, today = tz(new Date().toISOString(), "Europe/London", { year: "numeric", month: "2-digit", day: "2-digit" });
     if (!P || !P.n) return "";
-    var isToday = tz(P.date + "T12:00:00+03:00", "Africa/Kampala", { year: "numeric", month: "2-digit", day: "2-digit" }) === today;
+    var isToday = tz(P.date + "T12:00:00+03:00", "Europe/London", { year: "numeric", month: "2-digit", day: "2-digit" }) === today;
     if (!isToday) return "";
     var sp = Object.keys(P.sports).map(function (k) { return P.sports[k] + " " + k.toLowerCase(); }).join(", ");
     var mine = art && (art.sports || []).filter(function (x) { return P.sports[x]; }).map(function (x) { return P.sports[x]; }).reduce(function (a, b) { return a + b; }, 0);
@@ -85,10 +93,12 @@
     if (L && L.pro) return '<a class="bx single" href="' + BM_URL + '" rel="noopener"><span class="bx-h"><span class="bx-tag">Pro tip</span><span class="bx-who">' + esc(shortWho(t.who)) + '</span><span class="bx-px">Pro</span></span><span class="bx-body"><span class="bx-sel">Subscribers only</span><span class="bx-ev">' + esc(t.event) + '</span><span class="bx-cmp">' + esc(t.comp) + '</span></span><span class="bx-f">Now a Pro tip at BetMeisters.com · 18+</span></a>';
     var res = L && L.r && L.r !== "open" ? L.r : null;
     var started = new Date(t.start) <= new Date();
+    /* newsfix 23 Dec (draft): no result yet and started more than 4 hours ago -> 'Result due', not 'In play' */
+    var due = !res && started && (new Date() - new Date(t.start)) > 4 * 3600 * 1000;
     return '<a class="bx single" href="' + BM_URL + '" rel="noopener">' +
       '<span class="bx-h"><span class="bx-tag">' + (t.special ? "Meister Special" : "Tip") + '</span><span class="bx-who">' + esc(shortWho(t.who)) + '</span><span class="bx-px">' + t.price.toFixed(2) + "</span></span>" +
       '<span class="bx-body"><span class="bx-sel">' + esc(t.sel) + '</span><span class="bx-ev">' + esc(t.event) + '</span><span class="bx-cmp">' + esc(t.comp) + '</span><span class="bx-bar" title="Our chance"><i style="width:' + Math.round(t.chance * 100) + '%"></i></span><span class="bx-edge">Fair price ' + (1 / t.chance).toFixed(2) + " · edge " + ((t.price * t.chance - 1) >= 0 ? "+" : "−") + Math.abs(Math.round((t.price * t.chance - 1) * 1000) / 10) + "%</span></span>" +
-      '<span class="bx-st"><span><small>Chance</small><b>' + Math.round(t.chance * 1000) / 10 + '%</b></span><span><small>' + (res ? "Result" : started ? "Status" : "Starts (EAT)") + "</small><b" + (res ? ' class="res-' + res + '"' : "") + ">" + (res ? RES_TXT[res] || res : started ? "In play" : shortWhen(t.start).replace(" EAT", "")) + "</b></span><span><small>Stake</small><b>" + (t.stake || 1) + " pt</b></span></span>" +
+      '<span class="bx-st"><span><small>Chance</small><b>' + Math.round(t.chance * 1000) / 10 + '%</b></span><span><small>' + (res ? "Result" : started ? "Status" : "Starts (UK)") + "</small><b" + (res ? ' class="res-' + res + '"' : "") + ">" + (res ? RES_TXT[res] || res : due ? "Result due" : started ? "In play" : shortWhen(t.start).replace(" UK", "")) + "</b></span><span><small>Stake</small><b>" + (t.stake || 1) + " pt</b></span></span>" +
       '<span class="bx-f">Record at BetMeisters.com · no affiliate deals · 18+</span></a>';
   }
   /* Owner 16 Nov 17:45: acca and combo previews carry the full multiple, every leg, with its chance and the long-odds warning */
@@ -113,7 +123,12 @@
     var r = D.record, cell = function (lab, x) { return '<div><div class="rk">' + lab + '</div><div class="rb ' + (x.pts >= 0 ? "pos" : "neg") + '">' + (x.pts >= 0 ? "+" : "−") + Math.abs(x.pts).toFixed(2) + ' pts</div><div class="rs">' + x.n + " settled · " + x.won + " won</div></div>"; };
     /* Owner 16 Nov 18:10: dark record box in the middle, three equal boxes */
     /* Owner 20 Nov 18:32: NCM Racing Meister added (its record from 19 Nov); four boxes: label, NCM, TOM, NCMR */
-    return '<div class="record r5"><div class="rec-lab"><div class="rk">The BetMeisters record</div><p>Every tip quoted here is on the public record at BetMeisters.com, win or lose. As of ' + esc(r.asOf) + ".</p></div>" + cell("Number Cruncher Meister", r.ncm) + (r.ncmp ? cell("NCM Premium Events", r.ncmp) : "") + (r.ncmr ? cell("NCM Racing Meister", r.ncmr) : "") + (r.cm ? cell("Doubles Meister", r.cm) : "") + "</div>";
+    /* newsfix 23 Dec (draft): Active Meisters only (NCM + DM), labelled, with their total in the right-hand cell (no empty half) */
+    var act = [r.ncm, r.cm].filter(Boolean), tot = { n: 0, won: 0, pts: 0 };
+    act.forEach(function (x) { tot.n += x.n; tot.won += x.won; tot.pts += x.pts; }); tot.pts = Math.round(tot.pts * 100) / 100;
+    var cn = function (v) { return Number(v).toLocaleString("en-GB"); };
+    cell = function (lab, x, k, more) { return '<div' + (k ? ' class="' + k + '"' : "") + '><div class="rk">' + lab + '</div><div class="rb ' + (x.pts >= 0 ? "pos" : "neg") + '">' + (x.pts >= 0 ? "+" : "−") + Math.abs(x.pts).toFixed(2) + ' pts</div><div class="rs">' + cn(x.n) + " settled · " + cn(x.won) + " won</div>" + (more || "") + "</div>"; };
+    return '<div class="record r5 rec-act"><div class="rec-lab"><div class="rk">Active Meisters</div><p>The BetMeisters record: every tip quoted here is on the public record, win or lose. As of ' + esc(r.asOf) + ".</p></div>" + cell("Number Cruncher Meister", r.ncm) + (r.cm ? cell("Doubles Meister", r.cm) : "") + (act.length > 1 ? cell("Active Meisters total", tot, "rec-tot", '<a class="rec-more" href="/results">Full record →</a>') : "") + "</div>";
   }
 
   /* ---------- pages ---------- */
@@ -122,14 +137,14 @@
     /* Owner 16 Nov 17:59-18:00: home top = ONE lead (calendar pick: article.lead, else newest event / weekend / news), a 'Today' strip (racing card, football, other sports, today's tips), 'From the desk' (newest news, guide, review, acca/combo), then tip boxes; nothing shown twice */
     var shown = {}, take = function (a) { if (a) shown[a.id] = 1; return a; };
     var notShown = function (a) { return !shown[a.id]; };
-    /* Owner 17 Nov 08:55: the home top rotates with each batch. A 'lead' flag only holds on the Kampala day it was published (or until leadUntil); after that the newest news, guide, event or weekend preview leads. Refreshed tiles say 'Updated HH:MM today'; a 'New today' line lists everything published or updated since midnight. */
-    var kday = function (iso) { return tz(iso, "Africa/Kampala", { year: "numeric", month: "2-digit", day: "2-digit" }); };
+    /* Owner 17 Nov 08:55: the home top rotates with each batch. A 'lead' flag only holds on the UK day it was published (or until leadUntil); after that the newest news, guide, event or weekend preview leads. Refreshed tiles say 'Updated HH:MM today'; a 'New today' line lists everything published or updated since midnight. */
+    var kday = function (iso) { return tz(iso, "Europe/London", { year: "numeric", month: "2-digit", day: "2-digit" }); };
     var todayK = kday(new Date().toISOString());
     var leadOk = function (a) { return a.lead && (a.leadUntil ? new Date(a.leadUntil) > new Date() : kday(a.date) === todayK); };
-    var hm = function (iso) { return tz(iso, "Africa/Kampala", { hour: "2-digit", minute: "2-digit", hour12: false }); };
-    var whenMeta = function (x) { return (x.updated && kday(x.updated) === todayK && kday(x.date) !== todayK ? "Updated " + hm(x.updated) + " today" : kday(x.date) === todayK ? "Today " + hm(x.date) : dateOnly(x.date)); };
+    var hm = function (iso) { return tz(iso, "Europe/London", { hour: "2-digit", minute: "2-digit", hour12: false }); };
+    var whenMeta = function (x) { return (x.updated && kday(x.updated) === todayK && kday(x.date) !== todayK ? "Updated " + hm(x.updated) + " UK today" : kday(x.date) === todayK ? "Today " + hm(x.date) + " UK" : dateOnly(x.date)); };
     var lead = take(A.filter(leadOk)[0] || A.filter(function (a) { return a.section === "news" || a.section === "guides" || (a.section === "previews" && /event|weekend-football/.test(ptOf(a))); })[0] || A[0]);
-    var TODAY = [["racing-card", "Racing card", "Tomorrow's card goes up at 19:00"], ["daily-football", "Football", "Tomorrow's preview goes up at 19:00"], ["other-sports", "Other sports", "Roundup at 12:15, US sports at 22:30"], ["tip", "Today's BetMeisters tips", "Tips roundup at 12:15 and 22:30"]];
+    var TODAY = [["daily-football", "Football", "Tomorrow's preview goes up at 19:00"], ["other-sports", "Other sports", "Roundup at 12:15, US sports at 22:30"], ["tip", "Today's BetMeisters tips", "Tips roundup at 12:15 and 22:30"]];
     var tile = function (t) { var x = A.filter(function (a) { return a.section === "previews" && ptOf(a) === t[0] && notShown(a); })[0]; if (x) take(x);
       return '<a class="today-tile" href="' + (x ? "article.html#" + x.id : "previews.html#" + t[0]) + '"><span class="kick">' + esc(t[1]) + "</span><b>" + esc(x ? x.title : "Coming soon") + '</b><span class="meta">' + (x ? whenMeta(x) + " · " + x.read + " min read" : esc(t[2])) + "</span></a>"; };
     var todayH = TODAY.map(tile).join("");
@@ -141,7 +156,7 @@
     desk.forEach(function (d) { take(d[1]); });
     var deskH = desk.filter(function (d) { return d[1]; }).map(function (d) { var x = d[1]; return '<div class="card"><div class="kick">' + esc(d[0]) + " · " + esc(x.kicker.split(" · ").slice(-1)[0]) + '</div><h3><a href="article.html#' + x.id + '">' + esc(x.title) + "</a></h3><p>" + esc(x.dek) + '</p><div class="meta">' + whenMeta(x) + " · " + x.read + " min read</div></div>"; }).join("") +
       /* Owner 17 Nov 11:53: two reviews in the desk card, title and a short line each */
-      (revNew ? '<div class="card rev2"><div class="kick">Reviews · newest</div>' + OPN.slice().sort(function (x, y) { return String(y.addedAt || "").localeCompare(String(x.addedAt || "")); }).slice(0, 2).map(function (o) { return '<div class="rv"><span class="kick" style="color:var(--ink-3)">' + esc(revCatOf(o)[1]) + '</span><h3><a href="review.html#' + o.id + '">' + esc(o.name) + ' review</a></h3><p class="rv-ln">' + esc((o.verdict || "").split(". ")[0]) + '.</p><div class="meta">' + (o.score != null ? o.score.toFixed(1) + " out of 10" : o.provisional != null ? (o.desk ? "Desk review " + o.provisional.toFixed(1) + " out of 10" : "Provisional " + o.provisional.toFixed(1) + " · in progress") : "In progress") + "</div></div>"; }).join("") + "</div>" : "");
+      (revNew ? '<div class="card rev2"><div class="kick">Reviews · newest</div>' + OPN.slice().sort(function (x, y) { return String(y.addedAt || "").localeCompare(String(x.addedAt || "")); }).slice(0, 2).map(function (o) { return '<div class="rv"><span class="kick" style="color:var(--ink-3)">' + esc(revCatOf(o)[1]) + '</span><h3><a href="review.html#' + o.id + '">' + esc(o.name) + ' review</a></h3><p class="rv-ln">' + esc((o.verdict || "").split(". ")[0].replace(/\.+$/, "")) + '.</p><div class="meta">' + (o.score != null ? o.score.toFixed(1) + " out of 10" : o.provisional != null ? (o.desk ? "Desk review " + o.provisional.toFixed(1) + " out of 10" : "Provisional " + o.provisional.toFixed(1) + " · in progress") : "In progress") + "</div></div>"; }).join("") + "</div>" : "");
     /* Owner 16 Nov 19:32: only tips that can still be backed (first start in the future); started tips drop off the home tip wall */
     var notStarted = function (a) { var o = a.tip || a.multi, L = o && liveOf(o.id); if (L && (L.r !== "open" || L.pro)) return false;
       var st = a.tip ? (L && L.st || a.tip.start) : (a.multi && a.multi.legs.length ? ((L && L.legs && L.legs.length ? L.legs : a.multi.legs).map(function (l) { return l.st || l.start; }).sort()[0]) : ""); return st && new Date(st) > new Date(); };
@@ -150,7 +165,7 @@
     var PVm = PV0.filter(function (a) { return a.multi; }).slice(0, 3), PVs = PV0.filter(function (a) { return !a.multi; });
     var PV = PVm.concat(PVs).slice(0, 6); if (PV.length > 3 && PV.length < 6) PV = PV.slice(0, 3);
     var OPS = OPN;
-    var revCard = function (o) { return '<div class="card"><div class="kick">' + esc(revCatOf(o)[1]) + (o.draft ? " · in progress" : o.desk ? " · desk review" : "") + '</div><h3><a href="review.html#' + o.id + '">' + esc(o.name) + ' review</a></h3><p>' + esc((o.verdict || "").split(". ")[0]) + '.</p><div class="meta">' + (o.score != null ? o.score.toFixed(1) + " out of 10" : o.provisional != null ? (o.desk ? "Desk review " + o.provisional.toFixed(1) + " out of 10" : "Provisional " + o.provisional.toFixed(1) + " · not ranked yet") : "Score to come") + " · " + opTags(o).map(function (t) { return esc(t); }).join(", ") + "</div></div>"; };
+    var revCard = function (o) { return '<div class="card"><div class="kick">' + esc(revCatOf(o)[1]) + (o.draft ? " · in progress" : o.desk ? " · desk review" : "") + '</div><h3><a href="review.html#' + o.id + '">' + esc(o.name) + ' review</a></h3><p>' + esc((o.verdict || "").split(". ")[0].replace(/\.+$/, "")) + '.</p><div class="meta">' + (o.score != null ? o.score.toFixed(1) + " out of 10" : o.provisional != null ? (o.desk ? "Desk review " + o.provisional.toFixed(1) + " out of 10" : "Provisional " + o.provisional.toFixed(1) + " · not ranked yet") : "Score to come") + " · " + opTags(o).map(function (t) { return esc(t); }).join(", ") + "</div></div>"; };
     /* Owner 17 Nov 09:02: the lead box looked empty: an excerpt from the piece, then 'Also on the desk' headlines fill it */
     var leadEx = (function () { var t = (lead.body || []).join(" ").replace(/<h[23][^>]*>.*?<\/h[23]>/g, " ").replace(/<\/(p|li|ul|ol|tr|td|div)>/g, " ").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim(); var w = t.split(" "); return w.length > 70 ? w.slice(0, 70).join(" ") + "…" : t; })();
     var ALSO = A.filter(function (a) { return notShown(a) && !(a.section === "previews" && (a.tip || a.multi)); }).slice(0, 3); ALSO.forEach(take);
@@ -177,15 +192,20 @@
   if (page === "section" && hashId() === "previews") { location.replace("previews.html"); return; }
   if (page === "previews") {
     var sk = hashId(), sn = (SPORTS.filter(function (t) { return t[0] === sk; })[0] || [])[1], pn = (PTYPES.filter(function (t) { return t[0] === sk; })[0] || [])[1];
-    var PA = A.filter(function (a) { return a.section === "previews"; }), PL = PA.filter(function (a) { return pn ? ptOf(a) === sk : !sn || (a.sports || []).indexOf(sn) >= 0; });
+    /* newsfix 23 Dec (draft): "All" and the live filters list previews in the sports we tip now; #retired lists the rest (history) */
+    var ret = sk === "retired", PALL = A.filter(function (a) { return a.section === "previews"; }), PR = PALL.filter(retiredOnly), PA = PALL.filter(function (a) { return !retiredOnly(a); });
+    var spIn = function (a, n) { return (a.sports || []).some(function (x) { return x === n || SPN[x] === n; }); };
+    var PL = ret ? PR : PA.filter(function (a) { return pn ? ptOf(a) === sk : !sn || spIn(a, sn); });
     if (pn) sn = null;
-    var cnt = function (n) { return PA.filter(function (a) { return (a.sports || []).indexOf(n) >= 0; }).length; };
+    var cnt = function (n) { return PA.filter(function (a) { return spIn(a, n); }).length; };
+    if (ret) { pn = "Retired sports"; sn = null; }
     document.title = (pn || (sn ? sn + " previews" : "Previews")) + " · BetMeisters News";
     $("#main").innerHTML = '<div class="sec-h" style="margin-top:22px"><h2 style="font-size:40px">' + esc(pn || (sn ? sn + " previews" : "Previews")) + '</h2><span class="meta">' + PL.length + (PL.length === 1 ? " preview" : " previews") + "</span></div>" +
-      '<p class="meta" style="margin:-6px 0 10px">Daily racing cards, football and other-sports previews, event previews and the weekend football preview. Every preview links to BetMeisters.com, and any tip in it is copied exactly as published there (no affiliate deals, adverts or sponsorship). The numbers show how many we have written.</p>' + ppTeaser() +
-      '<nav class="chips topic-menu" aria-label="Preview types"><a class="chip' + (sk ? "" : " on") + '" href="previews.html">All · ' + PA.length + "</a>" + PTYPES.map(function (t) { var n = PA.filter(function (a) { return ptOf(a) === t[0]; }).length; return '<a class="chip' + (t[0] === sk ? " on" : "") + (n ? "" : " zero") + '" href="previews.html#' + t[0] + '">' + t[1] + " · " + n + "</a>"; }).join("") + "</nav>" +
-      '<nav class="chips topic-menu" aria-label="Sports">' + SPORTS.map(function (t) { var n = cnt(t[1]); return '<a class="chip' + (t[0] === sk ? " on" : "") + (n ? "" : " zero") + '" href="previews.html#' + t[0] + '">' + t[1] + " · " + n + "</a>"; }).join("") + "</nav>" +
-      (PL.length ? '<div class="tipwall">' + PL.map(function (a) { return '<div class="card"><div class="kick">' + esc(a.kicker) + '</div><h3><a href="article.html#' + a.id + '">' + esc(a.title) + "</a></h3><p>" + esc(a.dek) + "</p>" + (a.multi ? multiBox(a.multi) : a.tip ? tipBox(a.tip) : bmBox()) + '<div class="meta">' + dateOnly(a.date) + " · " + a.read + " min read · " + (a.sports || []).map(function (t) { return '<a href="previews.html#' + sportSlug(t) + '">' + esc(t) + "</a>"; }).join(", ") + "</div></div>"; }).join("") + "</div>" : '<p class="empty">No ' + esc(sn || "") + " previews yet. They are written when a BetMeisters tip on this sport goes up.</p>");
+      '<p class="meta" style="margin:-6px 0 10px">Football and other-sports previews, event previews and the weekend football preview. Every preview links to BetMeisters.com, and any tip in it is copied exactly as published there (no affiliate deals, adverts or sponsorship). The numbers show how many we have written.</p>' + ppTeaser() +
+      '<nav class="chips topic-menu" aria-label="Preview types"><a class="chip' + (sk ? "" : " on") + '" href="previews.html">All · ' + PA.length + "</a>" + PTYPES_LIVE.map(function (t) { var n = PA.filter(function (a) { return ptOf(a) === t[0]; }).length; return n ? '<a class="chip' + (t[0] === sk ? " on" : "") + '" href="previews.html#' + t[0] + '">' + t[1] + " · " + n + "</a>" : ""; }).join("") + "</nav>" +
+      '<nav class="chips topic-menu" aria-label="Sports">' + SPORTS_LIVE.map(function (t) { var n = cnt(t[1]); return '<a class="chip' + (t[0] === sk ? " on" : "") + (n ? "" : " zero") + '" href="previews.html#' + t[0] + '">' + t[1] + " · " + n + "</a>"; }).join("") + (PR.length ? '<a class="chip chip-ret' + (ret ? " on" : "") + '" href="previews.html#retired">Retired sports · ' + PR.length + "</a>" : "") + "</nav>" +
+      (ret ? '<p class="meta" style="margin:4px 0 10px">Previews from sports we no longer tip. They stay here as history, with every result on the record.</p>' : "") +
+      (PL.length ? '<div class="tipwall pv-wall">' + PL.map(function (a) { return '<div class="card"><div class="kick">' + esc(a.kicker) + '</div><h3><a href="article.html#' + a.id + '">' + esc(a.title) + "</a></h3><p>" + esc(a.dek) + "</p>" + (a.multi ? multiBox(a.multi) : a.tip ? tipBox(a.tip) : bmBox()) + '<div class="meta">' + dateOnly(a.date) + " · " + a.read + " min read · " + (a.sports || []).map(function (t) { return '<a href="previews.html#' + sportSlug(t) + '">' + esc(t) + "</a>"; }).join(", ") + "</div></div>"; }).join("") + "</div>" : '<p class="empty">No ' + esc(sn || "") + " previews yet. They are written when a BetMeisters tip on this sport goes up.</p>");
   }
   /* Owner 16 Nov 17:14: Bonuses and promotions. Operators can buy a highly placed spot, always labelled, always linked to the real review and score; every offer approved for the country it is shown to */
   if (page === "bonuses") {
@@ -241,7 +261,7 @@
       '<div class="byline"><span>By the BetMeisters desk</span><span>' + dateOnly(a.date) + "</span><span>" + a.read + " min read</span></div>" +
       (a.legal ? '<div class="legal"><div class="kick">Where it\'s legal<span>Checked ' + esc(a.legal.checked) + "</span></div>" + esc(a.legal.text) + "</div>" : "") +
       (a.multi ? multiBox(a.multi) : a.tip ? tipBox(a.tip) : (a.section === "previews" ? bmBox() : "")) + (a.section === "previews" && /daily-football|racing-card|other-sports|event|weekend-football/.test(ptOf(a)) ? ppTeaser(a) : "") + '<div class="body">'  + a.body.join("") + "</div>" + '<p class="bm-cta-end"><a class="bm-gold" href="https://betmeisters.com/tips">See today\'s tips →</a>' + (a.section === "previews" ? '<a class="bm-x" href="https://x.com/TheBetMeisters" rel="noopener">Follow us on X for the line-up update</a>' : '') + '</p>' /* Owner 14 Dec: one clear next step on every article */ +
-      (a.sources && a.sources.length ? '<div class="sources"><div class="kick" style="color:var(--ink)">Sources</div><ol>' + a.sources.map(function (s) { return '<li><a href="' + esc(s[1]) + '" rel="noopener">' + esc(s[0]) + "</a></li>"; }).join("") + "</ol></div>" : "") +
+      (a.sources && a.sources.length ? '<div class="sources"><div class="kick" style="color:var(--ink)">Sources</div><ol>' + a.sources.map(function (s) { return s[1] ? '<li><a href="' + esc(s[1]) + '" rel="noopener">' + esc(s[0]) + "</a></li>" : "<li>" + esc(s[0]) + "</li>"; }).join("") + "</ol></div>" : "") +
       '<p class="meta" style="margin-top:22px">18+. This page may contain affiliate links; see our <a href="disclosure.html">disclosure</a>. Tips are copied from BetMeisters.com exactly as published.</p></article>' +
       '<div class="sec-h"><h2>More from the desk</h2></div><div class="cards">' + A.filter(function (x) { return x !== a; }).slice(0, 3).map(function (x) { return card(x); }).join("") + "</div>";
   }

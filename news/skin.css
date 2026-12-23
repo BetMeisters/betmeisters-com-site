@@ -340,3 +340,34 @@ body[data-page="home"] #bm-feed .bmf-ms, body[data-page="home"] #bm-feed .bmf-h,
   .pm-more > summary{color:#B9C5DE}
 }
 @media (min-width:1000px){.mx-fcols{grid-template-columns:1.5fr repeat(5,1fr)!important}}
+
+/* ===== newsfix 23 Dec (draft): news header = main header (36px gold bar, 66px masthead), pills/chips on phones, previews cards, record strip ===== */
+.mx-util .mx-wrap { padding-block: 5px; min-height: 36px; box-sizing: border-box; }
+.mx-seg button { min-height: 24px; padding: 4px 11px; font-size: 11.5px; }
+.mx-mast { box-shadow: inset 0 -1px 0 rgba(255,255,255,.07), 0 8px 18px -10px rgba(5,12,30,.45); }
+.mx-mast .mx-wrap { padding-block: 12px; }
+.mx-brand { font-size: 27px; letter-spacing: .015em; } .mx-brand img { width: 38px; height: 42px; }
+@media (max-width: 560px) { .mx-mast .mx-wrap { padding-block: 13px; } .mx-brand { font-size: 27px; } .mx-brand img { width: 38px; height: 42px; } }
+@media (min-width: 901px) {
+  .mx-nav .mx-top { position: relative; padding: 9px 14px; font-size: 15px; font-weight: 600; color: #D5DDF0; border-radius: 10px; }
+  .mx-nav .mx-top[aria-current="page"] { background: none; color: #fff; }
+  .mx-nav .mx-top[aria-current="page"]::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: 2px; height: 2px; border-radius: 2px; background: #FFC629; }
+  .mx-c { font-size: 9px; opacity: .5; margin-left: 5px; vertical-align: 1px; }
+}
+/* phones: section pills wrap (5 short pills); 'New today' and filter chips scroll sideways with a fade that shows there is more */
+@media (max-width: 900px) {
+  .mx-tabs { overflow: visible !important; }
+  .mx-tabs nav.sections, .mx-tabs .sections { display: flex !important; flex-wrap: wrap !important; gap: 6px !important; overflow: visible !important; white-space: normal !important; }
+  .newtoday { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent); padding-right: 44px !important; }
+  .chips.topic-menu { flex-wrap: wrap !important; overflow: visible !important; }
+}
+/* previews: cards as tall as their own content (no forced row height) */
+.tipwall.pv-wall { align-items: start; grid-auto-rows: auto; }
+.tipwall.pv-wall > .card { height: auto; min-height: 0; }
+.chip.chip-ret { border-style: dashed; }
+/* record strip: label + 2 Active Meisters + their total, no empty half */
+.record.r5.rec-act { grid-template-columns: 1.3fr repeat(3, minmax(0, 1fr)); }
+.record.rec-act .rec-tot { background: #FFF7DD; }
+.record.rec-act .rec-more { display: inline-block; margin-top: 3px; font-size: 12.5px; font-weight: 700; color: #0B1A3A; text-decoration: underline; }
+@media (max-width: 760px) { .record.r5.rec-act { grid-template-columns: repeat(2, minmax(0, 1fr)); } .record.r5.rec-act > .rec-lab, .record.r5.rec-act > .rec-tot { grid-column: 1 / -1; } }
+/* ===== end newsfix ===== */

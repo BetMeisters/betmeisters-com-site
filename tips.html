@@ -16,30 +16,34 @@
 <meta name="twitter:description" content="Pro tips free until 1 January 2027. Open Free and Pro tips from BetMeisters, with price, stake and start time.">
 <meta name="twitter:image" content="https://betmeisters.com/og-image.png?v=1212">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="styles.css?v=20261223170242">
-<link rel="stylesheet" href="modern.css?v=20261223170242">
+<link rel="preload" href="/fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style id="bm-fonts">@font-face{font-family:'Barlow';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/barlow-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}@font-face{font-family:'Barlow';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/barlow-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'Barlow';font-style:normal;font-weight:500;font-display:swap;src:url(/fonts/barlow-latin-ext-500-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}@font-face{font-family:'Barlow';font-style:normal;font-weight:500;font-display:swap;src:url(/fonts/barlow-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'Barlow';font-style:normal;font-weight:600;font-display:swap;src:url(/fonts/barlow-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}@font-face{font-family:'Barlow';font-style:normal;font-weight:600;font-display:swap;src:url(/fonts/barlow-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'Barlow';font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/barlow-latin-ext-700-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}@font-face{font-family:'Barlow';font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/barlow-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'Barlow';font-style:normal;font-weight:800;font-display:swap;src:url(/fonts/barlow-latin-ext-800-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}@font-face{font-family:'Barlow';font-style:normal;font-weight:800;font-display:swap;src:url(/fonts/barlow-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/barlow-condensed-latin-ext-700-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/barlow-condensed-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:800;font-display:swap;src:url(/fonts/barlow-condensed-latin-ext-800-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:800;font-display:swap;src:url(/fonts/barlow-condensed-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}#bm-header{display:block;min-height:167.5px}@media(min-width:561px){#bm-header{min-height:157.4px}}@media(min-width:761px){#bm-header{min-height:136.5px}}@media(min-width:901px){#bm-header{min-height:134.3px}}#proof:not(:has(.pf-in)){min-height:880px}@media(min-width:901px){#proof:not(:has(.pf-in)){min-height:580px}}#open-tips:empty{min-height:70vh}body:has(#bm-footer) main>section~section,body:has(#bm-footer) main>div~section{visibility:hidden;animation:bm-show 0s 6s forwards}@keyframes bm-show{to{visibility:visible}}</style>
+<link rel="stylesheet" href="styles.css?v=20261223180316">
+<link rel="stylesheet" href="modern.css?v=20261223180316">
 <style>:root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); } [hidden] { display: none !important; }</style>
 <link rel="canonical" href="https://betmeisters.com/tips">
+<meta name="theme-color" content="#0B1A3A">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
 </head>
 <body data-page="tips">
 <div id="bm-header"></div>
-<div class="page-head"><div class="wrap"><nav class="sub-tabs" aria-label="Tips sections"><a href="/tips" class="on">All open tips</a><a href="/price-charts">Price charts</a><a href="/results">Results</a></nav><h1>Open <span>tips</span></h1><p>Every tip goes out before the start, with its price and stake. Pro tips are free until 1 January 2027. <a href="#h-key" style="color:#FFC629;font-weight:700">How to read a tip →</a></p></div></div>
+<div class="page-head ph-now"><div class="wrap"><nav class="sub-tabs" aria-label="Tips sections"><a href="/tips" class="on">Today&rsquo;s tips</a><a href="/price-charts">Price charts</a><a href="/results">Results</a></nav><h1>Today’s <span>tips</span></h1><p>Every tip goes out before the start, with its price, our chance and the stake. Pro tips are free until 1 January 2027. <a href="#h-key" style="color:#FFC629;font-weight:700">How to read a tip →</a></p></div><div id="now-board" class="wrap nowb"></div></div>
 <main class="wrap">
+  <nav class="tjump" id="tips-jump" aria-label="Jump to"></nav>
   <section aria-labelledby="h-open">
-    <div class="sec-head"><div><p class="eyebrow">Still to start · <span id="open-n">0</span> tips</p><h2 class="sec-title" id="h-open">Coming up</h2></div></div>
+    <div class="sec-head"><div><p class="eyebrow">Still to start · <span id="open-n">0</span> <span id="open-nw">tips</span></p><h2 class="sec-title" id="h-open">Coming up</h2></div></div>
     <section aria-label="Filters"><div id="tip-filters"></div><div id="when-bar" role="group" aria-label="Filter by day, sport and event"></div></section>
     <div id="open-tips"></div>
     <p class="sec-foot">Every tip goes out before the start with its price and stake. Take that price or the “take” price shown on the tip, not less: below it the edge is gone.</p>
     <p class="pc-link"><a href="/price-charts">What the price says: our chance v the bookmaker’s for every open tip →</a></p>
   </section>
-  <section id="in-play-sec" class="inplay" hidden aria-labelledby="h-inplay">
-    <div class="inplay-head"><h2 id="h-inplay"><span class="live-dot" aria-hidden="true"></span>In play <span class="count" id="in-play-n">0</span></h2><p>Betting has closed. These tips stay here until the result is confirmed. We do not show live scores here.</p></div>
+  <section id="in-play-sec" class="inplay" aria-labelledby="h-inplay">
+    <div class="inplay-head"><h2 id="h-inplay"><span class="live-dot" aria-hidden="true"></span>In play <span class="count" id="in-play-n">0</span></h2><p>Betting has closed. Each tip stays here until its result is confirmed. Doubles show each leg: landed, live or to come.</p></div>
     <div id="in-play"></div>
   </section>
-  <section id="open-wait-sec" aria-labelledby="h-openwait" hidden>
+  <section id="open-wait-sec" aria-labelledby="h-openwait">
     <div class="sec-head"><div><p class="eyebrow">Between legs · <span id="open-wait-n">0</span></p><h2 class="sec-title" id="h-openwait">Open <button type="button" class="ix" aria-label="What this means" data-tip="Doubles whose first leg has won and whose next leg has not started yet. They move back to In play when that leg starts.">i</button></h2></div></div>
     <div id="open-wait"></div>
     <p class="sec-foot">Doubles with a leg already landed and the next leg still to start. They move back to In play when that leg starts.</p>
@@ -61,10 +65,10 @@
 </main>
 <div id="bm-footer"></div>
 <script>window.BM_PUBLIC=1</script><script>window.BM_MERGE=1</script>
-<script src="data.js?v=20261223170242"></script>
-<script src="news_feed.js?v=20261223170242"></script>
-<script src="app.js?v=20261223170242"></script>
-<script src="modern.js?v=20261223170242"></script>
-<script src="consent.js?v=20261223170242"></script>
+<script src="data.js?v=20261223180316"></script>
+<script src="news_feed.js?v=20261223180316"></script>
+<script src="app.js?v=20261223180316"></script>
+<script src="modern.js?v=20261223180316"></script>
+<script src="consent.js?v=20261223180316"></script>
 </body>
 </html>

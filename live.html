@@ -5,46 +5,76 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Live now · BetMeisters</title>
 <meta name="robots" content="noindex">
-<link rel="icon" href="favicon.svg">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style id="bm-fonts">@font-face{font-family:'Barlow';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/barlow-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}@font-face{font-family:'Barlow';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/barlow-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'Barlow';font-style:normal;font-weight:500;font-display:swap;src:url(/fonts/barlow-latin-ext-500-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}@font-face{font-family:'Barlow';font-style:normal;font-weight:500;font-display:swap;src:url(/fonts/barlow-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'Barlow';font-style:normal;font-weight:600;font-display:swap;src:url(/fonts/barlow-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}@font-face{font-family:'Barlow';font-style:normal;font-weight:600;font-display:swap;src:url(/fonts/barlow-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'Barlow';font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/barlow-latin-ext-700-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}@font-face{font-family:'Barlow';font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/barlow-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'Barlow';font-style:normal;font-weight:800;font-display:swap;src:url(/fonts/barlow-latin-ext-800-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}@font-face{font-family:'Barlow';font-style:normal;font-weight:800;font-display:swap;src:url(/fonts/barlow-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/barlow-condensed-latin-ext-700-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/barlow-condensed-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:800;font-display:swap;src:url(/fonts/barlow-condensed-latin-ext-800-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:800;font-display:swap;src:url(/fonts/barlow-condensed-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}#bm-header{display:block;min-height:167.5px}@media(min-width:561px){#bm-header{min-height:157.4px}}@media(min-width:761px){#bm-header{min-height:136.5px}}@media(min-width:901px){#bm-header{min-height:134.3px}}#proof:not(:has(.pf-in)){min-height:880px}@media(min-width:901px){#proof:not(:has(.pf-in)){min-height:580px}}#open-tips:empty{min-height:70vh}body:has(#bm-footer) main>section~section,body:has(#bm-footer) main>div~section{visibility:hidden;animation:bm-show 0s 6s forwards}@keyframes bm-show{to{visibility:visible}}</style>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="modern.css">
+<!-- 23 Dec sweep fix (W17): the site header and footer, like every other page. livescores_2312 (approved 23 Dec): scores from /live.json, singles and double legs in one list -->
 <style>
-:root{--bg:#0B1A3A;--card:#12244d;--line:rgba(255,255,255,.08);--txt:#E8EEFB;--mut:#9FB0D3;--gold:#F5C542;--win:#3DDC84;--lev:#F5C542;--lose:#FF6B6B}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
-header{padding:18px 16px 8px;max-width:760px;margin:0 auto}h1{margin:0;font-size:22px}h1 b{color:var(--gold)}
-.sub{color:var(--mut);font-size:13px;margin-top:4px}
-main{max-width:760px;margin:0 auto;padding:8px 12px 40px}
-h2{font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:18px 4px 8px}
-.row{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--mut);border-radius:10px;padding:10px 12px;margin:6px 0}
-.row.w{border-left-color:var(--win)}.row.l{border-left-color:var(--lose)}.row.d{border-left-color:var(--lev)}
-.main{flex:1;min-width:0}.sel{font-weight:600}.ev{color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sc{text-align:right;min-width:86px}.sc b{font-size:17px}.sc div{color:var(--mut);font-size:12px}
-.empty{color:var(--mut);padding:20px 4px}footer{color:var(--mut);font-size:12px;text-align:center;padding:20px}
+.lv h2{font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3,#55627F);margin:18px 0 8px}
+.lv .row{display:flex;gap:10px;align-items:center;background:var(--surface,#fff);border:1px solid var(--line,#D9DFEC);border-left:4px solid var(--line,#D9DFEC);border-radius:10px;padding:10px 12px;margin:6px 0}
+.lv .row.w{border-left-color:var(--won,#14824A)}.lv .row.l{border-left-color:var(--lost,#B3261E)}.lv .row.d{border-left-color:#C99700}
+.lv .main{flex:1;min-width:0}.lv .sel{font-weight:700}.lv .ev{color:var(--ink-3,#55627F);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lv .sc{text-align:right;min-width:86px;font-family:var(--f-data,"DM Mono",monospace)}.lv .sc b{font-size:17px}.lv .sc div{color:var(--ink-3,#55627F);font-size:12px}
+.lv .empty{color:var(--ink-3,#55627F);padding:12px 0}.lv .lv-note{color:var(--ink-3,#55627F);font-size:13px;margin-top:18px}
+.lv .tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;color:#fff;background:var(--navy,#0B1A3A);border-radius:4px;padding:1px 6px;margin-right:6px;vertical-align:1px}
+.lv .tag.s{background:#E6EAF3;color:var(--ink-2,#2A3550)}.lv .dl,.lv .line{color:var(--ink-3,#55627F);font-size:12.5px;margin-top:2px}
+.lv .ck{color:var(--ink-3,#55627F);font-size:12px}.lv .how{display:inline-block;margin-top:3px;font:700 11px/1.6 Barlow,Arial,sans-serif;letter-spacing:.04em;text-transform:uppercase;border-radius:999px;padding:0 8px;background:#E6EAF3;color:var(--ink-2,#2A3550)}
+.lv .row.w .how{background:#DDF3E6;color:#0E6B3A}.lv .row.l .how{background:#FBE1DF;color:#9A1F18}.lv .row.d .how{background:#FFF1C9;color:#6B4D00}.lv .row.old{opacity:.7}
 </style>
+<meta name="theme-color" content="#0B1A3A">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
 </head>
 <body>
-<header><h1>BET<b>MEISTERS</b> · live now</h1><div class="sub" id="upd">Every tip and double leg in play, with the latest score. Refreshes every minute.</div></header>
-<main id="out"><div class="empty">Loading…</div></main>
-<footer>Scores from live feeds; results are settled from two independent sources. 18+ | BeGambleAware | Please gamble responsibly</footer>
+<div id="bm-header"></div>
+<div data-page-root>
+<div class="page-head"><div class="wrap"><p class="eyebrow">In play</p><h1>Live <span>now</span></h1><p id="upd">Every tip and double leg in play, with the live score. Scores update every 5 minutes.</p></div></div>
+<main class="wrap lv" style="max-width:760px">
+<div id="out"><div class="empty">Loading…</div></div>
+<p class="lv-note">Scores come from live feeds every 5 minutes while anything we published is in play; this page looks for new ones every minute. Results are settled from two independent sources. 18+ | BeGambleAware | Please gamble responsibly</p>
+</main>
+</div>
+<div id="bm-footer"></div>
+<script>document.body.setAttribute("data-page", "live");</script>
+<script>window.BM_PUBLIC=1</script><script>window.BM_MERGE=1</script>
+<script src="data.js"></script>
+<script src="news_feed.js"></script>
+<script src="app.js"></script>
+<script src="consent.js"></script>
+<script src="modern.js"></script>
 <script>
-function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-function cls(h){h=(h||'').toLowerCase();if(/winning|on course|covered|won/.test(h))return'w';if(/losing|lost|gone|needs/.test(h))return'l';if(/level|push/.test(h))return'd';return''}
-function uk(a){var p=a.split(':');var h=(+p[0]+21)%24;return (h<10?'0':'')+h+':'+p[1]}
+(function(){
+/* livescores_2312 (approved 23 Dec): the list of bets comes from data.js (loaded once, then every 10 min); the scores come from the
+   small live.json (every 60 s). Singles and double legs in ONE list (the owner's rule: never split doubles off). */
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var LJ=null;
+function tone(h){h=(h||'').toLowerCase();return /^(winning|won|half won)/.test(h)?'w':/^(losing|lost|half lost)/.test(h)?'l':/^(level|void)/.test(h)?'d':''}
+function clock(it){if(it.st==='live'&&it.ao){var m=Math.floor((Date.now()/1000-it.ao)/60)+1+(it.base||0),cap=it.base?90:45;return m>cap?cap+"+'":m+"'"}return it.st==='ft'?'FT':it.clock||''}
 function render(){
-  var B=window.BM||{},now=Date.now(),rows=[],legs=[];
-  (B.TIPS||[]).forEach(function(t){if(!t||t.result!=='open'||!t.start)return;var s=Date.parse(t.start);if(isNaN(s)||s>now||s<now-6*3600e3)return;rows.push(t)});
-  (B.COMBOS||[]).forEach(function(c){if(!c||!c.legs||c.legs.length!==2)return;if(c.legs.some(function(l){return l.result==='lost'}))return;c.legs.forEach(function(l,i){if((l.result||'open')!=='open'||!l.start)return;var s=Date.parse(l.start);if(isNaN(s)||s>now||s<now-6*3600e3)return;legs.push({c:c,l:l,i:i})})});
-  rows.sort(function(a,b){return Date.parse(a.start)-Date.parse(b.start)});
-  var h='<h2>Singles in play ('+rows.length+')</h2>';
-  if(!rows.length)h+='<div class="empty">No singles in play right now.</div>';
-  rows.forEach(function(t){var L=t.live||{};h+='<div class="row '+cls(L.how)+'"><div class="main"><div class="sel">'+esc(t.selection)+' @ '+esc((+t.price).toFixed(2))+'</div><div class="ev">'+esc(t.event)+' · '+esc(t.sport||'')+'</div></div><div class="sc"><b>'+esc(L.score||'–')+'</b><div>'+esc(L.status||'no live score yet')+(L.how?' · '+esc(L.how):'')+'</div></div></div>'});
-  h+='<h2>Double legs in play ('+legs.length+')</h2>';
-  if(!legs.length)h+='<div class="empty">No double legs in play right now.</div>';
-  legs.forEach(function(x){var L=x.l.live||{};h+='<div class="row '+cls(L.how)+'"><div class="main"><div class="sel">'+esc(x.l.sel)+' @ '+esc((+x.l.price).toFixed(2))+'</div><div class="ev">'+esc(x.l.event)+' · leg '+(x.i+1)+' of '+esc(x.c.id)+'</div></div><div class="sc"><b>'+esc(L.score||'–')+'</b><div>'+esc(L.status||'')+'</div></div></div>'});
+  var B=window.BM||{},now=Date.now(),rows=[];
+  (B.TIPS||[]).forEach(function(t){if(!t||t.result!=='open'||!t.start||t.meister==null||t.hidden)return;var s=Date.parse(t.start);if(isNaN(s)||s>now||s<now-6*3600e3)return;rows.push({k:t.id,sel:t.selection,price:t.price,ev:t.event,sport:t.sport||'',start:s,tag:''})});
+  (B.COMBOS||[]).forEach(function(c){if(!c||c.hidden||!c.legs||c.legs.length!==2)return;if(c.legs.some(function(l){return l.result==='lost'}))return;c.legs.forEach(function(l,i){if((l.result||'open')!=='open'||!l.start)return;var s=Date.parse(l.start);if(isNaN(s)||s>now||s<now-6*3600e3)return;
+    var o=c.legs[1-i],os=o.result&&o.result!=='open'?(/won/.test(o.result)?'other leg landed':o.result):(Date.parse(o.start)>now?'other leg to come':'other leg in play');
+    rows.push({k:c.id+'#'+i,sel:l.sel,price:l.price,ev:l.event,sport:l.sport||'Football',start:s,tag:'Double · leg '+(i+1)+' of 2 · '+os})})});
+  rows.sort(function(a,b){return a.start-b.start});
+  var old=LJ&&(Date.now()-Date.parse(LJ.at))>15*60e3;
+  var h='<h2>In play now ('+rows.length+')</h2>';
+  if(!rows.length)h+='<div class="empty">Nothing we published is in play right now.</div>';
+  rows.forEach(function(r){var it=(LJ&&LJ.items||{})[r.k]||{},c=tone(it.how),sc=it.sc?it.sc[0]+'\u2013'+it.sc[1]:'\u2013';
+    var ck=it.st?(it.st==='unknown'?'no live score yet':it.st==='off'?'stopped':clock(it)):'score at next update';
+    h+='<div class="row '+c+(old?' old':'')+'"><div class="main"><div class="sel">'+(r.tag?'<span class="tag">DBL</span>':'<span class="tag s">'+esc(r.sport)+'</span>')+esc(r.sel)+' @ '+esc((+r.price).toFixed(2))+'</div><div class="ev">'+esc(r.ev)+'</div>'+(r.tag?'<div class="dl">'+esc(r.tag)+'</div>':'')+(it.line?'<div class="line">'+esc(it.line)+(it.st==='ft'?' · settled once two sources agree':'')+'</div>':'')+'</div>'+
+      '<div class="sc"><b>'+esc(sc)+'</b><div class="ck">'+esc(ck)+'</div>'+(it.how?'<span class="how">'+esc(it.st==='ft'?it.how+' on this score':it.how)+'</span>':'')+'</div></div>'});
   document.getElementById('out').innerHTML=h;
-  var at=rows.map(function(t){return (t.live||{}).at}).filter(Boolean).sort().pop();
-  document.getElementById('upd').textContent='Every tip and double leg in play, with the latest score'+(at?' (scores at '+uk(at)+' UK)':'')+'. Refreshes every minute.';
+  document.getElementById('upd').textContent='Every tip and double leg in play, with the live score'+(LJ?' (scores at '+LJ.atUK+' UK'+(old?', updates paused':'')+')':'')+'. Scores update every 5 minutes.';
 }
-function load(){var s=document.createElement('script');s.src='data.js?t='+Date.now();s.onload=function(){render();s.remove()};document.head.appendChild(s)}
-load();setInterval(load,60000);
+function loadData(){var s=document.createElement('script');s.src='/data.js?t='+Math.floor(Date.now()/600000);s.onload=function(){render();s.remove()};document.head.appendChild(s)}
+function loadLive(){if(document.hidden)return;fetch('/live.json?m='+Math.floor(Date.now()/60000),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&j.items){LJ=j;render()}}).catch(function(){})}
+loadData();loadLive();setInterval(loadLive,60000);setInterval(loadData,600000);setInterval(render,30000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)loadLive()});
+})();
 </script>
 </body>
 </html>

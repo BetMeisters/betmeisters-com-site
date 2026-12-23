@@ -55,7 +55,7 @@
      (Tips: next tips; Results: latest results). Phones unchanged. */
   function sidePanel(f) {
     var pg = document.body.getAttribute('data-page');
-    if (pg !== 'tips' && pg !== 'results') return;
+    if (pg !== 'results') return; /* Owner 23 Dec (draft): Tips has the Now board instead of a side panel */
     var head = document.querySelector('.page-head'), w = head && head.querySelector('.wrap');
     if (!w || head.querySelector('.ph-side')) return;
     var esc = function (x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]; }); };
@@ -66,18 +66,7 @@
       html = '<p class="mh-nk">Up next · free to read</p>' + nx.map(function (t) {
         return '<a class="mh-nt" href="#next"><span class="mh-nm">' + uk(t.start) + ' UK · ' + esc(t.sport) + ' · ' + esc(t.who) + '</span><b>' + esc(t.sel) + ' <em>@ ' + Number(t.price).toFixed(2) + '</em></b><span class="mh-ne">' + esc(t.event) + (t.chance ? ' · our chance ' + Math.round(t.chance * 100) + '%' : '') + '</span></a>';
       }).join('');
-    } else {
-      var T = ((window.BM && BM.TIPS) || []).filter(function (t) { return t.phase === 2 && !t.hidden && /^(won|lost|void|placed|half-won|half-lost)$/.test(t.result) && (t.meister === 'meister' || t.meister === 'cruncher' || t.meister === 'ncmr' || t.meister === 'combo'); })
-        .sort(function (a, b) { return new Date(b.settledAt || b.lastStart || b.start) - new Date(a.settledAt || a.lastStart || a.start); }) /* Owner 13 Dec 08:58: last settled first, doubles included */.slice(0, 3);
-      if (!T.length) return;
-      var pts = function (t) { var s = t.stake || 1, p = t.price; if (t.combo && typeof t.comboRet === 'number') return s * (t.comboRet - 1); return t.result === 'won' ? s * (p - 1) : t.result === 'lost' ? -s : t.result === 'half-won' ? s / 2 * (p - 1) : t.result === 'half-lost' ? -s / 2 : 0; };
-      var sg = function (v) { return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(2); };
-      var who = { meister: 'The Original Meister', cruncher: 'Number Cruncher', ncmr: 'NCM Racing', combo: 'Doubles Meister' };
-      html = '<p class="mh-nk">Latest results</p>' + T.map(function (t) {
-        var v = pts(t), w = /won/.test(t.result) ? 'Won' : /lost/.test(t.result) ? 'Lost' : t.result === 'placed' ? 'Placed' : 'Void';
-        return '<div class="mh-nt"><span class="mh-nm">' + esc(t.sport) + ' · ' + esc(who[t.meister] || '') + '</span><b>' + esc(t.selection) + ' <em>@ ' + Number(t.price).toFixed(2) + '</em> <i class="ph-r ' + (v > 0 ? 'w' : v < 0 ? 'l' : '') + '">' + w + ' ' + sg(v) + '</i></b><span class="mh-ne">' + esc(t.event) + '</span></div>';
-      }).join('');
-    }
+    } /* Owner 23 Dec (draft): Results drops the Latest results side panel (it is on the homepage); the week story leads the page instead */
     var side = document.createElement('aside'); side.className = 'mh-next ph-side'; side.innerHTML = html;
     var left = document.createElement('div'); left.className = 'ph-l';
     while (w.firstChild) left.appendChild(w.firstChild);
@@ -87,7 +76,7 @@
       st.innerHTML = '<div><b class="' + (r.pts >= 0 ? 'g' : '') + '">' + sgn(r.pts) + '</b><span>points, Active Meisters</span></div><div><b>' + (r.tips >= 1000 ? Number(r.tips).toLocaleString('en-GB') : r.tips) + '</b><span>settled tips, voids not counted</span></div><div><b>' + (r.roi >= 0 ? '+' : '−') + Math.abs(r.roi).toFixed(1) + '%</b><span>return on stakes</span></div>' + (c ? '<div><b>' + c.pct + '%</b><span>beat the closing price</span></div>' : '');
       left.appendChild(st);
     }
-    w.appendChild(left); w.appendChild(side); head.classList.add('ph-big');
+    w.appendChild(left); if (html) w.appendChild(side); head.classList.add('ph-big'); if (!html) head.classList.add('ph-solo');
   }
   if (/^(tips|results)$/.test(document.body.getAttribute('data-page') || '')) fetch('tips_feed.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(sidePanel).catch(function () { sidePanel(null); });
   /* Owner 23 Nov 17:58: a 'next step' link at the bottom of the three main pages (Home -> Tips -> Results -> Meisters) */
@@ -106,3 +95,39 @@
   details();
   new MutationObserver(function () { details(); }).observe(document.body, { childList: true, subtree: true });
 })();
+/* ===== speed_2312 (approved 23 Dec 17:08): sign-up box for visitors not ready for Pro (Telegram channel; email only once a provider is chosen). Shared change. ===== */
+(function signupBox() {
+  var pg = document.body.getAttribute('data-page') || '';
+  if (!/^(home|tips|results|performance|meisters|hub)$/.test(pg)) return;
+  var TG = 'https://t.me/TheBetMeisters';
+  /* Email stays off until the owner picks a provider: set window.BM_SIGNUP_ACTION to its form URL to show the email row. */
+  var ACT = window.BM_SIGNUP_ACTION || '';
+  var ICON = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M21.9 4.3 18.7 19.4c-.2 1-.9 1.3-1.8.8l-4.8-3.6-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.9 8.9-8c.4-.3-.1-.5-.6-.2L6.4 13.1l-4.7-1.5c-1-.3-1-1 .2-1.5L20.5 3c.9-.3 1.6.2 1.4 1.3z"/></svg>';
+  function email() {
+    if (!ACT) return '';
+    return '<form class="su-mail" action="' + ACT + '" method="post"><label for="su-e-' + pg + '">Or by email</label><div class="su-row"><input id="su-e-' + pg + '" type="email" name="email" required autocomplete="email" placeholder="you@example.com"><button type="submit">Sign me up</button></div><p class="su-small">' + ''  /* Owner 23 Dec 17:08: email row off, no placeholder text */ + '<a href="/privacy">Privacy policy</a></p></form>';
+  }
+  function box(kind) {
+    var d = document.createElement('section'); d.className = 'su-box' + (kind === 'empty' ? ' su-empty' : ''); d.setAttribute('aria-label', 'Free tips on Telegram');
+    d.innerHTML = '<div class="su-ic">' + ICON + '</div><div class="su-tx">' +
+      (kind === 'empty' ? '<h3>Nothing open here right now</h3><p>New tips go out through the day, from 07:00 UK. Join the Telegram channel for each morning\'s card.</p>'
+        : '<h3>Get the day\'s tips on Telegram</h3><p>One post each morning: today\'s tips card and yesterday\'s results, with a link to every tip. Free to join, leave any time.</p>') +
+      '</div><a class="su-btn" href="' + TG + '" target="_blank" rel="noopener">Join on Telegram</a>' + email();
+    if (/^\[/.test(ACT)) d.addEventListener('submit', function (e) { e.preventDefault(); var s = d.querySelector('.su-small'); if (s) s.textContent = 'Email sign-up is not switched on yet.'; });
+    return d;
+  }
+  var main = document.querySelector('[data-page-root] main') || document.querySelector('main');
+  if (main && !main.querySelector('.su-box:not(.su-empty)')) main.appendChild(box('foot'));
+  var ot = document.getElementById('open-tips');
+  if (pg === 'tips' && ot) {
+    var sync = function () {
+      var empty = ot.children.length === 1 && ot.firstElementChild.classList.contains('empty');
+      var cur = ot.parentNode.querySelector('.su-empty'), foot = main && main.querySelector('.su-box:not(.su-empty)');
+      if (empty && !cur) ot.parentNode.insertBefore(box('empty'), ot.nextSibling);
+      if (!empty && cur) cur.remove();
+      if (foot) foot.hidden = empty;
+    };
+    sync(); new MutationObserver(sync).observe(ot, { childList: true });
+  }
+})();
+/* ===== end speed_2312 sign-up box ===== */

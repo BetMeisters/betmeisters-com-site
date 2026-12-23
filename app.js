@@ -1,4 +1,66 @@
 /* BetMeisters site script: header, footer, tip cards, scorecards, charts. Reads data.js. */
+/* DRAFT 23 Dec (proposals/livescores_2312): LIVE SCORES on the site. Reads /live.json (written by live_watch.py every 5 min while
+   anything we published is in play: singles AND double legs, matched by the same Flashscore ids the settle uses).
+   Pages put a slot where a score belongs: BMLive.slot(key, "chip" | "full", locked, fallbackHTML). key = the tip id for a single,
+   "<double id>#<leg index>" for a double leg (the same key as fs_ids_legs.json). The slots are filled in place on every poll, so open
+   cards and scroll position are never disturbed. Polls every 60 s, only while a slot is on screen and the tab is visible.
+   The football minute runs in the browser from the period start in the file, so the file only changes when a score or period changes. */
+window.BMLive = (function () {
+  "use strict";
+  var D = null, got = 0, subs = [];
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function get(k) { return (D && D.items && D.items[k]) || null; }
+  function ageMin() { return D ? (Date.now() - Date.parse(D.at)) / 60000 : Infinity; }
+  function stale() { return ageMin() > 15; }
+  function clock(it) {
+    if (it.st === "live" && it.ao) { var m = Math.floor((Date.now() / 1000 - it.ao) / 60) + 1 + (it.base || 0), cap = it.base ? 90 : 45; return m > cap ? cap + "+'" : m + "'"; }
+    return it.clock || "";
+  }
+  function tone(it) { var h = (it.how || "").toLowerCase(); return /^(winning|won|half won)/.test(h) ? "w" : /^(losing|lost|half lost)/.test(h) ? "l" : /^(level|void)/.test(h) ? "d" : "n"; }
+  function html(k, v, locked) {
+    var it = get(k); if (!it || it.st === "ns") return "";
+    if (it.st === "unknown") return v === "full" ? '<span class="lv lv-n"><span class="lv-ck">Live score not available for this match yet</span></span>' : "";
+    var sc = it.sc ? it.sc[0] + "\u2013" + it.sc[1] : "\u2013";
+    if (it.st === "off") return '<span class="lv lv-n"><b class="lv-sc">' + sc + '</b><span class="lv-ck">Stopped</span></span>' + (v === "full" ? '<span class="lv-line">Match stopped or postponed: the result follows the void rules at settlement.</span>' : "");
+    var ft = it.st === "ft", how = locked ? "" : (it.how || ""), t = locked ? "n" : tone(it);
+    var word = ft && how ? how + " on this score" : how;
+    var h = '<span class="lv lv-' + t + (ft ? " lv-ft" : "") + (stale() ? " lv-old" : "") + '"><b class="lv-sc">' + sc + "</b>" +
+      '<span class="lv-ck">' + esc(ft ? "FT" : clock(it)) + "</span>" + (word ? '<span class="lv-how">' + esc(word) + "</span>" : "") + "</span>";
+    if (v === "full") {
+      var line = locked ? "" : (it.line || "");
+      if (it.sc90) line = (line ? line + " \u00b7 " : "") + "90-minute score " + it.sc90[0] + "\u2013" + it.sc90[1];
+      if (ft) line = (line ? line + " \u00b7 " : "") + "settled once two sources agree";
+      if (stale()) line = (line ? line + " \u00b7 " : "") + "score at " + D.atUK + " UK";
+      if (line) h += '<span class="lv-line">' + esc(line) + "</span>";
+    }
+    return h;
+  }
+  function slot(k, v, locked, fallback) {
+    var h = html(k, v, locked);
+    return '<span class="lv-slot lv-' + (v || "chip") + '" data-lv="' + esc(k) + '" data-lvv="' + (v || "chip") + '"' + (locked ? ' data-lvl="1"' : "") + ' data-lvf="' + esc(fallback || "") + '">' + (h || fallback || "") + "</span>";
+  }
+  function paint() {
+    var els = document.querySelectorAll("[data-lv]");
+    for (var i = 0; i < els.length; i++) { var e = els[i], h = html(e.getAttribute("data-lv"), e.getAttribute("data-lvv"), !!e.getAttribute("data-lvl")) || e.getAttribute("data-lvf") || ""; if (e.innerHTML !== h) e.innerHTML = h; }
+    var at = document.querySelectorAll("[data-lv-at]");
+    for (var j = 0; j < at.length; j++) at[j].textContent = D ? "Live scores at " + D.atUK + " UK, updated every 5 minutes" + (stale() ? " (updates paused, check back soon)" : "") : "";
+  }
+  function load(force) {
+    if (document.hidden || (!force && !document.querySelector("[data-lv]"))) return;
+    /* one URL per minute: every visitor in the same minute shares one CDN copy; the file itself is a few KB */
+    fetch("/live.json?m=" + Math.floor(Date.now() / 60000), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (!j || !j.items) return; D = j; got = Date.now(); paint(); subs.forEach(function (f) { try { f(j); } catch (e) { } });
+    }).catch(function () { });
+  }
+  if (typeof document !== "undefined") {
+    var go = function () { setTimeout(function () { load(); }, 50); };
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
+    setInterval(load, 60000); setInterval(paint, 30000);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden && Date.now() - got > 55000) load(); });
+  }
+  return { get: get, html: html, slot: slot, paint: paint, load: load, stale: stale, clock: clock, tone: tone, at: function () { return D && D.atUK; }, onUpdate: function (f) { subs.push(f); } };
+})();
+
 (function () {
   "use strict";
   var BM = window.BM;
@@ -59,6 +121,7 @@
   BM.COMBOS = (BM.COMBOS || []).filter(function (a) { return BM.COMBOS_RACING.indexOf(a) < 0; });
   BM.COMBOS_CM = (BM.COMBOS || []).filter(function (a) { return a.legs && a.legs.length === 2 && !a.hidden; });
   BM.COMBOS_CM.forEach(function (a) {
+    a.legs.forEach(function (l, i) { l._k = a.id + "#" + i; }); /* draft 23 Dec: live-score key = the same key as fs_ids_legs.json */
     var L = a.legs.slice().sort(function (x, y) { return new Date(x.start) - new Date(y.start); });
     var P = L.reduce(function (m, l) { return m * l.price; }, 1), C = L.reduce(function (m, l) { return m * (l.chance || 0); }, 1);
     var lost = L.some(function (l) { return l.result === "lost"; }), open = L.some(function (l) { return !l.result || l.result === "open"; });
@@ -66,7 +129,7 @@
     var res = lost ? "lost" : open ? "open" : f > 1.0001 ? "won" : f < 0.9999 ? "lost" : "void";
     /* Owner 26 Nov 08:53: CLV on ALL Meisters. A combo has a close only when every leg has a Pinnacle closeChance (combo_close.py). */
     var CC = L.every(function (l) { return typeof l.closeChance === "number" && l.closeChance > 0; }) ? L.reduce(function (m, l) { return m * l.closeChance; }, 1) : null;
-    var sports = {}; L.forEach(function (l) { sports[l.sport || "Football"] = 1; }); var sp = Object.keys(sports).length === 1 ? Object.keys(sports)[0] : "Multiple sports";
+    var sports = {}; L.forEach(function (l) { sports[l.sport || "Football"] = 1; }); var sp = Object.keys(sports).length === 1 ? Object.keys(sports)[0] : "Mixed"; /* 23 Dec sweep fix (M1/M2): a double with legs from different sports is labelled "Mixed" (was "Multiple sports") */
     BM.TIPS.push({ id: a.id, published: a.publishedAt || a.published || L[0].start, meister: "combo", phase: 2, combo: true, legs: L, comboRet: lost ? 0 : f,
       tier: (Math.round(P * 100) / 100 >= 3.5 ? "pro" : "free") /* Owner 17 Dec 15:59: DM Free = doubles under 3.50, DM Pro = 3.50+ */, sport: sp, comp: L.map(function (l) { return l.comp || ""; }).join(" + "),
       selection: L.length === 2 ? "Double" : "Treble",
@@ -261,7 +324,7 @@
     lab.forEach(function (i, j) { var d = new Date(D[i] + "T12:00:00Z"); s += '<text class="rx-ax" x="' + (i === n - 1 && n > 1 ? W - pr : i === 0 ? pl : pl + i * bw + bw / 2) + '" y="' + (H - 2) + '" text-anchor="' + (i === n - 1 && n > 1 ? "end" : i === 0 ? "start" : "middle") + '">' + d.getUTCDate() + " " + d.toLocaleString("en-GB", { month: "short", timeZone: "UTC" }) + '</text>'; });
     s += '<text x="' + (W - pr) + '" y="' + (pt - 8) + '" text-anchor="end" class="rx-end ' + (C[n - 1] >= 0 ? "pos" : "neg") + '">' + pts(C[n - 1]) + ' pts</text></svg>';
     var d0 = new Date(D[0] + "T12:00:00Z"), from = d0.getUTCDate() + " " + d0.toLocaleString("en-GB", { month: "short", timeZone: "UTC" });
-    var chart = '<div class="rx-card"><p class="rx-tag">Every settled bet since ' + from + '</p><h3 class="rx-h">Profit, day by day</h3><p class="rx-sub">The tiers chosen above, by UK day. Winners and losers.</p>' + s + '<p class="rx-leg"><span><i></i>Running total (pts)</span><span><i class="b"></i>Each day (green up, red down)</span></p></div>';
+    var chart = '<div class="rx-card"><p class="rx-tag">Every settled bet</p><h3 class="rx-h">Profit, day by day</h3><p class="rx-sub">The tiers chosen above, by UK day. Winners and losers.</p>' + s + '<p class="rx-leg"><span><i></i>Running total (pts)</span><span><i class="b"></i>Each day (green up, red down)</span></p></div>';
     var calc = '<div class="rx-card rx-calc"><p class="rx-tag">What you would have made</p><div class="rx-big" id="rx-money"></div><div class="rx-chips" id="rx-chips"></div>' +
       '<div class="rx-grid2"><div><label>Starting bank</label><div class="rx-step"><button type="button" data-rx="bank" data-d="-1" aria-label="Lower bank">\u2212</button><span id="rx-bank"></span><button type="button" data-rx="bank" data-d="1" aria-label="Raise bank">+</button></div></div>' +
       '<div><label>\u00a3 per point</label><div class="rx-step"><button type="button" data-rx="unit" data-d="-1" aria-label="Lower stake">\u2212</button><span id="rx-unit"></span><button type="button" data-rx="unit" data-d="1" aria-label="Raise stake">+</button></div></div></div>' +
@@ -355,13 +418,14 @@
         var r = l.result || "open", sc = (l.score || "").replace(/\s*FT.*$/, "").replace(/\s*\(.*$/, "");
         var lbl = "Leg " + (i + 1), sel = esc(l.sel || "");
         if (/won|void/.test(r)) { var w = r === "won" ? "won" : r === "half-won" ? "half won" : "void"; return '<span class="leg-chip won">\u2705 ' + lbl + " " + w + " \u00b7 " + sel + (sc ? " (" + esc(sc) + ")" : "") + "</span>"; }
-        if (r === "open" && new Date(l.start).getTime() <= now) return '<span class="leg-chip live">\ud83d\udfe2 ' + lbl + " in play \u00b7 " + sel + "</span>";
+        if (r === "open" && new Date(l.start).getTime() <= now) return '<span class="leg-chip live">\ud83d\udfe2 ' + lbl + " in play \u00b7 " + sel + (window.BMLive ? " " + BMLive.slot(l._k, "chip", locked(t)) : "") + "</span>";
         if (r === "open") { var lt = fmtTime(l.start); return '<span class="leg-chip soon">\u23f3 ' + lbl + " \u00b7 " + lt.eat + " UK \u00b7 " + sel + "</span>"; }
         return '<span class="leg-chip">' + lbl + " " + esc(r) + " \u00b7 " + sel + "</span>";
       }).join("");
       return '<span class="leg-chips">' + chips + '</span><span class="ip-more">Full double and published time</span>';
     }
-    return '<span class="ip-score none">' + (race ? "Result posted when the race is settled" : "Result posted when the match is settled") + '</span><span class="ip-more">Full tip and published time</span>';
+    var fb = '<span class="ip-score none">' + (race ? "Result posted when the race is settled" : "Result posted when the match is settled") + "</span>";
+    return (window.BMLive && !race ? '<span class="ip-score">' + BMLive.slot(t.id, "full", locked(t), fb) + "</span>" : fb) + '<span class="ip-more">Full tip and published time</span>';
   }
   function inPlayList(list) {
     return '<ul class="inplay-list">' + list.map(function (t) {
@@ -487,7 +551,7 @@
     var c = String(t.comp || t.event || "").trim();
     return IRE_COURSES.test(c) ? "Ireland" : FR_COURSES.test(c) || /\(FR\)/.test(c) ? "France" : "UK";
   }
-  var SPORT_HUB = { "Football": "/football-tips", "Horse racing": "/horse-racing-tips", "Tennis": "/tennis-tips", "Basketball": "/basketball-tips", "American football": "/nfl-tips", "Ice hockey": "/ice-hockey-tips", "Darts": "/darts-tips", "Snooker": "/snooker-tips", "Esports": "/esports-tips" }; /* Owner 23 Dec (draft): eSports page */
+  var SPORT_HUB = { "Football": "/football-tips", "Tennis": "/tennis-tips", "Basketball": "/basketball-tips", "American football": "/nfl-tips", "Esports": "/esports-tips" }; /* 23 Dec (draft, sports_2312): dropped sports (racing, ice hockey, darts, snooker) no longer link to a sport page - those URLs redirect to /tips */ /* Owner 23 Dec (draft): eSports page */
   function sportHub(t) { return SPORT_HUB[t.sport] || ""; }
   function ctryTag(t) { var c = ctryOf(t); if (!c) return ""; var k = c === "Ireland" ? "IRE" : c === "France" ? "FR" : "UK"; return '<span class="sec-tag ctry" title="Racing in ' + esc(c) + '"><b>' + k + "</b></span>"; }
   function secTag(t) {
@@ -495,7 +559,7 @@
     var c = secOf(t); if (!c) return "";
     var k = t.sport === "Esports" ? "E" : c.slice(-1);
     var hub = t.combo ? "" : sportHub(t); /* Owner 30 Nov 22:21: the sport tag links to that sport's page */
-    return (hub ? '<a class="sec-tag sec-link sec-' + k + '" href="' + hub + '" title="All our ' + esc((t.sport || "").toLowerCase()) + ' tips and record">' : '<span class="sec-tag sec-' + k + '" title="' + esc(c) + ": " + esc(meisterById(t.meister).name) + ", " + SEC_SPORT[k] + '">') + (window.BM_PUBLIC ? "" : "<b>" + esc(c) + "</b>") + (hub ? esc(t.sport === "American football" ? "NFL" : t.sport === "Horse racing" ? "Racing" : t.sport) : SEC_SPORT[k]) + (hub ? "</a>" : "</span>") + (t.usTag ? '<span class="sec-tag sec-U us-tag" title="Also counts as a US game"><b>US</b></span>' : "") + ctryTag(t);
+    return (hub ? '<a class="sec-tag sec-link sec-' + k + '" href="' + hub + '" title="All our ' + esc((t.sport || "").toLowerCase()) + ' tips and record">' : '<span class="sec-tag sec-' + k + '" title="' + esc(c) + ": " + esc(meisterById(t.meister).name) + ", " + (t.combo && t.sport === "Mixed" ? "Mixed" : SEC_SPORT[k]) + '">') + (window.BM_PUBLIC ? "" : "<b>" + esc(c) + "</b>") + (hub ? esc(t.sport === "American football" ? "NFL" : t.sport === "Horse racing" ? "Racing" : t.sport) : t.combo && t.sport === "Mixed" ? "Mixed" : SEC_SPORT[k]) + (hub ? "</a>" : "</span>") /* 23 Dec sweep fix (M1): mixed doubles say "Mixed", not "Other sports" */ + (t.usTag ? '<span class="sec-tag sec-U us-tag" title="Also counts as a US game"><b>US</b></span>' : "") + ctryTag(t);
   }
   function whoTag(id) {
     var m = meisterById(id);
@@ -549,8 +613,8 @@
     var lqS = lq ? ' · <span class="lq ' + t.liquidity + '">' + lq + "</span>" : "";
     if (t.fairSrc === "Exchanges") return '<p class="tip-market exch-line"><b>Exchange:</b> chance from the exchanges; bet at the bookmaker price' + lqS + "</p>";
     /* Owner 9 Nov 14:16: checked on Betfair Exchange via the sharp market; exchNone = no current exchange price for this market */
-    if (t.exchNone) return '<p class="tip-market exch-line"><b>Exchange:</b> no current Betfair Exchange price; chance from ' + esc(t.fairSrc || "the bookmakers") + ", bookmakers only" + lqS + "</p>";
-    if (t.fairSrc) return '<p class="tip-market exch-line"><b>Exchange:</b> not checked; chance from ' + esc(t.fairSrc) + ", bookmakers only" + lqS + "</p>";
+    if (t.exchNone) return '<p class="tip-market exch-line"><b>Exchange:</b> no current exchange price; chance from ' + esc(t.fairSrc ? "the sharp market" : "the bookmakers") /* integration 23 Dec: no bookmaker names on tip cards */ + ", bookmakers only" + lqS + "</p>";
+    if (t.fairSrc) return '<p class="tip-market exch-line"><b>Exchange:</b> not checked; chance from the sharp market, bookmakers only' /* integration 23 Dec: fairSrc named a bookmaker */ + lqS + "</p>";
     return '<p class="tip-market exch-line"><b>Exchange:</b> no exchange market, bookmakers only' + lqS + "</p>";
   }
   /* ---------- tip card ---------- */
@@ -567,8 +631,8 @@
     var tm = fmtTime(t.start), lock = locked(t);
     var body = lock
       ? '<p class="tip-event">' + esc(t.event) + "</p>" +
-        '<div class="tip-locked">' + ICON.lock + '<p>Pro tip from ' + esc(meisterById(t.meister).name) + '. <a href="#join" data-join>Subscribe</a> to this Meister or get Full Meister Access to see it.</p></div>'
-      : '<h3 class="tip-sel">' + selHTML(t) + '</h3>' + (t.combo && t.legs ? comboLegsHTML(t) : '<p class="tip-event">' + esc(t.event) + '</p>') + '<p class="tip-market">' + esc(t.market) + hcpExp(t) + (t.ew ? " (" + (t.stake / 2) + " pts each way = " + stakeTxt(t.stake) + " total)" : "") + (t.bookie ? " · best at " + esc(t.bookie) : "") + "</p>" + (oop(t) && t.result === "open" ? '<p class="tip-market oop-note">Order of play: the start is a "not before" time and often runs later.</p>' : "") + edgeLine(t) + vcTip(t) + removedLine(t);
+        '<div class="tip-locked">' + ICON.lock + '<p>Pro tip from ' + esc(meisterById(t.meister).name) + '. <a href="/pro" data-join>Subscribe</a> to this Meister or get Full Meister Access to see it.</p></div>'
+      : '<h3 class="tip-sel">' + selHTML(t) + '</h3>' + (t.combo && t.legs ? comboLegsHTML(t) : '<p class="tip-event">' + esc(t.event) + '</p>') + '<p class="tip-market">' + esc(t.market) + hcpExp(t) + (t.ew ? " (" + (t.stake / 2) + " pts each way = " + stakeTxt(t.stake) + " total)" : "") + "" /* integration 23 Dec: no bookmaker names on tip cards (was best at <bookie>) */ + "</p>" + (oop(t) && t.result === "open" ? '<p class="tip-market oop-note">Order of play: the start is a "not before" time and often runs later.</p>' : "") + edgeLine(t) + vcTip(t) + removedLine(t);
     var first = t.result === "open"
       ? "<div><dt>" + (oop(t) ? "Not before" : "Start UK") + "</dt><dd>" + tm.eat + "</dd></div>"
       : '<div><dt>Result</dt><dd><span class="res ' + t.result + '"' + resTitle(t) + '>' + resTxt(t) + "</span></dd></div>";
@@ -787,7 +851,7 @@
     /* Owner 12 Nov 14:11-14:20: each result shows its bet type (cards open on the Results page, not here) */
     return '<ul class="res-list">' + list.map(function (t) {
       var tm = fmtTime(t.combo && t.lastStart ? t.lastStart : t.start); /* Owner 13 Dec 08:58: a double shows the day it settled (its last leg), as it is counted */
-      return '<li><span class="res ' + t.result + '"' + resTitle(t) + '>' + resTxt(t) + "</span><div style=\"min-width:0\"><span class=\"sel\">" + selHTML(t) + '</span><span class="sub">' + esc(betType(t)) + " · " + esc(t.event) + " · " + tm.day + "</span></div>" +
+      return '<li><span class="res ' + t.result + '"' + resTitle(t) + '>' + resTxt(t) + "</span><div style=\"min-width:0\"><span class=\"sel\">" + selHTML(t) + '</span><span class="sub">' + esc(t.combo ? t.sport : betType(t)) /* 23 Dec sweep fix (M2): a double shows its sport (or "Mixed"), not "Multiple" */ + " · " + esc(t.event) + " · " + tm.day + "</span></div>" +
         '<span class="res-tags">' + tierPills(t) + '<span class="badge ' + t.meister + '" title="' + esc(meisterById(t.meister).name) + '">' + esc(meisterById(t.meister).initials) + '</span></span><span class="num pts ' + cls(profit(t)) + '">' + pts(profit(t)) + "</span></li>";
     }).join("") + "</ul>";
   }
@@ -846,12 +910,13 @@
   /* Owner 23 Dec 14:23 (draft): menu review - five groups, no Home item (the logo is Home), By sport = what we tip now.
      Retired sports (ice hockey, darts, snooker) leave the menus; their pages and records stay (URL, sport tags on old tips, Retired Meisters). */
   var GNAV = [
-    ["tips", "/tips", "Tips", [["Today's tips", "/tips", "tips"], ["__sports__"], ["__h__", "Tools"], ["Price charts", "/price-charts", "pricecharts"]].concat(VALUE_CHECKER ? [["Value checker", "/value", "value"]] : [])],
+    ["tips", "/tips", "Tips", [["Today's tips", "/tips", "tips"], ["__live__"], ["__sports__"], ["__h__", "Tools"], ["Price charts", "/price-charts", "pricecharts"]].concat(VALUE_CHECKER ? [["Value checker", "/value", "value"]] : [])],
     ["results", "/results", "Results", [["Results & record", "/results", "results"], ["Performance", "/performance", "performance"]]],
-    ["meisters", "/meisters", "Meisters", [["All Meisters", "/meisters", "meisters"], ["Number Cruncher", "/meisters#cruncher", "m-ncm"], ["Doubles Meister", "/meisters#combo", "m-dm"], ["Retired Meisters", "/meisters#retired", "m-ret"], ["How we price a tip", "/article-price-first", "article"]]],
+    ["meisters", "/meisters", "Meisters", [["All Meisters", "/meisters", "meisters"], ["Number Cruncher", "/meisters#cruncher", "m-ncm"], ["Doubles Meister", "/combo", "m-dm"] /* SHARED CHANGE (doubles_2312): menu link to the Doubles page */, ["Retired Meisters", "/meisters#retired", "m-ret"], ["How we pick", "/how-we-pick", "howwepick"] /* 23 Dec (draft) HOW WE PICK: was How we price a tip -> /article-price-first */]],
     ["news", "/news/", "News & guides", [["Latest news", "/news/", "nhome"], ["Match previews", "/news/previews.html", "nprev"], ["Betting guides", "/news/guides.html", "nguides"], ["Industry news", "/news/news.html", "nnews"], ["Fantasy Premier League", "/news/fpl.html", "nfpl"], ["__h__", "Bookmakers"], ["Bookmaker reviews", "/news/bookie-reviews.html", "nrev"], ["Best odds index", "/news/which-uk-bookmaker-has-the-best-odds.html", "nodds"]]],
-    ["about", "/news/about.html", "About", [["About us", "/news/about.html", "nabout"], ["How we score reviews", "/news/how-we-score.html", "nhow"], ["Safer gambling", "/news/safer-gambling.html", "nsafe"], ["Privacy and cookies", "/privacy", "privacy"]]]];
-  var activeNav = window.BM_MERGE ? ({ hub: "tips" }[page] || page) : ({ article: "news", review: "reviews", propicks: "tips", pricecharts: "tips" }[page] || page);
+    ["about", "/news/about.html", "About", [["About us", "/news/about.html", "nabout"], ["How we score reviews", "/news/how-we-score.html", "nhow"], ["Safer gambling", "/news/safer-gambling.html", "nsafe"], ["Privacy and cookies", "/privacy", "privacy"]]],
+    ["pro", "/pro", "Pro", []]]; /* [SHARED CHANGE pro_2312] Owner 23 Dec (draft): Pro page in the menu, its own gold item at the end (no drop-down) */
+  var activeNav = window.BM_MERGE ? ({ hub: "tips", doubles: "m-dm" /* SHARED CHANGE (doubles_2312) */ }[page] || page) : ({ article: "news", review: "reviews", propicks: "tips", pricecharts: "tips" }[page] || page);
   /* Owner 30 Nov 22:17: sport pages in the Tips menu. Desktop: a "By sport" block (2 columns). Mobile: a "By sport" fold-out inside Tips. */
   var SPORT_PAGES = [["Football", "/football-tips"], ["Basketball", "/basketball-tips"], ["NFL", "/nfl-tips"], ["Tennis", "/tennis-tips"], ["eSports", "/esports-tips"]]; /* Owner 23 Dec (draft): the sports we tip now */
   function sportsMenu() { var here = location.pathname.replace(/\.html$/, "").replace(/\/$/, "");
@@ -860,15 +925,15 @@
   /* Owner 23 Dec 14:39 (draft): phone menu = short list + More (desktop keeps the 5 groups) */
   function phoneMenu() { var here = location.pathname.replace(/\.html$/, "").replace(/\/$/, "");
     var L = function (h, t) { return '<a href="' + h + '"' + (here === h.replace(/\/$/, "") ? ' aria-current="page"' : "") + ">" + t + "</a>"; };
-    var MORE = [["/news/about.html", "About us"], ["/news/bookie-reviews.html", "Bookmaker reviews"], ["/news/which-uk-bookmaker-has-the-best-odds.html", "Best odds index"], ["/news/how-we-score.html", "How we score reviews"], ["/price-charts", "Price charts"]].concat(VALUE_CHECKER ? [["/value", "Value checker"]] : []).concat([["/article-price-first", "How we price a tip"], ["/news/safer-gambling.html", "Safer gambling"], ["/privacy", "Privacy and cookies"]]);
-    return '<div class="pm"><a class="pm-quick" href="/tips">Today\'s tips \u2192</a>' +
+    var MORE = [["/news/about.html", "About us"], ["/news/bookie-reviews.html", "Bookmaker reviews"], ["/news/which-uk-bookmaker-has-the-best-odds.html", "Best odds index"], ["/news/how-we-score.html", "How we score reviews"], ["/price-charts", "Price charts"]].concat(VALUE_CHECKER ? [["/value", "Value checker"]] : []).concat([["/how-we-pick", "How we pick"] /* 23 Dec (draft) HOW WE PICK */, ["/news/safer-gambling.html", "Safer gambling"], ["/privacy", "Privacy and cookies"]]);
+    return '<div class="pm"><a class="pm-quick" href="/tips">Today\'s tips \u2192</a><div class="pm-lv">' + navLive("pm-l") + "</div>" + /* Owner 23 Dec (draft): In play / Open with live counts */ '<a class="pm-pro" href="/pro"' + (here === "/pro" ? ' aria-current="page"' : "") + '>Pro tips <small>Free until 1 Jan 2027</small></a>' + /* [SHARED CHANGE pro_2312] */
       '<details class="pm-g"' + (SPORT_PAGES.some(function (x) { return here === x[1]; }) ? " open" : "") + '><summary>Tips by sport <span class="pm-c" aria-hidden="true">\u203a</span></summary><div class="pm-sp">' + SPORT_PAGES.map(function (x) { return L(x[1], x[0]); }).join("") + "</div></details>" +
       L("/results", "Results &amp; record") + L("/meisters", "The Meisters") + L("/news/", "News &amp; guides") + L("/performance", "Performance") +
       '<details class="pm-g pm-more"><summary>More <span class="pm-c" aria-hidden="true">\u203a</span></summary><div class="pm-ml">' + MORE.map(function (x) { return L(x[0], x[1]); }).join("") + "</div></details></div>"; }
   function brand() { return '<a class="brand" href="/" aria-label="BetMeisters home">' + shield("#FFC629") + '<span class="brand-word"><span>BET</span>MEISTERS<small class="brand-tag">TRUST THE MEISTERS</small></span></a>'; }
   function header() {
     var seg = function (key, opts, cur) { return '<span class="seg" role="group">' + opts.map(function (o) { return '<button type="button" data-' + key + '="' + o[0] + '" aria-pressed="' + (o[0] === cur) + '">' + o[1] + "</button>"; }).join("") + "</span>"; };
-    return '<div class="utility"><div class="wrap util-grid"><span class="rg"><b class="util-free">Pro tips free until 1 Jan 2027</b><span class="util-rg"><span class="util-dot"> · </span>18+<span class="util-only"> only</span> · Bet responsibly</span></span>' +
+    return '<div class="utility"><div class="wrap util-grid"><span class="rg"><a class="util-free" href="/pro">Pro tips free until 1 Jan 2027</a><span class="util-rg"><span class="util-dot"> · </span>18+<span class="util-only"> only</span> · Bet responsibly</span></span>' +
       (window.BM_PUBLIC ? "" : '<span class="util-access"><label class="seg-label" for="access-select">Preview as</label><select id="access-select" class="access-select">' +
       [["full", "Full Meister Access"], ["visitor", "Visitor · no subscription"]].concat(MEISTERS.filter(function (m) { return m.id !== "removed"; }).map(function (m) { return ["sub:" + m.id, m.name + " only"]; }))
         .map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === access ? " selected" : "") + ">" + esc(o[1]) + "</option>"; }).join("") +
@@ -879,8 +944,8 @@
       '<button type="button" class="menu-btn" aria-expanded="false" aria-controls="site-nav" aria-label="Menu">' + ICON.menu + "</button>" +
       '<nav class="nav" id="site-nav" aria-label="Main">' + (window.BM_MERGE ? phoneMenu() : "") + (window.BM_MERGE ? GNAV.map(function (g) {
         var on = g[3].some(function (c) { return c[2] === activeNav; }) || g[0] === activeNav || (g[0] === "news" && /^(review|reviews)$/.test(activeNav));
-        if (!g[3].length) return '<a href="' + g[1] + '"' + (on ? ' aria-current="page"' : "") + ">" + g[2] + "</a>";
-        return '<span class="gn"' + (on && g[0] !== "home" ? ' data-open="true"' : "") + '><a class="gn-top" href="' + g[1] + '"' + (on ? ' aria-current="page"' : "") + ' aria-haspopup="true">' + g[2] + ' <span class="gn-c" aria-hidden="true">▾</span></a><span class="gn-menu">' + g[3].map(function (c) { if (c[0] === "__sports__") return sportsMenu(); if (c[0] === "__h__") return '<span class="gn-mh">' + c[1] + "</span>"; return '<a href="' + c[1] + '"' + (c[2] === activeNav ? ' class="on"' : "") + ">" + c[0] + "</a>"; }).join("") + "</span></span>";
+        if (!g[3].length) return '<a href="' + g[1] + '"' + (g[0] === "pro" ? ' class="gn-pro"' : "") + (on ? ' aria-current="page"' : "") + ">" + g[2] + "</a>"; /* [SHARED CHANGE pro_2312] */
+        return '<span class="gn"' + (on && g[0] !== "home" ? ' data-open="true"' : "") + '><a class="gn-top" href="' + g[1] + '"' + (on ? ' aria-current="page"' : "") + ' aria-haspopup="true">' + g[2] + ' <span class="gn-c" aria-hidden="true">▾</span></a><span class="gn-menu">' + g[3].map(function (c) { if (c[0] === "__sports__") return sportsMenu(); if (c[0] === "__live__") return '<span class="gn-lv">' + navLive() + "</span>"; if (c[0] === "__h__") return '<span class="gn-mh">' + c[1] + "</span>"; return '<a href="' + c[1] + '"' + (c[2] === activeNav ? ' class="on"' : "") + ">" + c[0] + "</a>"; }).join("") + "</span></span>";
       }).join("") : NAV.map(function (n) { return '<a href="' + n[1] + '"' + (n[0] === activeNav ? ' aria-current="page"' : "") + (n[0] === "newsx" ? ' target="_blank" rel="noopener"' : "") + ">" + n[2] + "</a>"; }).join("")) + "</nav>" +
       (window.BM_PUBLIC ? "" : '<a class="join" href="#join" data-join>Join now</a>') + '</div></header>' +
       (SITE.sampleMode && !window.BM_PUBLIC ? '<div class="sample-bar"><div class="wrap"><strong>Test site</strong><span>' + esc(SITE.sampleNote) + "</span></div></div>" : "");
@@ -889,17 +954,30 @@
     return '<footer class="foot"><div class="wrap"><div class="foot-grid"><div>' + brand() +
       '<p>Independent tips from our Meisters: every tip priced against the sharp market, and only tipped when the price has an edge and the sporting case backs it. Every tip is published before the event, priced, and kept on the record whether it wins or loses.</p><p class="foot-contact">Contact: <a href="mailto:tom@betmeisters.com">tom@betmeisters.com</a></p><div class="foot-follow"><span>Follow us</span><a href="https://x.com/TheBetMeisters" target="_blank" rel="noopener" aria-label="BetMeisters on X"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M18.9 2H22l-6.8 7.8L23 22h-6.2l-4.8-6.3L6.4 22H3.3l7.3-8.3L1 2h6.3l4.4 5.8L18.9 2zm-1.1 18h1.7L6.3 3.9H4.5L17.8 20z"/></svg><b>X</b></a><a href="https://www.youtube.com/channel/UCr1opmSykVQ3hsCgVbYBMqA" target="_blank" rel="noopener" aria-label="BetMeisters on YouTube"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9l5.8 3.1-5.8 3.1z"/></svg><b>YouTube</b></a><a href="https://www.facebook.com/TheBetMeisters" target="_blank" rel="noopener" aria-label="BetMeisters on Facebook"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v2.9h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/></svg><b>Facebook</b></a><a href="https://t.me/TheBetMeisters" target="_blank" rel="noopener" aria-label="BetMeisters on Telegram"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 0a12 12 0 1 0 0 24 12 12 0 0 0 0-24zm5.6 8.2-1.9 9c-.1.6-.5.8-1 .5l-2.9-2.1-1.4 1.3c-.2.2-.3.3-.6.3l.2-3 5.4-4.9c.2-.2-.1-.3-.4-.1l-6.7 4.2-2.9-.9c-.6-.2-.6-.6.1-.9l11.3-4.4c.5-.2 1 .1.8.9z"/></svg><b>Telegram</b></a></div></div>' +
       /* Owner 23 Dec (draft): footer columns = the menu groups (Tips with its sports, Results, Meisters, News & guides, About) */
-      '<div><h4>Tips</h4><ul><li><a href="/tips">Today\'s tips</a></li>' + SPORT_PAGES.map(function (x) { return '<li><a href="' + x[1] + '">' + x[0] + "</a></li>"; }).join("") + '<li><a href="/price-charts">Price charts</a></li>' + (VALUE_CHECKER ? '<li><a href="/value">Value checker</a></li>' : '') + '</ul></div>' +
+      '<div><h4>Tips</h4><ul><li><a href="/tips">Today\'s tips</a></li><li><a href="/pro">Pro tips</a></li><li>' + navLive("ft-l").replace("</a><a", "</a></li><li><a") + "</li>" + SPORT_PAGES.map(function (x) { return '<li><a href="' + x[1] + '">' + x[0] + "</a></li>"; }).join("") + '<li><a href="/price-charts">Price charts</a></li>' + (VALUE_CHECKER ? '<li><a href="/value">Value checker</a></li>' : '') + '</ul></div>' +
       '<div><h4>Results</h4><ul><li><a href="/results">Results & record</a></li><li><a href="/performance">Performance</a></li></ul></div>' +
-      '<div><h4>Meisters</h4><ul><li><a href="/meisters">All Meisters</a></li><li><a href="/meisters#cruncher">Number Cruncher</a></li><li><a href="/meisters#combo">Doubles Meister</a></li><li><a href="/meisters#retired">Retired Meisters</a></li><li><a href="/article-price-first">How we price a tip</a></li></ul></div>' +
+      '<div><h4>Meisters</h4><ul><li><a href="/meisters">All Meisters</a></li><li><a href="/meisters#cruncher">Number Cruncher</a></li><li><a href="/combo">Doubles Meister</a></li><li><a href="/meisters#retired">Retired Meisters</a></li><li><a href="/how-we-pick">How we pick</a></li></ul></div>' +
       (window.BM_MERGE ? '<div class="foot-rev"><h4>News & guides</h4><ul><li><a href="/news/">Latest news</a></li><li><a href="/news/previews.html">Match previews</a></li><li><a href="/news/guides.html">Betting guides</a></li><li><a href="/news/news.html">Industry news</a></li><li><a href="/news/fpl.html">Fantasy Premier League</a></li><li><a href="/news/bookie-reviews.html">Bookmaker reviews</a></li><li><a href="/news/which-uk-bookmaker-has-the-best-odds.html">Best odds index</a></li></ul></div>' : '<div class="foot-rev"><h4>BetMeisters.news</h4><ul><li><a href="' + esc((BM.NEWSFEED && BM.NEWSFEED.base) || "#") + '" target="_blank" rel="noopener">News, previews and guides ↗</a></li><li><a href="' + esc((BM.NEWSFEED && BM.NEWSFEED.base) || "#") + '" target="_blank" rel="noopener">Bookmaker reviews ↗</a></li></ul></div>') +
       '<div><h4>About</h4><ul>' + (window.BM_MERGE ? '<li><a href="/news/about.html">About us</a></li><li><a href="/news/how-we-score.html">How we score reviews</a></li><li><a href="/news/safer-gambling.html">Safer gambling</a></li>' : '') + (window.BM_PUBLIC ? '<li><a href="/privacy">Privacy and cookies</a></li><li><a href="#" onclick="window.bmCookies&&window.bmCookies();return false">Cookie settings</a></li>' : '') + '<li><a href="mailto:tom@betmeisters.com">Contact us</a></li></ul></div></div>' +
       '<div class="rg-box"><span class="age">18+</span><p>Only bet what you can afford to lose. Our tips are opinions, not guarantees, and past results do not predict future ones. If gambling stops being fun, get free, confidential help from <a href="https://www.gambleaware.org/" target="_blank" rel="noopener">GambleAware.org</a> or the National Gambling Helpline on <span class="mono">0808 8020 133</span> (UK).</p></div>' +
       '<div class="foot-small"><span>© 2026 BetMeisters.</span><span>' + (window.BM_PUBLIC ? "Times shown in UK time (GMT/BST), with your local time alongside if you are outside the UK." : "Times shown in UK time (GMT/BST), with your local time alongside if you are outside the UK.") + '</span><span>Contact <a href="mailto:tom@betmeisters.com">tom@betmeisters.com</a></span></div></div></footer>';
   }
+  /* ===== 23 Dec TRUST STRIP (approved Owner 23 Dec 17:01; shared change) - one slim line under the header on every page.
+     Wording from the Tips page ("checked against two sources ... never edited") and the published time every tip card shows.
+     The last settle time is the latest settledAt among the Active Meisters' settled tips and doubles (p2(): racing and retired Meisters out). ===== */
+  function trustStrip() {
+    var last = 0;
+    p2().forEach(function (t) { if (t.result !== "open" && t.settledAt) { var x = new Date(t.settledAt).getTime(); if (x > last && x <= Date.now() + 6e4) last = x; } });
+    var when = "";
+    /* Owner 23 Dec 17:01: the last settle time shows only when it is within the last 6 hours; otherwise only the three promises */
+    if (last && Date.now() - last <= 6 * 3600e3) { var f = fmtTime(new Date(last).toISOString()), today = fmtTime(new Date().toISOString()).day; when = (f.day === today ? "" : f.day + ", ") + f.eat + " UK"; }
+    return '<div class="bm-trust" role="note" aria-label="How tips are recorded"><div class="wrap"><span class="bt-g"><span>Every tip timestamped before the start</span><span>settled from two sources</span></span><span class="bt-g"><span>never edited</span>' +
+      (when ? '<span class="bt-last">last settled <b>' + when + '</b></span>' : '') + '</span></div></div>';
+  }
+  /* ===== end TRUST STRIP ===== */
   function mountChrome() {
     var h = $("#bm-header"), f = $("#bm-footer");
-    if (h) h.outerHTML = header();
+    if (h) h.outerHTML = header() + trustStrip(); /* 23 Dec (draft) TRUST STRIP: slim line under the header, every page */
     if (f) f.outerHTML = footer();
     var mast = $("#mast"), btn = $(".menu-btn");
     if (btn) btn.addEventListener("click", function () { var o = mast.getAttribute("data-open") === "true"; mast.setAttribute("data-open", String(!o)); btn.setAttribute("aria-expanded", String(!o)); });
@@ -912,7 +990,7 @@
     $$("[data-odds]").forEach(function (b) { b.addEventListener("click", function () { oddsMode = b.getAttribute("data-odds"); save("odds2", oddsMode); refresh(); }); });
     var sel = $("#access-select");
     if (sel) sel.addEventListener("change", function () { access = sel.value; save("access2", access); refresh(); toast(sel.options[sel.selectedIndex].text); });
-    document.addEventListener("click", function (e) { if (e.target.closest("[data-join]")) { e.preventDefault(); toast("Memberships open after the test period"); } });
+    document.addEventListener("click", function (e) { if (e.target.closest("[data-join]") && !window.BM_PUBLIC) { e.preventDefault(); toast("Memberships open after the test period"); } }); /* [SHARED CHANGE pro_2312] public site: Subscribe opens /pro */
   }
   function syncControls() {
     $$("[data-odds]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-odds") === oddsMode)); });
@@ -1045,13 +1123,13 @@
     var cd = t.result === "open" ? '<p class="countdown htip-cd" data-countdown="' + t.id + '">' + countdown(t) + "</p>" : '<p class="htip-ln htip-res">Result <span class="res ' + t.result + '"' + resTitle(t) + '>' + resTxt(t) + '</span> \u00b7 <b class="pts ' + cls(profit(t)) + '">' + pts(profit(t)) + " pts</b>" + (t.settledNote ? " \u00b7 " + esc(t.settledNote) : "") + "</p>";
     if (oop(t) && t.result === "open") cd += '<p class="htip-sm">Order of play: the start is a \u201cnot before\u201d time and often runs later.</p>';
     var body = lock
-      ? '<h3 class="htip-sel">Pro tip · subscribers only</h3><p class="htip-ev" title="' + esc(t.event) + '">' + esc(t.event) + '</p><p class="htip-ln">' + where + '</p><p class="htip-ln"><a href="#join" data-join>Subscribe</a> to ' + esc(m.short || m.name) + " or get Full Meister Access to see it.</p>"
+      ? '<h3 class="htip-sel">Pro tip · subscribers only</h3><p class="htip-ev" title="' + esc(t.event) + '">' + esc(t.event) + '</p><p class="htip-ln">' + where + '</p><p class="htip-ln"><a href="/pro" data-join>Subscribe</a> to ' + esc(m.short || m.name) + " or get Full Meister Access to see it.</p>"
       : '<h3 class="htip-sel">' + selHTML(t) + ' <b class="htip-px">@ ' + fmtOdds(t.price) + "</b></h3>" +
         (t.combo ? comboLegsHTML(t) : '<p class="htip-ev" title="' + esc(t.event + " · " + (t.sport || "") + (t.comp ? " · " + t.comp : "")) + '">' + esc(t.event) + " · " + where + "</p>") +
         '<div class="acca-chips">' + (e != null ? '<span class="acca-edge ' + cls(e) + '">' + (t.tomMethod ? '<span title="TOM\u2019s own assessment: market chance plus his grade">Edge</span> ' : "Edge ") + pct(e, true) + "</span>" : "") + (t.prob ? '<span class="acca-chip">' + (t.ew ? "Win" : "Chance") + " " + pct(t.prob) + "</span>" : "") + (t.ew && t.probPlace ? '<span class="acca-chip">Place ' + pct(t.probPlace) + "</span>" : '<span class="acca-chip">Bookmaker ' + pct(1 / t.price) + "</span>") + "</div>" + vcTip(t);
     var lines = '<p class="htip-ln">' + (oop(t) ? "Not before " : t.combo && t.result === "open" ? (new Date(t.start) <= Date.now() ? "Next leg " : "First leg ") + tm.day + " " : "Starts ") + tm.eat + " UK · " + ALT(tm, "", " · ") + (t.ew ? stakeTxt(t.stake / 2) + " e/w" : stakeTxt(t.stake)) + (!lock && t.minPrice ? " · take " + fmtOdds(t.minPrice) + "+" : "") + "</p>" + cd +
-      (lock ? "" : '<p class="htip-sm">' + esc(t.market) + hcpExp(t) + (t.bookie ? " · best at " + esc(t.bookie) : "") + "</p>" + exchLine(t).replace('class="tip-market exch-line"', 'class="htip-sm htip-exch"')) +
-      pubLine(t).replace('class="tip-pub"', 'class="htip-sm htip-pub"') + (o.next || "") + (o.share ? '<div class="htip-share">' + shareButtons(shareText(t)) + "</div>" : "");
+      (lock ? "" : '<p class="htip-sm">' + esc(t.market) + hcpExp(t) + "" /* integration 23 Dec: no bookmaker names on tip cards (was best at <bookie>) */ + "</p>" + exchLine(t).replace('class="tip-market exch-line"', 'class="htip-sm htip-exch"')) +
+      pubLine(t).replace('class="tip-pub"', 'class="htip-sm htip-pub"') + '<p class="htip-page"><a href="' + tipURL(t) + '">' + (t.result === "open" ? "Full tip page" : "Full tip and result") + "</a></p>" /* 23 Dec draft: tip pages */ + (o.next || "") + (o.share ? '<div class="htip-share">' + shareButtons(shareText(t)) + "</div>" : "");
     return '<li class="htip' + (o.dark ? " dark" : "") + '" data-tier="' + t.tier + '" data-m="' + t.meister + '"' + (o.label && /^NAP \u00b7 TOM|^TOM\u2019s NAP/.test(o.label) ? " data-hnap" : o.label && /^NAP/.test(o.label) ? " data-nap" : "") + '><div class="htip-hd">' + left + badge + '</div><div class="htip-tags">' + tags + "</div>" + body + lines + "</li>";
   }
   /* sweep 16 Nov: one MMA label (feeds send Ufc_Mma / Mixed-Martial-Arts) */
@@ -1128,7 +1206,7 @@
         return '<div class="acca-hd"><span class="shield">' + shield("#7FD3FF") + '</span><p class="hc-label">' + esc(x.title) + '<small>' + dlOf(x) + " \u00b7 " + (isT(x) ? "Original Combo Meister" : "Doubles Meister") + '</small></p><a class="who hc-who" href="/tips#' + esc(x.id) + '"><span class="badge acca combo' + (isT(x) ? " tom" : "") + '" title="' + (isT(x) ? "Original Combo Meister" : "Doubles Meister") + '">' + (isT(x) ? "OC" : "DM") + "</span></a></div>"; };
       var items = MX.map(function (x) {
         var h = accaList([x], "", labC).replace(/^<ul[^>]*>/, "").replace(/<\/ul>$/, "");
-        if (isC(x)) h = h.split("/acca#").join("combo.html#").replace(/<span class="badge acca" title="Acca Meister">AM<\/span>/g, "");
+        if (isC(x)) h = h.split("/acca#").join("/combo#").replace(/<span class="badge acca" title="Acca Meister">AM<\/span>/g, "");
         return h; }).join("");
       cEl.innerHTML = MX.length ? '<section class="acca-home combo-home mixed-ca" aria-label="Doubles"><div class="sec-head acca-home-head"><div><p class="eyebrow">Not tips \u00b7 separate records</p><h2 class="sec-title">Doubles</h2></div><span class="more-pair"><a class="more" href="/tips">All combos (' + CL.length + ')</a><a class="more" href="/acca">All accas (' + AL.length + ')</a></span></div>' +
           '<ul class="res-list acca-list two home-accas">' + items + "</ul></section>" +
@@ -1223,7 +1301,7 @@
       '<div class="legend"><span><i style="background:var(--navy-3)"></i>Chance implied by the price</span><span><i style="background:var(--orange)"></i>Our chance (shown on live tips)</span><span><b class="edge-chip pos">+3.0%</b> <b class="edge-chip neg">−9.8%</b> Edge</span></div>' +
       '<dl class="explain"><div><dt>Implied chance</dt><dd>1 ÷ decimal price. A 2.00 price says 50%. It includes the bookmaker\'s margin, so it runs a little high.</dd></div>' +
       '<div><dt>Our chance</dt><dd>Our own estimate, written down before we look at the odds and kept for checking later.</dd></div>' +
-      '<div><dt>Edge</dt><dd>Our chance × price − 1. From 20 Nov every Number Cruncher tip has an edge of +5% to +14%, the band where our record shows real value; +14% or more is treated as a price error and not tipped. NCM Pro = prices 2.00 and above; NCM Free = prices under 2.00, open to everyone. <a href="/article-price-first">How it works</a>.</dd></div></dl>';
+      '<div><dt>Edge</dt><dd>Our chance × price − 1. From 20 Nov every Number Cruncher tip has an edge of +5% to +14%, the band where our record shows real value; +14% or more is treated as a price error and not tipped. NCM Pro = prices 2.00 and above; NCM Free = prices under 2.00, open to everyone. <a href="/how-we-pick">How we pick</a>.</dd></div></dl>';
     $$("[data-dp]", el).forEach(function (sel) { sel.addEventListener("change", function () { dp[sel.getAttribute("data-dp")] = sel.value; dp.all = false; dataPanel(el); }); });
     var mb = $("[data-dp-all]", el); if (mb) mb.addEventListener("click", function () { dp.all = !dp.all; dataPanel(el); });
   }
@@ -1304,6 +1382,8 @@
   function rtLine(el) { if (!el) return; loadRT(function (rt) { if (!rtShow(rt) || el.innerHTML.replace(/\s/g, "")) return; rtCSS(); var h = rtHead(rt);
     el.innerHTML = '<a class="rt-line" href="/tips#racing-today"><b>Racing today: ' + h[0] + "</b><span>" + (rt.checked ? (rt.checked + " races checked · ") : "") + "see why →</span></a>"; }); }
   var filt = { tier: "all", meister: "all", when: "all", day: "all", sport: "all", bt: "all", q: "", edge: 0 };
+  /* Owner 23 Dec (draft, Meisters profiles): /results?meister=cruncher|combo opens the results page filtered to that Meister */
+  (function () { var q = /[?&]meister=(cruncher|combo)\b/.exec(location.search || ""); if (q) filt.meister = q[1]; })();
   function betType(t) {
     if (t.betType) return t.betType;
     var m = (t.market || "") + " " + (t.selection || "");
@@ -1342,7 +1422,7 @@
       '<label class="nf"><span class="seg-label">Day</span><select id="f-day"><option value="all">All days</option>' + days.map(function (k) { return '<option value="' + k + '"' + (filt.day === k ? " selected" : "") + ">" + esc(dayLabel(k)) + "</option>"; }).join("") + "</select></label>" +
       '<label class="nf"><span class="seg-label">Sport</span><select id="f-sport"><option value="all">All sports</option>' + sports.map(function (x) { return '<option' + (filt.sport === x ? " selected" : "") + ">" + esc(x) + "</option>"; }).join("") + "</select></label>" +
       '<label class="nf"><span class="seg-label">Bet type</span><select id="f-bt"><option value="all">All bet types</option>' + bts.sort().map(function (x) { return '<option' + (filt.bt === x ? " selected" : "") + ">" + esc(x) + "</option>"; }).join("") + "</select></label>" +
-      '<label class="nf nf-q"><span class="seg-label">Event</span><input id="f-q" type="search" placeholder="Team, horse, race, league" value="' + esc(filt.q) + '"></label>' +
+      '<label class="nf nf-q"><span class="seg-label">Event</span><input id="f-q" type="search" placeholder="Team or league" value="' + esc(filt.q) + '"></label>' +
       '<div class="nf-btns"><button type="button" class="pill small nf-go" data-search>Search</button><button type="button" class="pill small" data-clear>Clear</button><button type="button" class="pill small" data-expand="1">Expand all</button><button type="button" class="pill small" data-expand="0">Collapse all</button></div></div>';
     $("#f-day", el).addEventListener("change", function (e) { filt.day = e.target.value; onChange(); });
     $("#f-sport", el).addEventListener("change", function (e) { filt.sport = e.target.value; onChange(); });
@@ -1355,7 +1435,7 @@
     $("[data-search]", el).addEventListener("click", go);
     $("#f-q", el).addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); go(); } });
     $("[data-clear]", el).addEventListener("click", function () { clearTimeout(qT); filt.day = "all"; filt.sport = "all"; filt.bt = "all"; filt.q = ""; $("#f-q", el).value = ""; onChange(); });
-    $$("[data-expand]", el).forEach(function (b) { b.addEventListener("click", function () { var open = b.getAttribute("data-expand") === "1"; $$("details.trow").forEach(function (d) { d.open = open; }); }); });
+    $$("[data-expand]", el).forEach(function (b) { b.addEventListener("click", function () { var open = b.getAttribute("data-expand") === "1"; $$("details.trow, details.tcx-d, details.rrx").forEach(function (d) { d.open = open; }); }); });
     if (hadFocus) { var q = $("#f-q", el); q.focus(); try { q.setSelectionRange(caret, caret); } catch (e) { } }
   }
   function narrow(list) {
@@ -1378,13 +1458,13 @@
     return '<b class="dbl-st">' + txt + "</b> \u00b7 ";
   }
   function tipRow(t) {
-    var tm = fmtTime(nextLegStart(t)), lock = locked(t), done = t.result !== "open";
+    var done = t.result !== "open", tm = fmtTime(done ? tDay(t) : nextLegStart(t)), lock = locked(t); /* 23 Dec sweep fix (W19): a settled double shows its last leg's time, the UK day and order it is listed by */
     var right = done
       ? '<span class="res ' + t.result + '"' + resTitle(t) + '>' + resTxt(t) + '</span><span class="tr-pl pts ' + cls(profit(t)) + '">' + pts(profit(t)) + "</span>"
       : '<span class="tr-price">' + (lock ? "–" : fmtOdds(t.price)) + '</span><span class="tr-stake">' + stakeLbl(t) + "</span>";
     return '<details class="trow" data-tier="' + t.tier + '"><summary>' +
       '<span class="tr-time">' + tm.eat + ' UK' + ALT(tm, "<small>", "</small>") + '</span>' +
-      '<span class="tr-main"><span class="tr-sel">' + (lock ? ICON.lock + " Pro tip" : selHTML(t)) + '</span><span class="tr-ev">' + (t.combo ? dblStatus(t) + t.legs.map(function (l) { return esc(l.sel) + " @ " + fmtOdds(l.price) + " (" + esc(l.event) + ")"; }).join(" \u00b7 ") : esc(t.event) + " · " + esc(t.sport) + (t.comp && t.comp !== t.sport ? " · " + esc(t.comp) : "")) + "</span></span>" +
+      '<span class="tr-main"><span class="tr-sel">' + (lock ? ICON.lock + " Pro tip" : selHTML(t)) + '</span><span class="tr-ev">' + (t.combo && done && /^(tips|results)$/.test(page) ? '<span class="rrx-legs">' + trLegs(t).map(function (l) { var s = trLegState(l); return '<span class="rrx-leg ' + s + '"><b>' + (s === "w" ? "\u2713" : s === "l" ? "\u2717" : s === "v" ? "\u2013" : "\u00b7") + "</b>" + esc(l.sel || "") + " @ " + fmtOdds(l.price) + " <i>" + esc(l.event || "") + "</i></span>"; }).join("") + "</span>" /* Owner 23 Dec (draft): each leg with its result, like the homepage box */ : t.combo ? dblStatus(t) + t.legs.map(function (l) { return esc(l.sel) + " @ " + fmtOdds(l.price) + " (" + esc(l.event) + ")"; }).join(" \u00b7 ") : esc(t.event) + " · " + esc(t.sport) + (t.comp && t.comp !== t.sport ? " · " + esc(t.comp) : "")) + "</span></span>" +
       '<span class="tr-tags">' + tierPill(t) + '<span class="badge ' + t.meister + '" title="' + esc(meisterById(t.meister).name) + '">' + esc(meisterById(t.meister).initials) + "</span>" + secTag(t) + extraTags(t) + "</span>" +
       '<span class="tr-right">' + right + '</span><span class="tr-chev" aria-hidden="true"></span></summary>' +
       '<div class="tr-body"><ul class="htips one">' + homeTip(t) + "</ul></div></details>";
@@ -1460,7 +1540,7 @@
   function oddsTxt(a) { return a ? a.v.toFixed(2) : "–"; }
   function headline(el, list, opt) {
     var m = measures(list), d = m.profit - m.exp, dw = m.wins - m.expW, r1 = function (x) { return Math.round(x * 10) / 10; };
-    var h = tile("Running profit", pts(m.profit) + "<small>pts</small>", cn(m.settled + m.void) + " settled · " + pts(m.staked).replace("+", "") + " pts staked · ROI " + pct(m.roi, true), cls(m.profit)) +
+    var h = tile("Running profit", pts(m.profit) + "<small>pts</small>", cn(m.settled) + " settled (voids not counted) · " + pts(m.staked).replace("+", "") + " pts staked · ROI " + pct(m.roi, true), cls(m.profit)) +
       tile("Profit v expected", (d >= 0 ? "+" : "−") + Math.abs(d).toFixed(2) + "<small>pts</small>", "Made " + pts(m.profit) + " pts; our edges expected " + pts(m.exp), cls(d)) +
       (function () { var cv = clvStats(list); return tile("Average CLV", clvTxt(cv.avg), cv.n ? cn(cv.n) + " tips v the fair price at the close" : "Measured from each tip's closing price", cv.avg == null ? "" : cls(cv.avg)); })() +
       tile("Beat SP / closing price", m.beat == null ? "–" : pct(m.beat), m.closeN ? cn(m.closeN) + " tips so far, each v the closing fair price" : "Closing prices tracked for every tip", m.beat == null ? "" : m.beat >= 0.5 ? "pos" : "neg") +
@@ -1475,7 +1555,7 @@
     if (opt && opt.four) { /* Owner 29 Nov 13:55: Performance keeps 4 boxes; the table below has the rest */
       var dec4 = m.won + m.lost;
       h = tile("Running profit", pts(m.profit) + "<small>pts</small>", cn(m.settled) + " settled (voids not counted) · ROI " + pct(m.roi, true), cls(m.profit)) +
-        tile("Beat the closing price", m.beat == null ? "–" : pct(m.beat), m.closeN ? cn(m.closeN) + " tips with a closing price" : "", m.beat == null ? "" : m.beat >= 0.5 ? "pos" : "neg") +
+        tile("Beat the closing price", m.beat == null ? "–" : pct(m.beat), m.closeN ? cn(m.closeN) + (function () { var c = list.some(function (t) { return t.combo; }), g = list.some(function (t) { return !t.combo; }); return c && g ? " settled tips and double legs v the fair closing price (doubles counted leg by leg)" : c ? " double legs v the fair closing price (counted leg by leg)" : " settled tips v the fair closing price"; })() : "", m.beat == null ? "" : m.beat >= 0.5 ? "pos" : "neg") + /* 23 Dec sweep fix (W12): say what is counted */
         tile("Average edge", m.avgEdge == null ? "–" : pct(m.avgEdge, true), "Our chance × the price, minus 1, at publication", "") +
         tile("Strike rate", dec4 ? pct(m.won / dec4) : "–", cn(m.won) + " won of " + cn(dec4) + " decided" + (opt.noOdds ? "" : " · average odds " + oddsTxt(avgOdds(list))), "");
       el.innerHTML = '<div class="hl-grid hl4">' + h + "</div>"; return;
@@ -1609,9 +1689,9 @@
     var d7 = new Date(Date.now() - 6 * 864e5).toISOString(), w = clvStats(since(dayKey(d7))), off = clvStats(since("2026-11-14"));
     var ncm = clvStats(L.filter(function (t) { return t.meister === "cruncher"; })), tom = clvStats(L.filter(function (t) { return t.meister === "meister"; }));
     var tl = function (lab, c, sub) { return tile(lab, clvTxt(c.avg), sub, c.avg == null ? "" : cls(c.avg)); };
-    var h = tl("Average CLV", all, cn(all.n) + " tips measured, Active Meisters") +
-      tile("Beat the close", all.beat == null ? "\u2013" : pct(all.beat), "Share of tips still value at the off", all.beat == null ? "" : all.beat >= 0.5 ? "pos" : "neg") +
-      tl("Official CLV", off, off.n ? cn(off.n) + " tips measured so far" : "First closes land as today's games start") +
+    var h = tl("Average CLV", all, cn(all.n) + " bets measured, Active Meisters (a double counts once)") +
+      tile("Beat the close · per bet", all.beat == null ? "\u2013" : pct(all.beat), "Share of those " + cn(all.n) + " bets with CLV above zero (a double counts once)", all.beat == null ? "" : all.beat >= 0.5 ? "pos" : "neg") +
+      tl("Official CLV", off, off.n ? cn(off.n) + " bets since 14 Nov, when CLV became our measure" : "First closes land as today's games start") +
       tl("Last 7 days", w, cn(w.n) + " tips") + tl("NCM", ncm, cn(ncm.n) + " tips");
     var by = {}; L.forEach(function (t) { if (clvOf(t) == null || t.result === "void") return; var k = dayKey(tDay(t)); (by[k] = by[k] || []).push(clvOf(t)); });
     var ks = Object.keys(by).sort();
@@ -1667,7 +1747,7 @@
     var parts = [["F", "Football"], ["B", "Basketball"], ["T", "Tennis"]].map(function (k) {
       var l = C.filter(function (t) { return sportK(t) === k[0]; }); return l.length >= 5 ? "<span>" + k[1] + " <b>" + fmt(av(l)) + "</b></span>" : ""; }).join("");
     var box = el.parentNode.querySelector(".close-strip2"); if (!box) { box = document.createElement("div"); box.className = "close-strip2"; el.parentNode.appendChild(box); }
-    box.innerHTML = '<p class="cs2-main">NCM beat the closing price on <b>' + beat + " of " + C.length + "</b> tips (" + Math.round(beat / C.length * 100) + "%), by <b>" + fmt(av(C)) + "</b> on average.</p>" + '<p class="cs2-sports">' + parts + "</p>" +
+    box.innerHTML = '<p class="cs2-main">NCM beat the closing price on <b>' + beat + " of " + C.length + "</b> settled tips (" + Math.round(beat / C.length * 100) + "%), by <b>" + fmt(av(C)) + "</b> on average.</p>" + '<p class="cs2-sports">' + parts + "</p>" +
       (CT.length ? (function () { var bt = CT.filter(function (t) { return t.close < t.price; }).length; return '<p class="cs2-main" style="margin-top:10px">TOM beat the closing price on <b>' + bt + " of " + CT.length + "</b> tips (" + Math.round(bt / CT.length * 100) + "%), by <b>" + fmt(av(CT)) + "</b> on average.</p>"; })() : "");
   }
   /* Owner 25 Nov 11:28: homepage preview (home-new.html): compact proof strip split with the lead story, Meisters at a glance, made v expected */
@@ -1683,14 +1763,14 @@
   /* Owner 14 Dec 09:01/11:54: ONE counting rule - weeks by the day the match was played, UK time (Mon-Sun) */
   function ukDay(iso) { try { return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(iso)); } catch (e) { return String(iso).slice(0, 10); } }
   function ukWeek(iso) { var d = new Date(ukDay(iso) + "T00:00:00Z"), w = (d.getUTCDay() + 6) % 7; d.setUTCDate(d.getUTCDate() - w); return d.toISOString().slice(0, 10); }
-  function weekStats(list) { var W = {}; list.forEach(function (t) { if (t.result === "open" || t.result === "void") return; var k = ukWeek(t.combo && t.lastStart ? t.lastStart : t.start); W[k] = (W[k] || 0) + profit(t); }); var cur = ukWeek(new Date().toISOString()), ks = Object.keys(W).filter(function (k) { return k < cur; }).sort(); return { weeks: ks.length, up: ks.filter(function (k) { return W[k] > 0; }).length, last: ks.length ? W[ks[ks.length - 1]] : null, lastKey: ks.length ? ks[ks.length - 1] : null, W: W }; }
+  function weekStats(list) { var W = {}; list.forEach(function (t) { if (t.result === "open" || t.result === "void") return; var k = ukWeek(t.combo && t.lastStart ? t.lastStart : t.start); W[k] = (W[k] || 0) + profit(t); }); var cur = ukWeek(new Date().toISOString()), f0 = list.reduce(function (m, t) { var d = ukDay(t.start); return !m || d < m ? d : m; }, ""), ks = Object.keys(W).filter(function (k) { return k < cur && k >= f0; }).sort(); /* 23 Dec sweep fix (M6): full UK weeks (Mon-Sun) only - a week that began before the record's first day is a part week */ return { weeks: ks.length, up: ks.filter(function (k) { return W[k] > 0; }).length, last: ks.length ? W[ks[ks.length - 1]] : null, lastKey: ks.length ? ks[ks.length - 1] : null, W: W }; }
   function nextTipCard() { var now = Date.now(), O = p2().filter(function (t) { return t.result === "open" && new Date(t.start).getTime() > now; }).sort(byStart); var t = O[0]; if (!t) { /* Owner 14 Dec 14:38: never leave the hero empty - show what is in play, or the latest result */
       var IP = p2().filter(function (x) { return x.result === "open" && new Date(x.start).getTime() <= now; }).sort(byStart);
       if (IP.length) { var y = IP[IP.length - 1];
-        return '<a class="pf-next pf-live" href="/tips"><span class="pf-nx-k"><i class="pf-dot"></i>In play now \u00b7 ' + esc(y.sport || "") + (IP.length > 1 ? ' \u00b7 ' + IP.length + ' tips running' : '') + '</span><b>' + esc(y.selection || y.sel || "") + ' <em>@ ' + Number(y.price).toFixed(2) + '</em></b><span class="pf-nx-e">' + esc(y.event || "") + '</span><span class="pf-nx-f">' + tierWord(y) + ' \u00b7 Next tips go out at the next hourly scan \u00b7 Follow it live \u2192</span></a>'; }
+        return '<a class="pf-next pf-live" href="' + tipURL(y) + '"><span class="pf-nx-k"><i class="pf-dot"></i>In play now \u00b7 ' + esc(y.sport || "") + (IP.length > 1 ? ' \u00b7 ' + IP.length + ' tips running' : '') + '</span><b>' + esc(y.selection || y.sel || "") + ' <em>@ ' + Number(y.price).toFixed(2) + '</em></b><span class="pf-nx-e">' + esc(y.event || "") + '</span>' + (window.BMLive ? '<span class="pf-nx-lv">' + BMLive.slot(y.combo ? ((y.legs || []).filter(legLive)[0] || {})._k : y.id, "chip", locked(y)) + '</span>' : '') + '<span class="pf-nx-f">' + tierWord(y) + ' \u00b7 Next tips go out at the next hourly scan \u00b7 Follow it live \u2192</span></a>'; }
       var D = p2Done(); var z = D[D.length - 1]; if (!z) return "";
-      return '<a class="pf-next" href="/results"><span class="pf-nx-k">Latest result \u00b7 ' + esc(z.sport || (z.combo ? "Double" : "")) + '</span><b>' + esc(z.combo ? "Double" : (z.selection || z.sel || "")) + ' <em>' + (profit(z) >= 0 ? "+" : "\u2212") + Math.abs(profit(z)).toFixed(2) + ' pts</em></b><span class="pf-nx-e">' + esc(z.event || "") + '</span><span class="pf-nx-f">No tip open right now \u00b7 we scan every hour and post the moment a price is worth it \u00b7 All results \u2192</span></a>'; } var tm = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(t.start));
-    return '<a class="pf-next" href="/tips"><span class="pf-nx-k">Next tip \u00b7 ' + esc(tm) + ' UK \u00b7 ' + esc(t.sport || "") + '</span><b>' + esc(t.selection || t.sel || "") + ' <em>@ ' + Number(t.price).toFixed(2) + '</em></b><span class="pf-nx-e">' + esc(t.event || "") + '</span><span class="pf-nx-f">' + tierWord(t) + (O.length > 1 ? ' \u00b7 +' + (O.length - 1) + ' more today' : '') + ' \u00b7 See the full case \u2192</span></a>'; }
+      return '<a class="pf-next" href="' + tipURL(z) + '"><span class="pf-nx-k">Latest result \u00b7 ' + esc(z.sport || (z.combo ? "Double" : "")) + '</span><b>' + esc(z.combo ? "Double" : (z.selection || z.sel || "")) + ' <em>' + (profit(z) >= 0 ? "+" : "\u2212") + Math.abs(profit(z)).toFixed(2) + ' pts</em></b><span class="pf-nx-e">' + esc(z.event || "") + '</span><span class="pf-nx-f">No tip open right now \u00b7 we scan every hour and post the moment a price is worth it \u00b7 All results \u2192</span></a>'; } var tm = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(t.start));
+    return /* 23 Dec draft: tip pages */ '<a class="pf-next" href="' + tipURL(t) + '"><span class="pf-nx-k">Next tip \u00b7 ' + esc(tm) + ' UK \u00b7 ' + esc(t.sport || "") + '</span><b>' + esc(t.selection || t.sel || "") + ' <em>@ ' + Number(t.price).toFixed(2) + '</em></b><span class="pf-nx-e">' + esc(t.event || "") + '</span><span class="pf-nx-f">' + tierWord(t) + (O.length > 1 ? ' \u00b7 +' + (O.length - 1) + ' more today' : '') + ' \u00b7 See the full case \u2192</span></a>'; }
   function proofStrip(el) {
     if (!el) return;
     var m = measures(p2Set()), F = BM.NEWSFEED || { articles: [] }, A = (F.articles || []).slice(0, 3), lead = A[0];
@@ -1716,9 +1796,9 @@
         var spN = function (x) { x = x || "Football"; return x === "American football" ? "NFL" : x === "Esports" ? "eSports" : x; };
         var legM = function (r) { return /won/.test(r || "") ? ["w", "\u2713"] : /lost/.test(r || "") ? ["l", "\u2717"] : r === "void" ? ["v", "\u2013"] : ["o", "\u00b7"]; };
         return '<div class="hx-card pf-lr"><p class="pf-nk">Latest results</p><ul class="pf-lr-l">' + D.map(function (t) { var pl = profit(t), c = pl > 0 ? "w" : pl < 0 ? "l" : "v";
-          var body = t.combo && t.legs ? '<span class="pf-lr-h"><span class="pf-lr-sp dbl">Double</span><span class="pf-lr-t">' + t.legs.length + " legs @ " + fmtOdds(t.price) + "</span></span>" +
+          var body = t.combo && t.legs ? '<span class="pf-lr-h"><span class="pf-lr-sp dbl">Double</span><a class="pf-lr-t" href="' + tipURL(t) + '">' + t.legs.length + " legs @ " + fmtOdds(t.price) + "</a></span>" +
               '<span class="pf-lr-legs">' + t.legs.map(function (l) { var m = legM(l.result); return '<span class="pf-lr-leg ' + m[0] + '"><b aria-label="' + esc(l.result || "open") + '">' + m[1] + "</b>" + esc(l.sel || "") + " <i>" + esc(spN(l.sport)) + "</i></span>"; }).join("") + "</span>"
-            : '<span class="pf-lr-h"><span class="pf-lr-sp">' + esc(spN(t.sport)) + '</span><span class="pf-lr-t">' + esc(t.selection || t.sel || "") + "</span></span>";
+            : '<span class="pf-lr-h"><span class="pf-lr-sp">' + esc(spN(t.sport)) + '</span><a class="pf-lr-t" href="' + tipURL(t) + '">' + esc(t.selection || t.sel || "") + "</a></span>"; /* 23 Dec draft: each latest result opens its tip page */
           return '<li class="' + c + (t.combo ? " dbl" : "") + '"><span class="pf-lr-r">' + (c === "w" ? "WON" : c === "l" ? "LOST" : "VOID") + '</span><span class="pf-lr-s">' + body + '</span><span class="pf-lr-p">' + sg(pl) + '</span></li>'; }).join("") + '</ul>' +
           '<div class="pf-lr-w"><span>Last 6: <b class="' + (tot >= 0 ? "g" : "r") + '">' + sg(tot) + ' pts</b></span>' + (w.last != null ? '<span>Last full week: <b class="' + (w.last >= 0 ? "g" : "r") + '">' + sg(w.last) + ' pts</b></span>' : '') /* Owner 15 Dec 22:17: other cards keep the full week, labelled 'Last full week' */ + (tn ? '<span>This week: <b class="' + (tw >= 0 ? "g" : "r") + '">' + sg(tw) + ' pts</b></span>' : '') + '</div></div>' +
           '<p class="pf-links hx-links"><a class="pf-all" href="/results">All results →</a><a class="pf-all" href="/meisters">How the Meisters work →</a></p>';
@@ -1849,14 +1929,14 @@
     var name = function (id) { return '<th scope="row" class="mr-m"><span class="mdot" style="background:' + MCOLOR[id] + '"></span>' + (GL_NAME[id] || MCODE[id]) + "</th>"; };
     var rowsOf = function (colKeys, keyFn) {
       return ids.map(function (id) { var L = S.filter(function (t) { return t.meister === id; }); return "<tr>" + name(id) + colKeys.map(function (k) { return cell(L.filter(function (t) { return keyFn(t) === k; })); }).join("") + "</tr>"; }).join("") +
-        '<tr class="mr-tot"><th scope="row" class="mr-m">Total<small>Live Meisters</small></th>' + colKeys.map(function (k) { return cell(S.filter(function (t) { return ids.indexOf(t.meister) >= 0 && keyFn(t) === k; })); }).join("") + "</tr>";
+        '<tr class="mr-tot"><th scope="row" class="mr-m">Total<small>Active Meisters</small></th>' + colKeys.map(function (k) { return cell(S.filter(function (t) { return ids.indexOf(t.meister) >= 0 && keyFn(t) === k; })); }).join("") + "</tr>";
     };
     var t1 = '<div class="mr-scroll"><table class="data mr"><caption>Last 7 days played</caption><thead><tr><th>Meister</th>' + days.map(function (k) { return '<th class="n">' + short(k) + "</th>"; }).join("") + "</tr></thead><tbody>" + rowsOf(days, function (t) { return dayKey(tDay(t)); }) + "</tbody></table></div>";
     var t2 = '<details class="mr-x"><summary>Month by month</summary><div class="mr-scroll"><table class="data mr"><thead><tr><th>Meister</th>' + months.map(function (k) { return '<th class="n">' + mon(k) + "</th>"; }).join("") + "</tr></thead><tbody>" + rowsOf(months, mk) + "</tbody></table></div>";
-    var tot = function (id, L, label) { var s = stats(L), c = clvStats(L); return "<tr" + (id ? "" : ' class="mr-tot"') + ">" + (id ? name(id) : '<th scope="row" class="mr-m">' + label + "<small>Live Meisters</small></th>") + '<td class="n">' + cn(s.settled) + '</td><td class="n">' + cn(s.won) + "–" + cn(s.lost) + '</td><td class="n">' + s.staked.toFixed(1) + '</td><td class="n pts ' + cls(s.profit) + '"><b>' + pts(s.profit) + '</b></td><td class="n ' + cls(s.roi || 0) + '">' + (s.roi == null ? "–" : pct(s.roi, true)) + '</td><td class="n ' + (c.avg == null ? "" : cls(c.avg)) + '">' + clvTxt(c.avg) + "</td></tr>"; };
+    var tot = function (id, L, label) { var s = stats(L), c = clvStats(L); return "<tr" + (id ? "" : ' class="mr-tot"') + ">" + (id ? name(id) : '<th scope="row" class="mr-m">' + label + "<small>Active Meisters</small></th>") + '<td class="n">' + cn(s.settled) + '</td><td class="n">' + cn(s.won) + "–" + cn(s.lost) + '</td><td class="n">' + s.staked.toLocaleString("en-GB", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '</td><td class="n pts ' + cls(s.profit) + '"><b>' + pts(s.profit) + '</b></td><td class="n ' + cls(s.roi || 0) + '">' + (s.roi == null ? "–" : pct(s.roi, true)) + '</td><td class="n ' + (c.avg == null ? "" : cls(c.avg)) + '">' + clvTxt(c.avg) + "</td></tr>"; };
     var t3 = '<details class="mr-x"><summary>Total to date <small>Active Meisters</small></summary><div class="mr-scroll"><table class="data mr"><thead><tr><th>Meister</th><th class="n">Settled</th><th class="n">Won–Lost</th><th class="n">Staked</th><th class="n">P/L</th><th class="n">ROI</th><th class="n">CLV</th></tr></thead><tbody>' +
       ids.map(function (id) { return tot(id, S.filter(function (t) { return t.meister === id; })); }).join("") + tot(null, S.filter(function (t) { return ids.indexOf(t.meister) >= 0; }), "Total") + "</tbody></table></div>";
-    el.innerHTML = '<div class="table-box mr-box">' + t1 + t2.replace(/<\/div>$/, '</div></details>') + t3.replace(/<\/div>$/, '</div></details>') + '</div><p class="rec-key">Points at advised stakes, by the day each game started (UK time); W–L under each figure, v = void. One row per live Meister, so new Meisters join the grid automatically. Earlier test Meisters are left out of these rows (their tips stay in the overall record).</p>';
+    el.innerHTML = '<div class="table-box mr-box">' + t1 + t2.replace(/<\/div>$/, '</div></details>') + t3.replace(/<\/div>$/, '</div></details>') + '</div><p class="rec-key">Points at advised stakes, by the day each game started (UK time); W–L under each figure, v = void. One row per Active Meister, so new Meisters join the grid automatically. Earlier test Meisters are left out of these rows (their tips stay in the overall record).</p>';
   }
   function dayTable() {
     var S = p2Set(), days = [];
@@ -1962,15 +2042,15 @@
     var roiOf = function (l) { var s = stats(l); return s.staked ? s.profit / s.staked : null; };
     var pro = A.filter(isNP), fre = A.filter(isNF), nap = A.filter(function (t) { return t.nap; }), spc = A.filter(function (t) { return t.special; });
     var boxes = [
-      pfBox("Settled tips", String(cn(m.settled + m.void)), cn(m.won) + " won · " + cn(m.lost) + " lost · " + cn(m.void) + " void"),
-      pfBox("Points", pts(m.profit), r2(m.staked) + " pts staked", cls(m.profit)),
+      pfBox("Settled tips", String(cn(m.settled)), cn(m.won) + " won · " + cn(m.lost) + " lost · " + cn(m.void) + " void, not counted"), /* 23 Dec sweep fix (W11): voids not counted, as everywhere else */
+      pfBox("Points", pts(m.profit), m.staked.toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " pts staked", cls(m.profit)), /* 23 Dec sweep fix (M3): thousands comma */
       pfBox("Return on stakes", pct(m.roi, true), "Profit ÷ staked", cls(m.roi)),
       pfBox("Strike rate", pct(m.won / Math.max(1, m.won + m.lost)), "Winners ÷ decided tips"),
       pfBox("Expected points", pts(m.exp), "Sum of edge × stake", cls(m.exp)),
       pfBox("Actual v expected", pts(m.profit - m.exp), "Luck so far (+ = running hot)", cls(m.profit - m.exp)),
       pfBox("Winners v expected", (m.wins - m.expW >= 0 ? "+" : "−") + Math.abs(m.wins - m.expW).toFixed(1), m.wins + " won from " + m.expW.toFixed(1) + " expected", cls(m.wins - m.expW)),
       pfBox("Average edge", m.avgEdge == null ? "–" : pct(m.avgEdge, true), "Across every tip published", "pos"),
-      pfBox("Beat the close", m.beat == null ? "–" : pct(m.beat), cn(m.closeN) + " tips with a closing price", m.beat >= 0.5 ? "pos" : "neg"),
+      pfBox("Beat the close", m.beat == null ? "–" : pct(m.beat), cn(m.closeN) + " settled tips and double legs v the fair closing price", m.beat >= 0.5 ? "pos" : "neg"), /* 23 Dec sweep fix (W12): same count and wording as the top box */
       pfBox("Average CLV", clvTxt(clvStats(p2()).avg), clvStats(p2()).n + " tips v the close", clvStats(p2()).avg == null ? "" : cls(clvStats(p2()).avg)),
       pfBox("At closing prices", pts(closeP), "Same tips settled at the close", cls(closeP)),
       pfBox("Value of getting on early", pts(m.profit - closeP), "Published price v close", cls(m.profit - closeP)),
@@ -2033,6 +2113,155 @@
       pfPanel("Daily record", "", dayTable(), "#A9B4C8");
   }
   /* ---------- pages ---------- */
+  /* ===== Owner 23 Dec (draft): Tips + Results redesign - display only. Every list, count and figure comes from the same functions as before
+     (upcoming / live / waiting / settled / p2 / profit / stats / dayKey); nothing is recalculated a new way. ===== */
+  var TRX = { wk: 0, mon: 0, sp: "all" };
+  function trSpN(x) { x = x || "Football"; return x === "American football" ? "NFL" : x === "Esports" ? "eSports" : (x === "Multiple sports" || x === "Mixed") ? "Mixed" : x; } /* integration 23 Dec: sweep fix M1 renamed the double sport to "Mixed" */
+  function trLegSport(l) { return l.sport || (/basketball|nba|euroleague|ncaa|cba|lnb|acb|bbl/i.test((l.comp || "") + " " + (l.lg || "")) ? "Basketball" : "Football"); }
+  function trLegs(t) { return (t.legs || []).slice().sort(function (x, y) { return new Date(x.start) - new Date(y.start); }); }
+  function trLegState(l) { var r = l.result || "open"; if (/won/.test(r)) return "w"; if (/lost/.test(r)) return "l"; if (r === "void") return "v"; return new Date(l.start) <= Date.now() ? "live" : "soon"; }
+  function trDur(ms) { ms = Math.max(0, ms); var m = Math.floor(ms / 60000), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mm = m % 60; return d ? d + "d " + h + "h" : h ? h + "h " + (mm < 10 ? "0" : "") + mm + "m" : mm + "m"; }
+  function trCd(iso) { var ms = new Date(iso) - Date.now(); if (!(ms > 0)) return "Starting"; var s = Math.floor(ms / 1000), d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60), x = s % 60, p = function (n) { return (n < 10 ? "0" : "") + n; };
+    return d ? d + "d " + h + "h " + p(m) + "m" : h ? h + "h " + p(m) + "m " + p(x) + "s" : m + "m " + p(x) + "s"; }
+  function trSg(v) { var r = Math.round(v * 100) / 100; return (r > 0 ? "+" : r < 0 ? "\u2212" : "") + Math.abs(r).toFixed(2); }
+  /* the chance gauge: the bookmaker's chance (1 / price) as a tick, our chance as the fill; the gold sliver between them is the edge */
+  function trGauge(t) {
+    if (!(t.prob > 0) || !(t.price > 1)) return "";
+    var ours = t.prob, bk = 1 / t.price, e = edgeOf(t), lo = Math.min(ours, bk), hi = Math.max(ours, bk);
+    var P = function (x) { return (Math.max(0, Math.min(1, x)) * 100).toFixed(1) + "%"; };
+    return '<div class="tg" role="img" aria-label="Our chance ' + pct(ours) + ", bookmaker " + pct(bk) + '"><div class="tg-bar"><span class="tg-fill" style="width:' + P(lo) + '"></span><span class="tg-gap" style="left:' + P(lo) + ";width:" + ((hi - lo) * 100).toFixed(1) + '%"></span><span class="tg-bk" style="left:' + P(bk) + '"></span></div>' +
+      '<div class="tg-lab"><span>Our chance <b>' + pct(ours) + '</b></span><span>Bookmaker <b>' + pct(bk) + "</b></span>" + (e != null ? '<span class="tg-e ' + cls(e) + '">Edge <b>' + pct(e, true) + "</b></span>" : "") + "</div></div>";
+  }
+  function trWhy(t) {
+    var e = edgeOf(t), parts = [];
+    if (t.combo) { if (e != null && t.prob > 0) parts.push("Each leg beats our fair price; together the double is priced " + pct(e, true).replace("+", "") + " above its fair price of " + (1 / t.prob).toFixed(2) + "."); }
+    else if (t.prob > 0 && e != null) parts.push("The price is " + pct(e, true).replace("+", "") + " bigger than our fair price of " + (1 / t.prob).toFixed(2) + ".");
+    if (t.case === "neutral") parts.push("Team news and form checked: nothing found against.");
+    else if (t.case === "yes") parts.push("The sporting case backs it.");
+    return parts.length ? '<p class="tcx-why"><b>Why</b> ' + esc(parts.join(" ")) + "</p>" : "";
+  }
+  function trLegList(t, big) {
+    return '<ol class="tlg' + (big ? " big" : "") + '">' + trLegs(t).map(function (l) { var s = trLegState(l), tm = fmtTime(l.start), sc = (l.score || "").replace(/\s*FT.*$/, "").replace(/\s*\(.*$/, "");
+      var ic = s === "w" ? "\u2713" : s === "l" ? "\u2717" : s === "v" ? "\u2013" : s === "live" ? "" : "";
+      var st = s === "w" ? "Landed" + (sc ? " \u00b7 " + esc(sc) : "") : s === "l" ? "Lost" : s === "v" ? "Void" : s === "live" ? (window.BMLive ? BMLive.slot(l._k, "full", false, "In play now") : "In play now") : "To come \u00b7 " + tm.day + " " + tm.eat + " UK";
+      return '<li class="tlg-' + s + '"><i class="tlg-i" aria-hidden="true">' + ic + '</i><span class="tlg-b"><b>' + esc(l.sel || "") + ' <em>@ ' + fmtOdds(l.price) + '</em></b><span class="tlg-e">' + esc(l.event || "") + ' <span class="tlg-sp">' + esc(trSpN(trLegSport(l))) + '</span></span><span class="tlg-s">' + st + "</span></span></li>"; }).join("") + "</ol>";
+  }
+  /* one open tip as a card: Upcoming, In play and Open all use it; mode only changes the status line */
+  function tipCardX(t, mode) {
+    var lock = locked(t), m = meisterById(t.meister), nx = nextLegStart(t), tm = fmtTime(nx), L = t.combo ? trLegs(t) : null;
+    var chip = t.combo ? '<span class="tcx-sp dbl">Double</span>' : '<span class="tcx-sp">' + esc(trSpN(t.sport)) + "</span>";
+    var where = t.combo ? L.length + " legs" : esc(t.comp && t.comp !== t.sport ? t.comp : "");
+    var status;
+    if (mode === "live") { var lv = t.combo ? L.filter(legLive)[0] : null, st0 = lv ? lv.start : t.start;
+      status = '<span class="tcx-live"><i class="tcx-dot"></i>' + (lv ? (L.filter(legLive).length > 1 ? L.filter(legLive).length + " legs live" : "Leg " + (L.indexOf(lv) + 1) + " of " + L.length + " live") : "Live") + "</span><span class=\"tcx-t\">Started " + fmtTime(st0).eat + " UK \u00b7 " + trDur(Date.now() - new Date(st0)) + " ago</span>"; }
+    else if (mode === "wait") status = '<span class="tcx-wait">Leg landed</span><span class="tcx-t">Next leg ' + tm.day + " " + tm.eat + ' UK \u00b7 in <span data-trcd="' + esc(nx) + '">' + trCd(nx) + "</span></span>";
+    else status = '<span class="tcx-t"><b>' + tm.eat + " UK</b> " + (dayKey(nx) === dayKey(new Date().toISOString()) ? "" : tm.day + " ") + (oop(t) ? "not before \u00b7 " : "") + "\u00b7 in " + '<span data-trcd="' + esc(nx) + '">' + trCd(nx) + "</span></span>";
+    var head = '<div class="tcx-top">' + chip + '<span class="tcx-comp">' + where + "</span>" + '<span class="tcx-st">' + status + "</span></div>";
+    var main = lock ? '<h3 class="tcx-sel">Pro tip \u00b7 subscribers only</h3><p class="tcx-ev">' + esc(t.event) + "</p>"
+      : t.combo ? '<h3 class="tcx-sel">Double <span class="tcx-x">@ ' + fmtOdds(t.price) + "</span></h3>" + trLegList(t, true)
+        : '<h3 class="tcx-sel">' + selHTML(t) + "</h3>" + '<p class="tcx-ev">' + esc(t.event) + "</p>";
+    var price = lock ? "" : '<div class="tcx-px"><div class="tcx-pb"><span class="tcx-pl">Price</span><b>' + fmtOdds(t.price) + "</b>" + (t.minPrice ? '<span class="tcx-take">take ' + fmtOdds(t.minPrice) + "+</span>" : t.prob > 0 ? '<span class="tcx-take">fair ' + (1 / t.prob).toFixed(2) + "</span>" : "") + "</div>" + trGauge(t) + "</div>";
+    var single = mode === "live" && !t.combo ? (window.BMLive ? '<div class="tcx-lv">' + BMLive.slot(t.id, "full", lock, '<span class="lv lv-n"><span class="lv-ck">Live score shows here once the feed has it</span></span>') + "</div>" : "") + '<p class="tcx-note">Result goes up when the match is settled, checked against two sources.</p>' : "";
+    var foot = '<div class="tcx-ft">' + tierPill(t) + '<a class="tcx-who" href="/meisters#' + m.id + '"><span class="badge ' + m.id + '">' + esc(m.initials) + "</span>" + esc(({ cruncher: "Number Cruncher", combo: "Doubles Meister" })[m.id] || m.short || m.name) + '</a><span class="tcx-stake">' + stakeLbl(t) + "</span></div>";
+    return '<article class="tcx" id="tip-' + esc(t.id) + '" data-tier="' + t.tier + '" data-m="' + t.meister + '" data-mode="' + mode + '">' + head + '<div class="tcx-body">' + main + price + "</div>" + (lock ? "" : trWhy(t)) + single + foot +
+      '<details class="tcx-d"><summary>Full tip and published time</summary><ul class="htips one">' + homeTip(t) + "</ul></details></article>";
+  }
+  function tipCardsX(list, mode, empty) { return list.length ? '<div class="tcx-grid">' + list.map(function (t) { return tipCardX(t, mode); }).join("") + "</div>" : '<div class="tcx-empty">' + empty + "</div>"; }
+  /* a settled tip in the homepage Latest-results style (WON/LOST pill, sport chip, doubles with both legs), opening to the full card */
+  function resRowX(t) {
+    var p = profit(t), c = p > 0 ? "w" : p < 0 ? "l" : "v", tm = fmtTime(tDay(t));
+    var lab = /half-won/.test(t.result) ? "\u00bd WON" : /half-lost/.test(t.result) ? "\u00bd LOST" : c === "w" ? "WON" : c === "l" ? "LOST" : t.result === "void" ? "VOID" : String(resTxt(t)).toUpperCase();
+    var body = t.combo && t.legs ? '<span class="rrx-h"><span class="tcx-sp dbl">Double</span><span class="rrx-t">' + t.legs.length + " legs @ " + fmtOdds(t.price) + "</span></span>" +
+        '<span class="rrx-legs">' + trLegs(t).map(function (l) { var s = trLegState(l); return '<span class="rrx-leg ' + s + '"><b>' + (s === "w" ? "\u2713" : s === "l" ? "\u2717" : s === "v" ? "\u2013" : "\u00b7") + "</b>" + esc(l.sel || "") + " <i>" + esc(trSpN(trLegSport(l))) + "</i></span>"; }).join("") + "</span>"
+      : '<span class="rrx-h"><span class="tcx-sp">' + esc(trSpN(t.sport)) + '</span><span class="rrx-t">' + esc(t.selection || "") + " <em>@ " + fmtOdds(t.price) + '</em></span></span><span class="rrx-ev">' + esc(t.event || "") + "</span>";
+    return '<details class="rrx ' + c + '"><summary><span class="rrx-r">' + lab + '</span><span class="rrx-m">' + body + '</span><span class="rrx-p"><b>' + trSg(p) + '</b><small>' + tm.eat + " UK</small></span></summary>" +
+      '<div class="rrx-body"><ul class="htips one">' + homeTip(t) + "</ul></div></details>";
+  }
+  function resListX(list, empty) {
+    if (!list.length) return '<div class="tcx-empty">' + empty + "</div>";
+    var g = [], cur = null; list.forEach(function (t) { var k = dayKey(tDay(t)); if (!cur || cur.k !== k) { cur = { k: k, items: [] }; g.push(cur); } cur.items.push(t); });
+    return g.map(function (x) { var s = 0; x.items.forEach(function (t) { s += profit(t); }); return '<section class="rrx-day"><h3 class="tday-h">' + esc(dayLabel(x.k)) + ' <span class="count">' + x.items.length + (x.items.length === 1 ? " tip" : " tips") + '</span><span class="rrx-dt pts ' + cls(s) + '">' + trSg(s) + ' pts</span></h3><div class="rrx-list">' + x.items.map(resRowX).join("") + "</div></section>"; }).join("");
+  }
+  /* Tips page: the Now board under the header - next start (counting down), in play now, today so far (UK day; same sums as the homepage Today's card) */
+  function nowBoard() {
+    var head = $(".page-head"); if (!head) return;
+    var box = $("#now-board"); if (!box) { box = document.createElement("div"); box.id = "now-board"; box.className = "wrap nowb"; head.appendChild(box); head.classList.add("ph-now"); }
+    var now = Date.now(), today = dayKey(new Date().toISOString());
+    var nxt = upcoming().concat(waiting()).filter(function (t) { return new Date(nextLegStart(t)) > now; }).sort(function (a, b) { return new Date(nextLegStart(a)) - new Date(nextLegStart(b)); })[0];
+    var LV = live(), W = waiting();
+    var L = p2().filter(function (t) { return dayKey(listDay(t)) === today && !isRetired(t); }), S = L.filter(function (t) { return t.result !== "open"; });
+    var sp = 0, w = 0, lo = 0; S.forEach(function (t) { sp += profit(t); if (/won|placed/.test(t.result)) w++; else if (/lost/.test(t.result)) lo++; });
+    var toGo = L.filter(function (t) { return t.result === "open"; }).length;
+    var nxH = nxt ? (function () { var iso = nextLegStart(nxt), tm = fmtTime(iso), lk = locked(nxt);
+        return '<a class="nb-c nb-next" href="#' + (isWaiting(nxt) ? "open-wait-sec" : "tip-" + esc(nxt.id)) + '"><span class="nb-k">Next start \u00b7 ' + tm.eat + " UK" + (dayKey(iso) !== today ? " " + tm.day : "") + '</span><b class="nb-cd" data-trcd="' + esc(iso) + '">' + trCd(iso) + '</b><span class="nb-s">' + (lk ? "Pro tip" : nxt.combo ? (isWaiting(nxt) ? "Double, next leg" : "Double") + " @ " + fmtOdds(nxt.price) : esc(nxt.selection) + " @ " + fmtOdds(nxt.price)) + '</span><span class="nb-e">' + esc(nxt.combo ? (trLegs(nxt).filter(function (l) { return l.start === iso; })[0] || {}).event || "" : nxt.event) + "</span></a>"; })()
+      : '<div class="nb-c nb-next"><span class="nb-k">Next start</span><b class="nb-cd nb-none">None open</b><span class="nb-s">New tips go out through the day, before the start.</span></div>';
+    var ipH = '<a class="nb-c nb-ip" href="#in-play-sec"><span class="nb-k"><i class="tcx-dot' + (LV.length ? "" : " off") + '"></i>In play now</span><b class="nb-n">' + cn(LV.length) + "</b>" +
+      (LV.length ? '<span class="nb-ipl">' + LV.slice().sort(function (a, b) { return new Date(nextLegStart(a)) - new Date(nextLegStart(b)); }).slice(0, 3).map(function (t) { var lv = t.combo ? trLegs(t).filter(legLive)[0] : null; return '<span><b>' + (locked(t) ? "Pro tip" : esc(lv ? lv.sel : t.selection)) + "</b>" + (lv ? " <i>double leg</i>" : "") + " \u00b7 " + trDur(now - new Date(lv ? lv.start : t.start)) + (window.BMLive ? " " + BMLive.slot(lv ? lv._k : t.id, "chip", locked(t)) : "") + "</span>"; }).join("") + (LV.length > 3 ? "<span>+ " + (LV.length - 3) + " more</span>" : "") + "</span>" : '<span class="nb-s">Nothing being played right now.</span>') +
+      (W.length ? '<span class="nb-sub">' + W.length + (W.length === 1 ? " double" : " doubles") + " between legs (Open)</span>" : "") + "</a>";
+    var tdH = '<a class="nb-c nb-today" href="#h-settled"><span class="nb-k">Today so far \u00b7 UK day</span><b class="nb-n pts ' + cls(sp) + '">' + (S.length ? trSg(sp) : "0.00") + '<small> pts</small></b><span class="nb-s">' + (S.length ? w + " won \u00b7 " + lo + " lost" + (S.length - w - lo ? " \u00b7 " + (S.length - w - lo) + " void" : "") : "Nothing settled yet today") + "</span>" +
+      '<span class="nb-sub">' + cn(L.length) + " on today\u2019s card \u00b7 " + toGo + " still running or to start</span></a>";
+    box.innerHTML = nxH + ipH + tdH;
+    var jump = $("#tips-jump"); if (jump) jump.innerHTML = [["#h-open", "Coming up", upcoming().length], ["#in-play-sec", "In play", LV.length, LV.length ? "live" : ""], ["#open-wait-sec", "Open", W.length], ["#h-settled", "Results", null]].map(function (x) { return '<a href="' + x[0] + '"' + (x[3] ? ' class="on-live"' : "") + ">" + (x[3] ? '<i class="tcx-dot"></i>' : "") + x[1] + (x[2] != null ? " <b>" + cn(x[2]) + "</b>" : "") + "</a>"; }).join("");
+  }
+  setInterval(function () { $$("[data-trcd]").forEach(function (el) { el.textContent = trCd(el.getAttribute("data-trcd")); }); }, 1000);
+  /* Menu: In play and Open with their live counts (same lists as the Tips page sections) */
+  function navLive(cls0) { var a = live().length, b = waiting().length;
+    return '<a class="' + (cls0 || "gn-live") + '" href="/tips#in-play-sec"><i class="tcx-dot' + (a ? "" : " off") + '" aria-hidden="true"></i>In play <b data-navc="ip">(' + cn(a) + ')</b></a><a class="' + (cls0 || "gn-live") + '" href="/tips#open-wait-sec"><i class="tcx-ring" aria-hidden="true"></i>Open <b data-navc="op">(' + cn(b) + ")</b></a>"; }
+  function navCounts() { var a = "(" + cn(live().length) + ")", b = "(" + cn(waiting().length) + ")"; $$('[data-navc="ip"]').forEach(function (e) { e.textContent = a; }); $$('[data-navc="op"]').forEach(function (e) { e.textContent = b; }); }
+  /* Results page: sport chips (current sports, plus Retired sports for past results from sports we no longer tip) */
+  var TR_SP = [["all", "All sports"], ["Football", "Football"], ["Basketball", "Basketball"], ["American football", "NFL"], ["Tennis", "Tennis"], ["Esports", "eSports"], ["mixed", "Mixed doubles"], ["retired", "Retired sports"]];
+  /* every settled tip or double sits under exactly one chip, so the chips add up to All: a double goes under its sport when both legs share it
+     (the double's own sport field, set from its legs), a double with legs in different sports under Mixed doubles; anything else is Retired sports */
+  function trChipOf(t) { if (t.combo && (!t.sport || t.sport === "Multiple sports" || t.sport === "Mixed")) return "mixed"; /* integration 23 Dec: "Mixed" after sweep fix M1 */ for (var i = 1; i < 6; i++) if (TR_SP[i][0] === t.sport) return t.sport; return "retired"; }
+  function trSpMatch(t, k) { return k === "all" || trChipOf(t) === k; }
+  function sportChips(el, list, onChange) {
+    if (!el) return;
+    el.innerHTML = '<div class="rsc" role="group" aria-label="Show results for">' + TR_SP.map(function (x) { var n = stats(list.filter(function (t) { return trSpMatch(t, x[0]); })).settled; /* settled = won + lost, voids out, as the summary line */ if (!n && x[0] !== "all" && TRX.sp !== x[0]) return "";
+      return '<button type="button" class="rsc-b' + (x[0] === "retired" ? " ret" : "") + '" data-rsc="' + x[0] + '" aria-pressed="' + (TRX.sp === x[0]) + '">' + x[1] + " <b>" + cn(n) + "</b></button>"; }).join("") + "</div>" +
+      (TRX.sp === "retired" ? '<p class="rsc-note">Past results from sports we no longer tip (ice hockey, darts, snooker, handball, volleyball and others). They stay on the record; there are no new tips in them.</p>' : TRX.sp === "mixed" ? '<p class="rsc-note">Doubles with legs in two different sports. A double with both legs in one sport is under that sport.</p>' : "");
+    $$("[data-rsc]", el).forEach(function (b) { b.addEventListener("click", function () { TRX.sp = b.getAttribute("data-rsc"); onChange(); }); });
+  }
+  /* Results story: this week day by day (UK days), best recent winners, and the month view (summary + heat calendar) */
+  function trDayAdd(k, n) { var d = new Date(k + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+  function trByDay(list) { var G = {}, D = {}; list.forEach(function (t) { if (t.result === "open") return; var k = dayKey(tDay(t)); (G[k] = G[k] || []).push(t); }); Object.keys(G).forEach(function (k) { var x = stats(G[k]); D[k] = { p: x.profit, w: x.won, l: x.lost, n: x.settled }; }); return D; } /* same stats() as the results summary: settled = won + lost, voids out */
+  function resStory(el, list, onDay) {
+    if (!el) return;
+    var D = trByDay(list), today = dayKey(new Date().toISOString()), mon = trDayAdd(ukWeek(new Date().toISOString()), 7 * TRX.wk);
+    var days = [0, 1, 2, 3, 4, 5, 6].map(function (i) { return trDayAdd(mon, i); }), mx = 0.5;
+    days.forEach(function (k) { if (D[k]) mx = Math.max(mx, Math.abs(D[k].p)); });
+    var wp = 0, ww = 0, wl = 0, wn = 0; days.forEach(function (k) { if (D[k]) { wp += D[k].p; ww += D[k].w; wl += D[k].l; wn += D[k].n; } });
+    var dn = function (k) { var d = new Date(k + "T12:00:00Z"); return { wd: d.toLocaleDateString("en-GB", { weekday: "short", timeZone: "UTC" }), dd: d.getUTCDate() }; };
+    var cols = days.map(function (k) { var x = D[k], f = k > today, h = x ? Math.max(4, Math.round(Math.abs(x.p) / mx * 54)) : 0, n = dn(k);
+      return '<button type="button" class="wk-d' + (k === today ? " now" : "") + (f ? " fut" : "") + (x ? (x.p > 0.0001 ? " up" : x.p < -0.0001 ? " dn" : " lv") : " none") + '" data-day="' + k + '"' + (x ? "" : " disabled") + ' aria-label="' + n.wd + " " + n.dd + (x ? ": " + trSg(x.p) + " points, " + x.w + " won " + x.l + " lost" : ": no settled tips") + '">' +
+        '<span class="wk-v">' + (x ? trSg(x.p) : f ? "" : "\u2013") + '</span><span class="wk-bar"><span class="wk-up">' + (x && x.p > 0 ? '<i style="height:' + h + 'px"></i>' : "") + '</span><span class="wk-dn">' + (x && x.p < 0 ? '<i style="height:' + h + 'px"></i>' : "") + "</span></span>" +
+        '<span class="wk-n"><b>' + n.wd + "</b> " + n.dd + '</span><span class="wk-wl">' + (x ? x.w + "\u2013" + x.l : f ? "to come" : "no tips") + "</span></button>"; }).join("");
+    var lab = TRX.wk === 0 ? "This week" : TRX.wk === -1 ? "Last week" : "Week of " + dn(mon).dd + " " + new Date(mon + "T12:00:00Z").toLocaleDateString("en-GB", { month: "short", timeZone: "UTC" });
+    var week = '<div class="rs-card rs-week"><div class="rs-hd"><div><p class="rs-k">' + lab + ' \u00b7 UK days, Monday to Sunday</p><p class="rs-big pts ' + cls(wp) + '">' + trSg(wp) + ' <small>pts</small></p><p class="rs-sub">' + cn(wn) + " settled \u00b7 " + ww + " won \u00b7 " + wl + ' lost</p></div><div class="rs-nav"><button type="button" data-wk="-1" aria-label="Previous week">\u2039</button><button type="button" data-wk="1" aria-label="Next week"' + (TRX.wk >= 0 ? " disabled" : "") + ">\u203a</button></div></div>" +
+      '<div class="wk">' + cols + '</div><p class="rs-tip">Tap a day to see its tips in the table below.</p></div>';
+    var cut = trDayAdd(today, -6), B = list.filter(function (t) { return t.result !== "open" && profit(t) > 0 && dayKey(tDay(t)) >= cut; }).sort(function (a, b) { return profit(b) - profit(a) || setT(b) - setT(a); }).slice(0, 3);
+    var best = B.length ? '<div class="rs-card rs-best"><p class="rs-k">Best winners \u00b7 last 7 days</p><ol class="bw">' + B.map(function (t) { var tm = fmtTime(tDay(t));
+        return '<li><span class="bw-p">' + trSg(profit(t)) + '</span><span class="bw-m"><span class="rrx-h">' + (t.combo ? '<span class="tcx-sp dbl">Double</span>' : '<span class="tcx-sp">' + esc(trSpN(t.sport)) + "</span>") + '<b>' + (t.combo ? t.legs.length + " legs" : esc(t.selection || "")) + " <em>@ " + fmtOdds(t.price) + '</em></b></span><span class="bw-e">' + (t.combo ? trLegs(t).map(function (l) { return esc(l.sel || ""); }).join(" + ") : esc(t.event || "")) + " \u00b7 " + tm.day + "</span></span></li>"; }).join("") + "</ol></div>" : "";
+    el.innerHTML = '<div class="rs-g">' + week + best + "</div>" + resMonths(list, D);
+    $$("[data-wk]", el).forEach(function (b) { b.addEventListener("click", function () { TRX.wk = Math.min(0, TRX.wk + +b.getAttribute("data-wk")); resStory(el, list, onDay); }); });
+    $$("[data-mon]", el).forEach(function (b) { b.addEventListener("click", function () { TRX.mon = Math.min(0, TRX.mon + +b.getAttribute("data-mon")); resStory(el, list, onDay); }); });
+    $$("[data-day]", el).forEach(function (b) { b.addEventListener("click", function () { onDay(b.getAttribute("data-day")); }); });
+  }
+  function resMonths(list, D) {
+    var G = {}, M = {}; list.forEach(function (t) { if (t.result === "open") return; var k = dayKey(tDay(t)).slice(0, 7); (G[k] = G[k] || []).push(t); }); Object.keys(G).forEach(function (k) { var x = stats(G[k]); M[k] = { n: x.settled, w: x.won, l: x.lost, p: x.profit, roi: x.roi }; });
+    var ks = Object.keys(M).sort().reverse(), mn = function (k) { return new Date(k + "-15T12:00:00Z").toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" }); };
+    if (!ks.length) return "";
+    var rows = ks.map(function (k) { var x = M[k], roi = x.roi; return "<tr><th>" + mn(k) + "</th><td>" + cn(x.n) + "</td><td>" + cn(x.w) + "\u2013" + cn(x.l) + '</td><td class="pts ' + cls(x.p) + '">' + trSg(x.p) + '</td><td class="pts ' + cls(roi) + '">' + (roi == null ? "\u2013" : pct(roi, true)) + "</td></tr>"; }).join("");
+    var cur = dayKey(new Date().toISOString()).slice(0, 7), base = new Date(cur + "-15T12:00:00Z"); base.setUTCMonth(base.getUTCMonth() + TRX.mon);
+    var prev = new Date(base); prev.setUTCMonth(prev.getUTCMonth() - 1);
+    var cal = function (dt) { var y = dt.getUTCFullYear(), mo = dt.getUTCMonth(), k = y + "-" + (mo < 9 ? "0" : "") + (mo + 1), first = new Date(Date.UTC(y, mo, 1, 12)), nd = new Date(Date.UTC(y, mo + 1, 0, 12)).getUTCDate(), off = (first.getUTCDay() + 6) % 7, mx = 0.5, today = dayKey(new Date().toISOString());
+      for (var i = 1; i <= nd; i++) { var dk = k + "-" + (i < 10 ? "0" : "") + i; if (D[dk]) mx = Math.max(mx, Math.abs(D[dk].p)); }
+      var cells = ""; for (var j = 0; j < off; j++) cells += '<span class="hc-x"></span>';
+      for (var d = 1; d <= nd; d++) { var key = k + "-" + (d < 10 ? "0" : "") + d, x = D[key], lv = x ? Math.min(4, Math.max(1, Math.ceil(Math.abs(x.p) / mx * 4))) : 0;
+        cells += x ? '<button type="button" class="hc-d ' + (x.p > 0.0001 ? "up" : x.p < -0.0001 ? "dn" : "lv") + " l" + lv + (key === today ? " now" : "") + '" data-day="' + key + '" title="' + d + " " + mn(k).split(" ")[0] + ": " + trSg(x.p) + " pts \u00b7 " + x.w + "\u2013" + x.l + '">' + d + "</button>" : '<span class="hc-d none' + (key === today ? " now" : "") + '">' + d + "</span>"; }
+      var s = M[k]; return '<div class="hc"><p class="hc-h"><b>' + mn(k) + "</b>" + (s ? ' <span class="pts ' + cls(s.p) + '">' + trSg(s.p) + " pts</span> \u00b7 " + cn(s.w) + "\u2013" + cn(s.l) : " \u00b7 no settled tips") + '</p><div class="hc-g"><span class="hc-w">M</span><span class="hc-w">T</span><span class="hc-w">W</span><span class="hc-w">T</span><span class="hc-w">F</span><span class="hc-w">S</span><span class="hc-w">S</span>' + cells + "</div></div>"; };
+    return '<div class="rs-card rs-month"><div class="rs-hd"><div><p class="rs-k">Month by month \u00b7 UK days</p><p class="rs-sub">Green days made points, red days lost them; the deeper the colour, the bigger the day. Tap a day to see its tips.</p></div><div class="rs-nav"><button type="button" data-mon="-1" aria-label="Earlier months">\u2039</button><button type="button" data-mon="1" aria-label="Later months"' + (TRX.mon >= 0 ? " disabled" : "") + ">\u203a</button></div></div>" +
+      '<div class="rs-mg"><div class="hc-two">' + cal(prev) + cal(base) + '</div><div class="ms-wrap"><table class="ms"><thead><tr><th>Month</th><th>Settled</th><th>W\u2013L</th><th>Points</th><th>ROI</th></tr></thead><tbody>' + rows + "</tbody></table></div></div></div>";
+  }
   var RENDER = {
     home: function () {
       /* Owner 12 Dec: racing retired - no racing line */ if (false) rtLine($("#nap")); /* Owner 30 Nov 22:09: racing 'no bet' one-liner in the NAP spot when there is no racing tip today */
@@ -2075,7 +2304,7 @@
           var lost = a.legs.some(function (l) { return l.result === "lost"; }), ret = lost ? 0 : a.legs.reduce(function (m, l) { return m * lr(l); }, 1), pt = lost ? -a.stake : a.stake * ret - a.stake;
           var P = a.legs.reduce(function (m, l) { return m * l.price; }, 1), d = dayLabel(dayKey(new Date(last(a)).toISOString())).split(" \u00b7 ")[0];
           return '<a class="ls-multi ' + kind + '" href="' + href + "#" + esc(a.id) + '"><span class="ls-m-k">' + lab + '</span><span class="ls-m-t">' + esc(a.title || (a.legs.length + "-fold")) + " @ " + accaOdds(P) + "<small>" + d + " · " + (lost ? "Lost" : "Won") + '</small></span><b class="pts ' + cls(pt) + '">' + pts(pt) + "</b></a>"; };
-        var h = line(pick(BM.COMBOS), "combo", "combo.html", "Latest combo"); /* Owner 25 Nov: Acca Meister retired */
+        var h = line(pick(BM.COMBOS), "combo", "/combo", "Latest combo"); /* Owner 25 Nov: Acca Meister retired */
         if (h) $("#latest-list").insertAdjacentHTML("beforeend", '<div class="ls-multis">' + h + "</div>");
       })();
       p2Total($("#latest-chart"));
@@ -2108,16 +2337,20 @@
         var base = applyFilt(src), allSettled = applyFilt(filt.meister === "close" ? CMSET : filt.meister === "allwith" ? settled().concat(CMSET).sort(byStart) : settled());
         narrowBar($("#when-bar"), base.concat(allSettled), draw);
         var o = narrow(base), s = narrow(allSettled).slice().sort(function (a, b) { return new Date(tDay(b)) - new Date(tDay(a)); }).slice(0, 20); /* Owner 14 Dec: one header per match day */
-        inPlaySection($("#in-play-sec"), $("#in-play"), $("#in-play-n"));
+        /* Owner 23 Dec (draft): In play as cards - the same list and order inPlaySection used (applyFilt(live()), newest start first); the section stays on screen when empty */
+        (function () { var sec = $("#in-play-sec"); if (!sec) return; var l = applyFilt(live()).sort(function (x, y) { return new Date(nextLegStart(y)) - new Date(nextLegStart(x)); }); sec.hidden = false; $("#in-play-n").textContent = l.length;
+          $("#in-play").innerHTML = tipCardsX(l, "live", "Nothing in play right now. When a tip starts it moves here until its result is confirmed."); })();
         (function () { var ot = $("#open-tips"), rc = $("#racing-today"); if (!ot) return; if (!rc) { rc = document.createElement("div"); rc.id = "racing-today"; ot.parentNode.insertBefore(rc, ot); }
           rc.innerHTML = ""; /* Owner 12 Dec: racing retired */ })();
-        $("#open-tips").innerHTML = tipList(o, "No open tips match these filters.", false, false); /* Owner 18 Dec 10:13: "What the price says" bars moved to /price-charts */
-        $("#settled-tips").innerHTML = tipList(s, "No settled tips match these filters.");
-        $("#open-n").textContent = o.length;
-        (function () { var ws = $("#open-wait-sec"); if (!ws) return; var W = narrow(applyFilt(waiting())); ws.hidden = !W.length; $("#open-wait-n").textContent = W.length; $("#open-wait").innerHTML = W.length ? tipList(W, "", false, false) : ""; /* Owner 12 Dec 17:18: no "What the price says" bar on Open (between legs) - upcoming only */ })();
+        $("#open-tips").innerHTML = (function () { if (!o.length) return '<div class="tcx-empty">No open tips match these filters.</div>'; var g = [], cur = null; o.forEach(function (t) { var k = dayKey(listDay(t)); if (!cur || cur.k !== k) { cur = { k: k, items: [] }; g.push(cur); } cur.items.push(t); });
+          return g.map(function (x) { return '<section class="tday"><h3 class="tday-h">' + esc(dayLabel(x.k)) + ' <span class="count">' + x.items.length + (x.items.length === 1 ? " tip" : " tips") + "</span></h3>" + tipCardsX(x.items, "up", "") + "</section>"; }).join(""); })(); /* Owner 23 Dec (draft): cards, one header per day as before */ /* Owner 18 Dec 10:13: "What the price says" bars moved to /price-charts */
+        $("#settled-tips").innerHTML = resListX(s, "No settled tips match these filters."); /* Owner 23 Dec (draft): homepage-style result rows, same 20 */
+        $("#open-n").textContent = o.length; if ($("#open-nw")) $("#open-nw").textContent = o.length === 1 ? "tip" : "tips";
+        (function () { var ws = $("#open-wait-sec"); if (!ws) return; var W = narrow(applyFilt(waiting())); ws.hidden = false; $("#open-wait-n").textContent = W.length; $("#open-wait").innerHTML = tipCardsX(W, "wait", "No doubles between legs right now. A double moves here when its first leg has landed and its next leg has not started yet."); /* Owner 12 Dec 17:18: no "What the price says" bar on Open (between legs) - upcoming only */ })();
       };
       if (location.hash === "#nap") filt.tier = "nap";
-      filterBar($("#tip-filters"), draw); draw();
+      filterBar($("#tip-filters"), draw); draw(); nowBoard();
+      (function () { var h = location.hash; if (/^#(in-play-sec|open-wait-sec|open-tips|h-open|h-settled)$/.test(h)) setTimeout(function () { var e = $(h); if (e) e.scrollIntoView(); }, 60); })(); /* the sections are filled after load, so a menu link lands on them */
     },
     performance: function () {
       /* Owner 12 Nov 12:20: the numbers and the charts moved off the home page */
@@ -2147,109 +2380,105 @@
       var draw = function () {
         var cmSet = BM.CLOSE.filter(function (t) { return t.result !== "open"; }), all = applyFilt(filt.meister === "close" ? cmSet.sort(byStart) : filt.meister === "allwith" ? settled().concat(cmSet).sort(byStart) : settled()), run = 0;
         narrowBar($("#res-narrow"), all, draw);
-        var list = narrow(all);
+        /* Owner 23 Dec (draft): sport chips, then the story (week, best winners, months) - the story ignores the day filter, a tapped day filters the table */
+        var d0 = filt.day; filt.day = "all"; var noDay = narrow(all); filt.day = d0;
+        sportChips($("#res-sports"), noDay, draw);
+        resStory($("#res-story"), noDay.filter(function (t) { return trSpMatch(t, TRX.sp); }), function (k) { filt.day = filt.day === k ? "all" : k; draw(); var h = $("#h-all"); if (h) h.scrollIntoView({ behavior: "smooth", block: "start" }); });
+        var list = narrow(all).filter(function (t) { return trSpMatch(t, TRX.sp); });
+        var dl = $("#res-dayline"); if (dl) { dl.innerHTML = filt.day !== "all" ? '<p class="rs-dayon">Showing ' + esc(dayLabel(filt.day)) + ' only <button type="button" class="pill small" id="rs-dayoff">Show every day</button></p>' : ""; var bo = $("#rs-dayoff"); if (bo) bo.addEventListener("click", function () { filt.day = "all"; draw(); }); }
         if ($("#res-chart")) cumChart($("#res-chart"), list);
         var s = stats(list);
         $("#res-summary").textContent = cn(s.settled) + " settled · " + cn(s.won) + " won · " + cn(s.lost) + " lost · " + pts(s.profit) + " pts · ROI " + pct(s.roi, true);
         resExtra($("#res-extra"), list); /* Owner 21 Dec 21:54 */
         /* Owner 12 Nov 14:52: same day-grouped list as the Tips page; every tip drops down into its card */
         var rows = list.slice().sort(function (a, b) { return new Date(tDay(b)) - new Date(tDay(a)) || new Date(b.lastStart || b.start) - new Date(a.lastStart || a.start); }), total = rows.length; /* Owner 14 Dec: newest match day first, one header per day (was settle order, so days repeated) */
-        rows = rows.slice(0, resLimit);
-        $("#res-table").innerHTML = tipList(rows, "No settled tips match these filters.") + (total > rows.length ? '<p style="text-align:center;margin-top:14px"><button type="button" class="pill" id="res-more">Show ' + Math.min(40, total - rows.length) + " more (" + cn((total - rows.length)) + " hidden)</button></p>" : "");
+        var allR = rows; rows = rows.slice(0, resLimit);
+        $("#res-table").innerHTML = tipList(rows, "No settled tips match these filters.") + (total > rows.length ? '<p style="text-align:center;margin-top:14px"><button type="button" class="pill" id="res-more">Show ' + Math.min(40, total - rows.length) + " more (" + cn(allR.slice(rows.length).filter(function (t) { return t.result !== "void"; }).length) + " settled tips hidden)</button></p>" : "");
         var mb = $("#res-more"); if (mb) mb.addEventListener("click", function () { resLimit += 40; draw(); });
       };
       filterBar($("#res-filters"), draw); draw();
     },
     meisters: function () {
-      var upRow = function (t) {
-        var tm = fmtTime(t.start), lock = locked(t);
-        return '<li><span class="up-when"><b>' + tm.day + "</b><small>" + (oop(t) ? "nb " : "") + tm.eat + " UK</small></span><div style=\"min-width:0\"><span class=\"sel\">" + (lock ? "Pro tip · members only" : selHTML(t)) + '</span><span class="sub">' + esc(t.event) + " · " + esc(t.market) + (t.published ? " · published " + fmtTime(t.published).eat + " UK" : "") + '</span><span class="up-tags">' + tierPills(t) + secTag(t) + '</span></div><span class="num">' + (lock ? "–" : fmtOdds(t.price)) + "</span></li>";
-      };
-      var resRow = function (t) {
-        var tm = fmtTime(t.start), p = profit(t);
-        return '<li><span class="up-when"><span class="res ' + t.result + '"' + resTitle(t) + '>' + resTxt(t) + "</span><small>" + tm.day + "</small></span><div style=\"min-width:0\"><span class=\"sel\">" + selHTML(t) + '</span><span class="sub">' + esc(t.event) + " · " + esc(t.market) + '</span><span class="up-tags">' + tierPills(t) + secTag(t) + '</span></div><span class="num pts ' + cls(p) + '">' + pts(p) + "</span></li>";
-      };
-      var ROWS = 6;
+      /* Owner 23 Dec (draft): Meisters page = one profile per Active Meister (method, running total, figures, best recent wins,
+         by sport, by bet type, Pro and Free, open tips now, link to full results), then a compact Retired Meisters block.
+         Every figure comes from the same p2() / stats() / profit() / measures() as the rest of the site; nothing is recalculated differently. */
       var MS = MEISTERS.filter(function (m) { return P2M.indexOf(m.id) >= 0; });
+      var LIGHT = { cruncher: MPF.cruncher[1], combo: MPF.combo[1] };
+      var STEPS = {
+        cruncher: [
+          ["Price every game", "A fair chance for each selection from the sharp market and the exchanges, with the bookmaker margin taken out. Fair price = 1 \u00f7 chance."],
+          ["Look only where the price is bigger", "A bet is looked at when a UK bookmaker beats the fair price, usually by 5% or more, and is checked again on the live sharp market just before it goes out."],
+          ["Confirm the price", "A second bookmaker or the exchange must have the price too, except where one bookmaker is allowed at a bigger edge."],
+          ["Make the sporting case", "Team news, motivation and form are read. One clear red flag stops the bet."]
+        ],
+        combo: [
+          ["Every leg priced like a single", "Each leg beats our fair price on the live sharp market by 2% or more (5% in basketball and eSports, 3% in tennis) and follows the same checks as our singles."],
+          ["Two prices on every leg", "A second bookmaker or the exchange confirms each leg\u2019s price, or the leg sits in the one-bookmaker band our singles use."],
+          ["A sporting case for each leg", "Team news, motivation and form, checked leg by leg. One clear red flag drops the leg."],
+          ["Check again, then publish", "Two legs, so the combined price carries an edge too. Every leg is checked again just before the double goes out."]
+        ]
+      };
+      var FACTS = {
+        cruncher: ["Football, basketball, NFL, tennis and eSports", "Football: handicaps, win bets and unders", "Singles at 1 point", "Free under 2.00, Pro at 2.00 and above", "Published early: take the published price or bigger"],
+        combo: ["Doubles only, 1 point each", "Legs priced 1.50 to 3.00", "Combined price up to 6.99", "Free under 3.50, Pro at 3.50 and above", "Both legs must win"]
+      };
+      var WHAT = { cruncher: "Value tips priced against the sharp market, each backed by a sporting case.", combo: "Doubles where every leg has an edge and its own sporting case." };
+      /* groups: every settled bet falls in exactly one row, so the rows add up to the Meister's total */
+      var SPN = { "Football": "Football", "Basketball": "Basketball", "American football": "NFL", "Tennis": "Tennis", "Esports": "eSports" };
+      var sportG = function (t) { if (t.combo && (t.sport === "Multiple sports" || t.sport === "Mixed")) return "Mixed sports"; /* integration 23 Dec: "Mixed" after sweep fix M1 */ return SPN[t.sport] || "Retired sports"; };
+      var btS = function (t) { return ((t.betType || "") + " " + (t.market || "")).toLowerCase(); };
+      var typeS = function (t) { var b = btS(t); return /handicap|spread/.test(b) ? "Handicaps" : /total|over|under/.test(b) ? "Over / under" : /match result|match winner|money line|^win\b|draw no bet/.test(b) ? "Win bets" : "Other markets"; };
+      var legK = function (l) { var s = (l.market || "") + " " + (l.sel || ""); return /handicap|spread/i.test(l.market || "") || (!/^(over|under)\b/i.test(l.sel || "") && /\s[+-]\d+(\.\d+)?\b/.test(l.sel || "")) ? 0 : /total|^(over|under)\b|\b(over|under)\s+\d/i.test(s) ? 1 : 2; };
+      var PAIR = [["Two handicaps", "Handicap + total", "Handicap + win bet"], [null, "Two totals", "Total + win bet"], [null, null, "Two win bets"]];
+      var typeD = function (t) { var k = (t.legs || []).map(legK).sort(); return k.length === 2 ? PAIR[k[0]][k[1]] : "Other"; };
+      var LAST = { "Retired sports": 1, "Other markets": 1, "Other": 1 };
+      var groupRows = function (mine, keyFn, cap) {
+        var done = mine.filter(function (t) { return t.result !== "open"; }), G = {};
+        done.forEach(function (t) { var k = keyFn(t); (G[k] = G[k] || []).push(t); });
+        var rows = Object.keys(G).map(function (k) { return { k: k, s: stats(G[k]) }; }).filter(function (r) { return r.s.settled || r.s.void; });
+        rows.sort(function (a, b) { return (LAST[a.k] ? 1 : 0) - (LAST[b.k] ? 1 : 0) || b.s.settled - a.s.settled; });
+        var mx = Math.max.apply(null, rows.map(function (r) { return Math.abs(r.s.profit); }).concat([1e-9]));
+        return '<table class="mp-tbl"><caption class="mp-sr">' + esc(cap) + '</caption><thead><tr><th scope="col"></th><th scope="col" class="n">Settled</th><th scope="col" class="n mp-wl">Won\u2013lost</th><th scope="col" class="mp-barh">Points</th><th scope="col" class="n">ROI</th></tr></thead><tbody>' +
+          rows.map(function (r) { var w = Math.abs(r.s.profit) / mx * 50, pos = r.s.profit >= 0;
+            return '<tr' + (LAST[r.k] ? ' class="mp-old"' : "") + '><th scope="row">' + esc(r.k) + '</th><td class="n">' + cn(r.s.settled) + '</td><td class="n mp-wl">' + cn(r.s.won) + "\u2013" + cn(r.s.lost) + '</td><td class="mp-barc"><span class="mp-bar" aria-hidden="true"><i class="' + (pos ? "up" : "dn") + '" style="' + (pos ? "left:50%" : "right:50%") + ";width:" + w.toFixed(1) + '%"></i></span><b class="pts ' + cls(r.s.profit) + '">' + pts(r.s.profit) + '</b></td><td class="n ' + cls(r.s.roi || 0) + '">' + pct(r.s.roi, true) + "</td></tr>"; }).join("") + "</tbody></table>";
+      };
+      var chipS = function (t) { return t.combo ? '<span class="mp-sp dbl">Double</span>' : '<span class="mp-sp">' + esc(t.sport === "American football" ? "NFL" : t.sport === "Esports" ? "eSports" : t.sport) + "</span>"; };
+      var legLines = function (t) { return '<span class="mp-legs">' + t.legs.map(function (l) { var r = l.result, c = r === "won" || r === "half-won" ? "w" : r === "lost" || r === "half-lost" ? "l" : r === "void" ? "v" : legLive(l) ? "p" : "o";
+        return '<span class="mp-leg ' + c + '"><b aria-hidden="true">' + ({ w: "\u2713", l: "\u2717", v: "\u2013", p: "\u25cf", o: "\u25cb" })[c] + '</b><span class="mp-sr">' + ({ w: "won", l: "lost", v: "void", p: "in play", o: "to come" })[c] + ": </span>" + esc(l.sel) + ' <span class="mp-px">@ ' + fmtOdds(l.price) + '</span><small>' + esc(l.event) + "</small></span>"; }).join("") + "</span>"; };
+      var openRow = function (t) { var lock = locked(t), live = isLive(t), nx = t.combo && t.legs && new Date(t.start) <= Date.now() ? t.legs.filter(function (l) { return (!l.result || l.result === "open") && new Date(l.start) > Date.now(); })[0] : null, tm = fmtTime(nx ? nx.start : t.start); /* a double whose first leg is done shows when its next leg starts */
+        return '<li><span class="mp-when">' + (live ? '<span class="res live">In play</span>' : (nx ? "<small>Next leg</small>" : "") + "<b>" + tm.day + "</b><small>" + (oop(t) ? "nb " : "") + tm.eat + " UK</small>") + '</span><div class="mp-what"><span class="mp-hd">' + chipS(t) + '<span class="mp-sel">' + (lock ? "Pro tip \u00b7 members only" : t.combo ? "2 legs" : selHTML(t)) + "</span></span>" +
+          (lock ? '<small class="mp-ev">' + esc(t.combo ? "Double" : t.event) + "</small>" : t.combo ? legLines(t) : '<small class="mp-ev">' + esc(t.event) + " \u00b7 " + esc(t.market) + "</small>") + '<span class="mp-tags">' + tierPill(t) + '</span></div><span class="mp-num">' + (lock ? "\u2013" : fmtOdds(t.price)) + "</span></li>"; };
+      var winRow = function (t) { var p = profit(t), d = fmtTime(tDay(t)).day;
+        return '<li><span class="mp-when"><span class="res ' + t.result + '"' + resTitle(t) + ">" + resTxt(t) + "</span><small>" + d + '</small></span><div class="mp-what"><span class="mp-hd">' + chipS(t) + '<span class="mp-sel">' + (t.combo ? "2 legs @ " + fmtOdds(t.price) : selHTML(t) + ' <span class="mp-px">@ ' + fmtOdds(t.price) + "</span>") + "</span></span>" +
+          (t.combo ? legLines(t) : '<small class="mp-ev">' + esc(t.event) + "</small>") + '</div><span class="mp-num pts pos">' + pts(p) + "</span></li>"; };
+      var fig = function (v, l, c) { return '<div class="mp-fig"><b class="' + (c || "") + '">' + v + "</b><span>" + l + "</span></div>"; };
+      var figs = function (list) { var s = stats(list), m = measures(list);
+        return '<div class="mp-figs">' + fig(pts(s.profit), "points", cls(s.profit)) + fig(pct(s.roi, true), "return on stakes", cls(s.roi || 0)) + fig(cn(s.settled), "settled, voids not counted") + fig(cn(s.won) + "\u2013" + cn(s.lost), "won\u2013lost") + "</div>" +
+          '<p class="mp-also"><span>Strike rate <b>' + (s.settled ? pct(s.won / s.settled) : "\u2013") + "</b></span><span>Average edge <b>" + (m.avgEdge == null ? "\u2013" : pct(m.avgEdge, true)) + "</b></span><span>Beat the closing price <b>" + (m.beat == null ? "\u2013" : pct(m.beat)) + "</b>" + (m.closeN ? " of " + cn(m.closeN) : "") + "</span></p>"; };
+      var P = function (cl, h, sub, body) { return '<section class="mp-card ' + cl + '"><div class="mp-ch"><h3>' + h + "</h3>" + (sub ? "<p>" + sub + "</p>" : "") + "</div>" + body + "</section>"; };
+      var cut30 = dayKey(Date.now() - 29 * 864e5);
       var html = MS.map(function (m) {
-        var mine = p2().filter(function (t) { return t.meister === m.id; }), s = stats(mine);
-        var old = stats(TIPS.filter(function (t) { return t.meister === m.id && !isP2(t); }));
-        var nextUp = mine.filter(function (t) { return t.result === "open" && new Date(t.start) > Date.now(); }).sort(byStart);
-        var inPlay = mine.filter(function (t) { return t.result === "open" && new Date(t.start) <= Date.now(); }).sort(byStart);
-        var recent = mine.filter(function (t) { return t.result !== "open"; }).sort(bySettled).reverse();
-        var lead = function (t) { return typeof t.leadMin === "number" ? t.leadMin : (new Date(t.start) - new Date(t.published)) / 60000; };
-        /* Owner 20 Nov 18:48: every Meister page uses the same order as the Performance page: NAP first (the most premium tip), then the other specials,
-           Premium Leagues, the Pro / Free tiers, then each sport (or, for NCMR, the publish-time boxes). Only the Meister's live record is used. */
-        /* Owner 25 Nov 12:05: same logic as the Performance page: boxes with no settled tip fold into one line, boxes identical to the Meister's whole record are left out */
-        var setK = function (l) { return l.filter(function (t) { return t.result !== "open" && t.result !== "void"; }).map(function (t) { return t.id; }).sort().join(","); };
-        var allK = setK(mine), EMPTY = [];
-        var C = function (t, f, o) { var l = mine.filter(f), k = setK(l); if (!k) { if (l.length || !/ \u00b7 /.test(t)) EMPTY.push(t); return ""; } if (k === allK) return ""; return scoreCard(t, l, o); };
-        var sportCards = function (keys) { return keys.map(function (k) { return C(SPORTN[k] + " \u00b7 " + (GL_NAME[m.id] || MCODE[m.id]), function (t) { return sportK(t) === k; }, { color: SPORTC[k], sub: m.name + ", " + (/^(US|eS)/.test(SPORTN[k]) ? SPORTN[k] : SPORTN[k].toLowerCase()) }); }).join(""); };
-        /* Owner 29 Nov 14:24: fixed boxes, 8 for NCM, 4 for NCMR and DM, always shown (no gaps) */
-        var B = function (t, f, o) { return scoreCard(t, mine.filter(f), o); };
-        var bt = function (t) { return ((t.betType || "") + " " + (t.market || "")).toLowerCase(); };
-        var isHcp = function (t) { return /handicap|spread/.test(bt(t)); }, isTot = function (t) { return !isHcp(t) && /total|over|under/.test(bt(t)); };
-        var isRes = function (t) { return !isHcp(t) && !isTot(t); };
-        var wk = Date.now() - 7 * 864e5, last7 = function (t) { return new Date(t.start).getTime() >= wk; };
-        var G = "#5A6782";
-        var cards = m.id === "ncmr" ?
-          B("NCMR Pro", function (t) { return t.tier === "pro"; }, { tier: "pro", color: MPF.ncmr[0], sub: "Edge 7%+, 2+ bookmakers (from 29 Nov)" }) +
-          B("NCMR Free", function (t) { return t.tier !== "pro"; }, { tier: "free", color: MPF.ncmr[1], sub: "All other racing tips" }) +
-          B("Racing NAP", function (t) { return t.nap; }, { tier: "nap", sub: "Our strongest horse of the day" }) +
-          B("Each way", function (t) { return !!t.ew; }, { color: G, sub: "Each-way trial from 29 Nov, 0.5 pt each way" })
-          : m.id === "ncmp" ?
-          B("NCMP Pro", function (t) { return t.tier === "pro"; }, { tier: "pro", color: MPF.ncmp[0], sub: "Edge 4.5% to 13.49%" }) +
-          B("NCMP Free", function (t) { return t.tier !== "pro"; }, { tier: "free", color: MPF.ncmp[1], sub: "Edge 3% to 4.49%" }) +
-          B("Football \u00b7 NCMP", function (t) { return t.sport === "Football"; }, { color: G, sub: "Top leagues and European competitions" }) +
-          B("US sports \u00b7 NCMP", function (t) { return t.sport !== "Football"; }, { color: G, sub: "NBA, NFL, NHL and college" }) +
-          B("Match results", isRes, { color: G, sub: "Win, draw or money line" }) +
-          B("Handicaps", isHcp, { color: G, sub: "Asian handicaps and spreads" }) +
-          B("Over / Under", isTot, { color: G, sub: "Goals and points over or under" }) +
-          B("Last 7 days", last7, { color: G, sub: "Recent form" })
-          : m.id === "combo" ?
-          B("Doubles Pro", function (t) { return t.tier === "pro"; }, { tier: "pro", color: MPF.combo[0], sub: "Doubles priced 3.50 and up" }) +
-          B("Doubles Free", function (t) { return t.tier !== "pro"; }, { tier: "free", color: MPF.combo[1], sub: "Doubles priced under 3.50" }) +
-          B("Both legs football", function (t) { return (t.legs || []).every(function (l) { return /football/i.test(l.sport || "Football") && !/american/i.test(l.sport || ""); }); }, { color: G, sub: "Two football legs" }) +
-          B("Mixed sports", function (t) { return !(t.legs || []).every(function (l) { return /football/i.test(l.sport || "Football") && !/american/i.test(l.sport || ""); }); }, { color: G, sub: "Legs from different sports" })
-          : m.id === "meister" ?
-          C("NAP \u00b7 TOM", function (t) { return t.humanNap; }, { tier: "hnap", sub: "TOM's NAP, from 19 Nov" }) +
-          sportCards(["R", "F", "T", "B", "U", "O", "E"])
-          :
-          B("Number Cruncher Pro", isNP, { tier: "pro", color: NCM_PRO, sub: "Prices 2.00 and above" }) +
-          B("Number Cruncher Free", isNF, { tier: "free", color: NCM_FREE, sub: "Open to everyone" }) +
-          B("Football \u00b7 NCM", function (t) { return t.sport === "Football"; }, { color: G, sub: "NCM football tips" }) +
-          B("Basketball \u00b7 NCM", function (t) { return t.sport === "Basketball"; }, { color: G, sub: "NBA, Europe\u2019s main competitions and domestic leagues · 5%+ edge" }) +
-          B("Tennis \u00b7 NCM", function (t) { return t.sport === "Tennis"; }, { color: G, sub: "NCM tennis tips" }) +
-          B("Other sports \u00b7 NCM", function (t) { return !/^(Football|Basketball|Tennis)$/.test(t.sport || ""); }, { color: G, sub: "NFL, NHL, ice hockey, handball, volleyball, eSports and more" }) +
-          B("Handicaps", isHcp, { color: G, sub: "Asian handicaps and spreads" }) +
-          B("Over / Under", isTot, { color: G, sub: "Goals and points over or under" });
-        var upAll = inPlay.concat(nextUp), upShow = upAll.slice(0, ROWS);
-        var upList = upShow.length ? '<ul class="res-list up-list">' + upShow.map(function (t) { return isLive(t) ? upRow(t).replace('<span class="up-when">', '<span class="up-when"><span class="res live">In play</span>') : upRow(t); }).join("") + "</ul>" : '<p class="empty">No open tips right now.</p>';
-        upList += '<p class="m-more">' + (upAll.length > ROWS ? '<a href="/tips">+ ' + (upAll.length - ROWS) + " more open tips</a>" : "&nbsp;") + "</p>";
-        var resList = recent.length ? '<ul class="res-list up-list">' + recent.slice(0, ROWS).map(resRow).join("") + "</ul>" : '<p class="empty">No settled tips yet.</p>';
-        resList += '<p class="m-more">' + (recent.length > ROWS ? '<a href="/results">All ' + cn(recent.length) + " results</a>" : "&nbsp;") + "</p>";
-        var mc = MCOLOR[m.id], P = function (t, sub, body, extra) { return '<section class="pf-panel' + (extra || "") + '" style="border-top-color:' + mc + '"><div class="pf-hd"><h3>' + t + "</h3>" + (sub ? "<p>" + sub + "</p>" : "") + '</div><div class="pf-body">' + body + "</div></section>"; };
-        return '<section class="m-tab" id="' + m.id + '" data-mtab="' + m.id + '" aria-labelledby="h-' + m.id + '" style="--mc:' + mc + '">' +
-          '<div class="m-hero" style="border-top-color:' + mc + '"><span class="avatar ' + m.id + '" aria-hidden="true">' + esc(m.initials) + '</span><div class="m-hero-t"><h2 id="h-' + m.id + '">' + esc(m.name) + '</h2><p>' + esc(m.who) + " \u00b7 " + esc(m.role) + '</p></div><div class="m-hero-r"><span class="m-hero-l">Record</span><b>' + cn(s.won) + "\u2013" + cn(s.lost) + '</b><b class="pts ' + cls(s.profit) + '">' + pts(s.profit) + ' pts</b><span>ROI ' + pct(s.roi, true) + "</span></div></div>" +
-          P("The numbers", "Every " + (GL_NAME[m.id] || MCODE[m.id]) + " tip, advised stakes at the published price", '<div class="m-hl" data-mhl="' + m.id + '"></div>') /* Owner 29 Nov 14:09: average-odds row removed (in Stat land) */ +
-          (function () { var n0 = (cards.match(/<section class="score/g) || []).length; if (!n0) return P("Every section", "", '<p class="perf-empty" style="margin:0"><b>The record starts with the first result.</b> ' + mine.filter(function (t) { return t.result === "open"; }).length + " tips are open now; every box fills in as they settle.</p>"); return ""; })() +
-          ((cards.match(/<section class="score/g) || []).length ? P(m.id === "combo" ? "By type and sport" : m.id === "ncmp" ? "By tier and sport" : m.id === "ncmr" ? "By NAP, tier and timing" : "By tier and sport", "Points, record and the last 12 results in every section" + (EMPTY.length ? ". No settled tips yet: " + esc(EMPTY.join(" \u00b7 ")) : ""), (function () { /* Owner 20 Nov 09:39: fill every row: 10 cards = 2 rows of 5, 12 = 3 rows of 4 */ var n = (cards.match(/<section class="score/g) || []).length, c = n % 5 === 0 ? 5 : n % 4 === 0 ? 4 : n % 3 === 0 ? 3 : 0; return '<div class="score-grid g4 m-g4">' + cards + "</div>"; })()) : "") + /* Owner 25 Nov 13:00: every Meister's boxes four across, the same size as on Performance */
-          /* Owner 25 Nov 13:00: numbers first, then the boxes, the chart, next up and results; the About text moves to the end */
-          P("Running profit by section", "All of " + (GL_NAME[m.id] || MCODE[m.id]) + " (solid) and each sport (dashed)", '<div class="mc" data-pc="' + m.id + '"></div>') +
-          /* Owner 26 Nov 11:06: Pro v Free for every Meister that has a Pro tier */
-          (m.id === "cruncher" || m.id === "ncmp" || m.id === "ncmr" || m.id === "combo" ? P("Pro v Free", "Running profit of " + (GL_NAME[m.id] || MCODE[m.id]) + " Pro tips against " + (GL_NAME[m.id] || MCODE[m.id]) + " Free tips", '<div class="mc" data-pvf="' + m.id + '"></div>') : "") +
-          '<div class="pf-two">' + P("Next up <span class=\"tab-n\">" + cn(upAll.length) + "</span>", "In play first, then the next to start", upList) + P("Recent results <span class=\"tab-n\">" + cn(recent.length) + "</span>", "Newest first", resList) + "</div>" +
-          P("About " + (GL_NAME[m.id] || MCODE[m.id]) + " and how it works", esc(m.who), '<p class="m-bio">' + esc(m.bio) + '</p><div class="p2-chips">' + m.specialities.map(function (x) { return '<span class="chip">' + esc(x) + "</span>"; }).join("") + '</div><details class="p2-method"><summary>How this Meister works</summary><ul>' + m.method.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></details>") +
-          "</section>";
+        var id = m.id, nm = GL_NAME[id] || m.name, mine = p2().filter(function (t) { return t.meister === id; });
+        var done = mine.filter(function (t) { return t.result !== "open"; });
+        var nextAt = function (t) { if (!t.combo || !t.legs) return new Date(t.start).getTime(); var o = t.legs.filter(function (l) { return !l.result || l.result === "open"; }).map(function (l) { return new Date(l.start).getTime(); }).sort(function (a, b) { return a - b; }); return o.length ? o[0] : new Date(t.start).getTime(); }; /* doubles sort by their next open leg, so a double with yesterday's first leg done sits by its leg still to come */
+        var openL = mine.filter(function (t) { return t.result === "open"; }).sort(function (a, b) { return (isLive(b) ? 1 : 0) - (isLive(a) ? 1 : 0) || nextAt(a) - nextAt(b); });
+        var wins = done.filter(function (t) { return profit(t) > 0 && dayKey(tDay(t)) >= cut30; }).sort(function (a, b) { return profit(b) - profit(a) || setT(b) - setT(a); }).slice(0, 5);
+        var tierL = function (pro) { return mine.filter(function (t) { return pro ? t.tier === "pro" : t.tier !== "pro"; }); };
+        var tierRow = function (lbl, sub, L, col) { var s = stats(L); return '<div class="mp-tier"><i style="background:' + col + '"></i><div><b>' + lbl + "</b><small>" + sub + '</small></div><span class="pts ' + cls(s.profit) + '">' + pts(s.profit) + "</span><small>" + cn(s.won) + "\u2013" + cn(s.lost) + " \u00b7 ROI " + pct(s.roi, true) + "</small></div>"; };
+        var nOpen = openL.length, SHOW = 6;
+        return '<section class="mp" id="' + id + '" aria-labelledby="h-' + id + '" style="--mc:' + MCOLOR[id] + ";--ml:" + LIGHT[id] + '">' +
+          '<div class="mp-hero"><div class="mp-id"><div class="mp-who"><span class="avatar ' + id + '" aria-hidden="true">' + esc(m.initials) + '</span><div><h2 id="h-' + id + '">' + esc(nm) + "</h2><p>" + esc(m.who) + "</p></div></div>" +
+            '<p class="mp-lede">' + WHAT[id] + "</p>" + figs(mine) + '<p class="mp-links"><a class="mp-btn" href="/results?meister=' + id + '">All ' + cn(stats(mine).settled) + " settled " + nm + " results</a><a class=\"mp-btn2\" href=\"/tips\">Today\u2019s tips</a></p></div>" +
+            '<div class="mp-chart"><p class="mp-ct">Running total, points</p><div class="mc" data-mpc="' + id + '"></div></div></div>' +
+          '<div class="mp-grid">' +
+            P("mp-how", "How it picks", "Every " + nm + " " + (id === "combo" ? "double" : "tip") + " goes through these four steps before it is published.", '<ol class="mp-steps">' + STEPS[id].map(function (s) { return "<li><b>" + s[0] + "</b><span>" + s[1] + "</span></li>"; }).join("") + '</ol><ul class="mp-facts">' + FACTS[id].map(function (f) { return "<li>" + f + "</li>"; }).join("") + "</ul>") +
+            P("mp-open", (id === "combo" ? "Open doubles" : "Open tips") + ' <span class="tab-n">' + cn(nOpen) + "</span>", "In play first, then the next to start", nOpen ? '<ul class="mp-list">' + openL.slice(0, SHOW).map(openRow).join("") + "</ul>" + (nOpen > SHOW ? '<a class="mp-more" href="/tips">' + (nOpen - SHOW) + " more on today\u2019s tips</a>" : "") : '<p class="mp-empty">Nothing open right now. New ' + (id === "combo" ? "doubles" : "tips") + ' go up through the day on <a href="/tips">today\u2019s tips</a>.</p>') +
+            P("mp-sport", "By sport", id === "combo" ? "Doubles with both legs in one sport, and mixed doubles" : "Settled tips, advised stakes at the published price", groupRows(mine, sportG, nm + " by sport")) +
+            P("mp-type", "By bet type", id === "combo" ? "What the two legs were" : "Handicaps, totals and win bets", groupRows(mine, id === "combo" ? typeD : typeS, nm + " by bet type")) +
+            P("mp-wins", "Best recent wins", "Biggest winners settled in the last 30 days (UK)", wins.length ? '<ul class="mp-list">' + wins.map(winRow).join("") + "</ul>" : '<p class="mp-empty">No winners settled in the last 30 days.</p>') +
+            P("mp-tiers", "Pro and Free", "Running total of each tier", '<div class="mp-tierrow">' + tierRow((id === "combo" ? "Doubles" : nm) + " Pro", id === "combo" ? "Doubles at 3.50 and above" : "Prices 2.00 and above", tierL(true), MPF[id][0]) + tierRow((id === "combo" ? "Doubles" : nm) + " Free", id === "combo" ? "Doubles under 3.50" : "Prices under 2.00", tierL(false), MPF[id][1]) + '</div><div class="mc" data-h="220" data-mpv="' + id + '"></div>') +
+          "</div></section>";
       }).join("");
-      /* Owner 12 Nov 15:21: one Meister at a time, chosen with tabs (deep links #meister / #cruncher still work) */
-      $("#meister-list").innerHTML = '<section aria-labelledby="h-mvm"><div class="sec-head"><div><p class="eyebrow">Two Active Meisters, plus Retired Meisters</p><h2 class="sec-title" id="h-mvm">Choose a Meister</h2></div><a class="more" href="/performance#h-mvm">Side by side on Performance</a></div><div id="m-glance"></div></section>' + /* Owner 25 Nov 12:05: Meister v Meister at the top of the Meisters page */
-        '<div id="m-tabs"></div>' + html; /* Owner 23 Dec: '5 November: the record starts' note taken off the Meisters page */
-      (function (el) { if (!el) return; /* Owner 29 Nov 13:55: four Meister cards here; the full table is on Performance */
-        var WHAT = { cruncher: "Value tips priced against the sharp market, each backed by a sporting case.", ncmp: "The biggest events, where markets are tightest.", ncmr: "Top-race horse racing, priced against the exchanges, each backed by a racing case.", combo: "Doubles where every leg has an edge and its own sporting case." };
-        el.innerHTML = '<div class="mcards">' + P2M.map(function (id) { var l = p2().filter(function (t) { return t.meister === id; }), m = glanceFig(l), n = l.filter(function (t) { return t.result !== "open" && t.result !== "void"; }).length;
-          return '<a class="mcard" data-mc="' + id + '" href="#' + id + '" style="--mc:' + MPF[id][0] + '"><span class="mc-code">' + MCODE[id] + '</span><h3>' + esc(GL_NAME[id] === "Racing" ? "Racing Meister" : GL_NAME[id]) + '</h3><p class="mc-what">' + WHAT[id] + '</p><p class="mc-pts pts ' + cls(m.profit) + '">' + pts(m.profit) + ' pts</p><p class="mc-sub">' + cn(n) + " settled tips · return " + pct(m.roi, true) + '</p><span class="mc-go">Show this record ↓</span></a>'; }).join("") + "</div>";
-      })($("#m-glance"));
       /* Owner 22 Dec: Retired Meisters - every settled bet not in the two Active Meisters, one group, same counting as the homepage.
          Hidden tips stay out (voided before the start = 0 pts) except these 11 real bets hidden by the 4 Nov one-hour rule. */
       var RET_IN = ["BM-20261104-023","BM-20261104-034","BM-20261104-047","BM-20261104-062","BM-20261104-134","BM-20261104-139","BM-20261104-140","BM-20261104-068","BM-20261104-069","BM-20261104-070","BM-20261104-165"];
@@ -2263,37 +2492,115 @@
       }
       var RET = (function () {
         var act = {}, seen = {}, out = []; p2().forEach(function (t) { act[t.id] = 1; });
-        BM.ALL_POSTED.tips.forEach(function (t) { if (act[t.id] || (t.hidden && RET_IN.indexOf(t.id) < 0)) return; out.push(t); });
-        BM.ALL_POSTED.multis.forEach(function (a) { if (act[a.id] || seen[a.id] || a.hidden || !a.legs) return; seen[a.id] = 1; out.push(retMulti(a)); });
+        /* 23 Dec sweep fix (B1): racing is retired and left out of every figure, Retired Meisters included (same racing tests as BM.TIPS_NCMR / BM.COMBOS_RACING above) */
+        var rac = function (t) { return t.meister === "ncmr" || t.meister === "ncmrold" || /racing/i.test(t.sport || "") || t.betType === "Each way"; };
+        var racM = function (a) { return a.racing || (a.legs || []).some(function (l) { return /racing/i.test(l.sport || "") || / \d{1,2}:\d{2} /.test(l.event || ""); }); };
+        BM.ALL_POSTED.tips.forEach(function (t) { if (act[t.id] || (t.hidden && RET_IN.indexOf(t.id) < 0) || rac(t)) return; out.push(t); });
+        BM.ALL_POSTED.multis.forEach(function (a) { if (act[a.id] || seen[a.id] || a.hidden || !a.legs || racM(a)) return; seen[a.id] = 1; out.push(retMulti(a)); });
         return out;
       })();
-      (function () {
-        var mc = "#9AA3B5", S = RET.filter(function (t) { return t.result !== "open"; }), rs = stats(S), nt = S.filter(function (t) { return t.result !== "void"; }).length;
-        var P = function (t, sub, body) { return '<section class="pf-panel" style="border-top-color:' + mc + '"><div class="pf-hd"><h3>' + t + "</h3>" + (sub ? "<p>" + sub + "</p>" : "") + '</div><div class="pf-body">' + body + "</div></section>"; };
-        $("#meister-list").insertAdjacentHTML("beforeend", '<section class="m-tab" id="retired" data-mtab="retired" aria-labelledby="h-retired" style="--mc:' + mc + '"><div class="m-hero" style="border-top-color:' + mc + '"><span class="avatar retired" aria-hidden="true" style="background:none;opacity:.45;width:72px;height:80px">' + shield("#FFC629").replace("<svg ", '<svg style="width:100%;height:100%" ') + '</span><div class="m-hero-t"><h2 id="h-retired">Retired Meisters</h2><p>Methods we tested and retired. Every bet stays on the record.</p></div><div class="m-hero-r"><span class="m-hero-l">Record</span><b>' + rs.won + "\u2013" + rs.lost + '</b><b class="pts ' + cls(rs.profit) + '">' + pts(rs.profit) + ' pts</b><span>ROI ' + pct(rs.roi, true) + '</span></div></div>' +
-          P("The numbers", cn(nt) + " settled tips, advised stakes at the published price", '<div class="m-hl" data-mhl="retired"></div>') +
-          P("Running profit", "Every retired tip, in order", '<div class="mc" data-pc="retired"></div>') + "</section>");
-        headline($('[data-mhl="retired"]'), S, { four: true, noOdds: true }); /* Owner 23 Dec: no average odds for Retired (old 12-leg accas make a simple average meaningless) */
-        var mg = $("#m-glance .mcards"); if (mg) mg.insertAdjacentHTML("beforeend", '<a class="mcard" data-mc="retired" href="#retired" style="--mc:' + mc + '"><span class="mc-code">RM</span><h3>Retired Meisters</h3><p class="mc-what">Methods we tested and retired. Every bet stays on the record.</p><p class="mc-pts pts ' + cls(rs.profit) + '">' + pts(rs.profit) + ' pts</p><p class="mc-sub">' + cn(nt) + ' settled tips · return ' + pct(rs.roi, true) + '</p><span class="mc-go">Show this record ↓</span></a>');
-      })();
-      var mcur = (location.hash || "").slice(1); if (mcur !== "retired" && !MS.some(function (m) { return m.id === mcur; })) mcur = MS[0].id;
-      var showM = function () {
-        tabBar($("#m-tabs"), "Meister", MS.map(function (m) { var st = stats(p2().filter(function (t) { return t.meister === m.id; })); return [m.id, m.name, MCOLOR[m.id], pts(st.profit)]; }).concat([["retired", "Retired Meisters", "#9AA3B5", pts(stats(RET).profit)]]), mcur, function (t) { mcur = t; try { history.replaceState(null, "", "#" + t); } catch (e) { } showM(); });
-        $$("[data-mtab]").forEach(function (sec) { sec.hidden = sec.getAttribute("data-mtab") !== mcur; });
-        $$(".mcard").forEach(function (c) { c.classList.toggle("on", c.getAttribute("data-mc") === mcur); });
-        if (mcur === "retired") multiChart($('[data-pc="retired"]'), [{ name: "Retired Meisters", color: "#9AA3B5", test: function () { return true; } }], RET);
-        MS.forEach(function (m) { if (m.id === mcur) { var mine = p2().filter(function (t) { return t.meister === m.id; }); multiChart($('[data-pc="' + m.id + '"]'), [{ name: "All", color: MCOLOR[m.id], test: function () { return true; } }].concat(SPK.filter(function (k) { return mine.some(function (t) { return t.result !== "open" && sportK(t) === k; }); }).map(function (k) { return { name: SPORTN[k], color: SPORTC[k], dash: "5 3", test: function (t) { return sportK(t) === k; } }; })), mine); pvfChart($('[data-pvf="' + m.id + '"]'), m.id); } });
-      };
-      window.addEventListener("hashchange", function () { var h = (location.hash || "").slice(1); if (h === "retired" || MS.some(function (m) { return m.id === h; })) { mcur = h; showM(); } }); /* Owner 23 Dec (draft): menu links to a Meister work from the Meisters page too */
+      var RS = RET.filter(function (t) { return t.result !== "open"; }), rs = stats(RS);
+      var retired = '<section class="mp-ret" id="retired" aria-labelledby="h-retired"><span class="mp-ret-mark" aria-hidden="true">' + shield("#9AA3B5") + '</span><div class="mp-ret-t"><h2 id="h-retired">Retired Meisters</h2><p>Methods we tested and retired, grouped as one. Every bet stays on the record and none of it counts in the Active Meisters\u2019 figures above.</p></div>' +
+        '<div class="mp-ret-f">' + figs(RS) + "</div></section>";
+      var pick = '<section aria-labelledby="h-mvm"><div class="sec-head"><div><p class="eyebrow">Two Active Meisters, plus Retired Meisters</p><h2 class="sec-title" id="h-mvm">Choose a Meister</h2></div><a class="more" href="/performance#h-mvm">Side by side on Performance</a></div>' +
+        '<div class="mcards mp-pick">' + MS.map(function (m) { var id = m.id, l = p2().filter(function (t) { return t.meister === id; }), g = glanceFig(l), n = l.filter(function (t) { return t.result !== "open" && t.result !== "void"; }).length;
+          return '<a class="mcard" href="#' + id + '" style="--mc:' + MPF[id][0] + '"><span class="mc-code">' + MCODE[id] + "</span><h3>" + esc(GL_NAME[id]) + '</h3><p class="mc-what">' + WHAT[id] + '</p><p class="mc-pts pts ' + cls(g.profit) + '">' + pts(g.profit) + ' pts</p><p class="mc-sub">' + cn(n) + " settled tips \u00b7 return " + pct(g.roi, true) + '</p><span class="mc-go">See the profile \u2193</span></a>'; }).join("") +
+        '</div><p class="mp-retlink"><a href="#retired">Retired Meisters \u2193</a></p></section>';
+      $("#meister-list").innerHTML = pick + html + retired;
       MS.forEach(function (m) {
         var mine = p2().filter(function (t) { return t.meister === m.id; });
-        headline($('[data-mhl="' + m.id + '"]'), mine, { four: true }); /* Owner 29 Nov 14:09: 4 boxes, not 6 + odds */
-        multiChart($('[data-pc="' + m.id + '"]'), [{ name: "All", color: MCOLOR[m.id], test: function () { return true; } }].concat(SPK.filter(function (k) { return mine.some(function (t) { return t.result !== "open" && sportK(t) === k; }); }).map(function (k) { return { name: SPORTN[k], color: SPORTC[k], dash: "5 3", test: function (t) { return sportK(t) === k; } }; })), mine);
-        pvfChart($('[data-pvf="' + m.id + '"]'), m.id);
+        multiChart($('[data-mpc="' + m.id + '"]'), [{ name: "Running total", color: LIGHT[m.id], test: function () { return true; } }], mine);
+        pvfChart($('[data-mpv="' + m.id + '"]'), m.id);
       });
-      $$(".mcard").forEach(function (c) { c.addEventListener("click", function (e) { e.preventDefault(); mcur = c.getAttribute("data-mc"); try { history.replaceState(null, "", "#" + mcur); } catch (x) { } showM(); var t = $("#" + mcur); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); }); }); /* Owner 29 Nov: the Meister cards are the switcher */
-      showM();
+      var h0 = (location.hash || "").slice(1); if (h0) { var tg = document.getElementById(h0); if (tg) setTimeout(function () { tg.scrollIntoView(); }, 0); } /* deep links (#cruncher, #combo, #retired) land on the profile once it is drawn */
     },
+    /* ===== DRAFT 23 Dec (doubles_2312): Doubles section page (combo.html, data-page="doubles"). Doubles Meister only, doubles only (trebles stay off the site).
+       Every figure comes from the same p2() list, profit() and measures() the Meisters page uses, so the hero matches the DM card exactly. ===== */
+    doubles: function () {
+      var D = p2().filter(function (t) { return t.meister === "combo" && t.combo && t.legs && t.legs.length === 2; });
+      var S = D.filter(function (t) { return t.result !== "open"; }), m = measures(S), nSet = S.filter(function (t) { return t.result !== "void"; }).length;
+      var today = dayKey(new Date().toISOString()), now = Date.now();
+      var sgn = function (v) { return (v > 0 ? "+" : v < 0 ? "\u2212" : "") + Math.abs(v).toFixed(2); };
+      var uk = function (iso) { return fmtTime(iso).eat; };
+      var ukDayShort = function (iso) { var k = dayKey(iso); return k === today ? "Today" : k === dayKey(new Date(now + 864e5).toISOString()) ? "Tomorrow" : fmtTime(iso).day; };
+      /* hero */
+      var fig = function (v, lab, c) { return '<div class="dx-fig"><b class="' + (c || "") + '">' + v + '</b><span>' + lab + "</span></div>"; };
+      var TD = D.filter(function (t) { return t.result === "open" || t.legs.some(function (l) { return dayKey(l.start) === today; }); });
+      var st = function (t) { if (t.result !== "open") return /won/.test(t.result) ? "won" : t.result === "void" ? "void" : "lost"; if (t.legs.some(legLive)) return "live"; if (t.legs.some(function (l) { return l.result && l.result !== "open"; })) return "wait"; return "soon"; };
+      var ORD = { live: 0, wait: 1, soon: 2, won: 3, lost: 4, void: 5 };
+      TD.sort(function (a, b) { var x = ORD[st(a)] - ORD[st(b)]; if (x) return x; return st(a) === "won" || st(a) === "lost" || st(a) === "void" ? new Date(b.lastStart) - new Date(a.lastStart) : new Date(nextLegStart(a)) - new Date(nextLegStart(b)); });
+      var cnt = { live: 0, wait: 0, soon: 0, won: 0, lost: 0, void: 0 }; TD.forEach(function (t) { cnt[st(t)]++; });
+      var nextLeg = null; D.forEach(function (t) { if (t.result !== "open") return; t.legs.forEach(function (l) { if ((!l.result || l.result === "open") && new Date(l.start) > now && (!nextLeg || new Date(l.start) < new Date(nextLeg.l.start))) nextLeg = { l: l, t: t }; }); });
+      var bar = function () { var tot = TD.length || 1, seg = function (k, lab) { return cnt[k] ? '<i class="dx-seg ' + k + '" style="flex:' + cnt[k] + '" title="' + cnt[k] + " " + lab + '"></i>' : ""; };
+        return '<div class="dx-bar" aria-hidden="true">' + seg("won", "won") + seg("lost", "lost") + seg("void", "void") + seg("live", "in play") + seg("wait", "waiting on leg 2") + seg("soon", "to come") + "</div>"; };
+      var key = function (k, lab) { return cnt[k] ? '<li class="' + k + '"><i></i><b>' + cnt[k] + "</b> " + lab + "</li>" : ""; };
+      $("#dx-hero").innerHTML = '<div class="dx-hero-in"><div class="dx-hl"><h1>Doubles Meister</h1>' +
+        '<p class="dx-sub">Doubles built from legs that each beat the fair price, each confirmed by a second bookmaker or the exchange and passing its own sporting case, so the combined price carries an edge too. Both legs must win.</p>' /* wording from meisters.html and the existing 'How a double works' line */ +
+        '<div class="dx-figs">' + fig(pts(m.profit), "points", m.profit >= 0 ? "g" : "r") + fig(pct(m.roi, true), "return on stakes") + fig(cn(nSet), "settled doubles, voids not counted") + fig(cn(m.won), "doubles landed") + "</div>" +
+        '<p class="dx-free">Pro tips are free until 1 January 2027.</p></div>' +
+        '<aside class="dx-today-sum" aria-label="Today\u2019s doubles at a glance"><p class="dx-k">Today\u2019s doubles</p>' +
+        (TD.length ? '<p class="dx-big"><b>' + TD.length + "</b> " + (TD.length === 1 ? "double" : "doubles") + " on the card</p>" + bar() + '<ul class="dx-key">' + key("won", "won") + key("lost", "lost") + key("void", "void") + key("live", "in play") + key("wait", "first leg landed, second to come") + key("soon", "to come") + "</ul>" +
+          (nextLeg ? '<p class="dx-next">Next leg <b>' + ukDayShort(nextLeg.l.start) + " " + uk(nextLeg.l.start) + " UK</b> \u00b7 " + (locked(nextLeg.t) ? "Pro double" : esc(nextLeg.l.sel)) + "</p>" : "") +
+          '<a class="dx-go" href="#dx-today">See today\u2019s doubles \u2193</a>'
+          : '<p class="dx-none">No doubles on today\u2019s card yet. New ones are added at the next pass.</p>') + "</aside></div>";
+      /* leg helpers */
+      var legSport = function (l) { var s = l.sport; if (s) return s === "American football" ? "NFL" : s === "Esports" ? "eSports" : s; var c = l.comp || "";
+        return /basket|nba|euroleague|eurocup|\bacb\b|\bbbl\b|\btbl\b|b league|\bnbl\b|\bcba\b|\blnb\b|aba league|vtb|liga endesa/i.test(c) ? "Basketball" : /\batp\b|\bwta\b|\bitf\b|challenger|utr/i.test(c) ? "Tennis" : /\bnfl\b/i.test(c) ? "NFL" : /cs2|counter-strike|dota|league of legends|valorant|esports/i.test(c) ? "eSports" : "Football"; };
+      var score = function (l) { var s = String(l.score || ""); if (/postpon/i.test(s)) return "Postponed"; var mm = s.match(/(\d+)\s*-\s*(\d+)(\s*sets)?/i); return mm ? mm[1] + "\u2013" + mm[2] + (mm[3] ? " sets" : "") : ""; };
+      var legState = function (l) { var r = l.result || "open"; if (/won/.test(r)) return "w"; if (/lost/.test(r)) return "l"; if (r === "void") return "v"; return new Date(l.start) <= now ? "live" : "soon"; };
+      var MARK = { w: "\u2713", l: "\u2717", v: "\u2013", live: "", soon: "" };
+      var legWord = function (l, dead) { var s = legState(l), sc = score(l), r = l.result || "";
+        if (s === "w") return (r === "half-won" ? "Half won" : "Landed") + (sc ? " \u00b7 " + sc : "");
+        if (s === "l") return (r === "half-lost" ? "Half lost" : "Lost") + (sc ? " \u00b7 " + sc : "");
+        if (s === "v") return "Void" + (sc && sc !== "Postponed" ? " \u00b7 " + sc : sc ? " \u00b7 Postponed" : "");
+        if (s === "live" && window.BMLive) return BMLive.slot(l._k, "full", false, now - new Date(l.start) > 150 * 60000 ? "Awaiting result" : "In play" + (sc ? " \u00b7 " + sc : " since " + uk(l.start))); /* livescores_2312 (approved 23 Dec): live score, clock, Winning/Level/Losing; old words until live.json has the leg */
+        if (s === "live") return now - new Date(l.start) > 150 * 60000 ? "Awaiting result" : "In play" + (sc ? " \u00b7 " + sc : " since " + uk(l.start));
+        if (dead) return "Not needed";
+        return ukDayShort(l.start) + " " + uk(l.start) + " UK"; };
+      var legHTML = function (l, i, lock, dead) { var s = legState(l); dead = dead && (s === "live" || s === "soon");
+        return '<li class="dx-leg ' + s + (dead ? " dead" : "") + '"><span class="dx-node" aria-hidden="true">' + MARK[s] + '</span><div class="dx-lb"><p class="dx-ls">' + (lock ? "Leg " + (i + 1) + " \u00b7 Pro double" : esc(l.sel)) + (lock ? "" : ' <span class="dx-lp">@ ' + fmtOdds(l.price) + "</span>") + "</p>" +
+          '<p class="dx-le"><span class="dx-sp">' + esc(legSport(l)) + "</span>" + (lock ? "" : esc(l.event)) + (l.comp && !lock ? " \u00b7 " + esc(l.comp) : "") + "</p></div>" +
+          '<p class="dx-lw">' + legWord(l, dead) + "</p></li>"; };
+      var STW = { live: ["In play", "live"], wait: ["Leg 1 landed", "wait"], soon: ["To come", "soon"], won: ["Won", "won"], lost: ["Lost", "lost"], void: ["Void", "void"] };
+      /* today's doubles */
+      var card = function (t) { var s = st(t), lock = locked(t), pl = profit(t), L = t.legs.slice().sort(function (a, b) { return new Date(a.start) - new Date(b.start); });
+        var foot = s === "won" || s === "lost" || s === "void" ? '<b class="pts ' + cls(pl) + '">' + sgn(pl) + " pts</b>" : "<span>" + t.stake + " pt stake \u00b7 wins <b>" + sgn(t.stake * (t.price - 1)) + " pts</b> if both legs land</span>";
+        return '<article class="dx-card s-' + s + '" id="' + esc(t.id) + '"><header class="dx-ch"><span class="dx-tier ' + (t.tier === "pro" ? "pro" : "free") + '">Doubles ' + (t.tier === "pro" ? "Pro" : "Free") + '</span><b class="dx-px">Double @ ' + fmtOdds(t.price) + '</b><span class="dx-st ' + STW[s][1] + '">' + (s === "live" ? '<span class="live-dot" aria-hidden="true"></span>' : "") + STW[s][0] + "</span></header>" +
+          '<ol class="dx-legs">' + L.map(function (l, i) { return legHTML(l, i, lock, s === "lost"); }).join("") + "</ol>" + '<footer class="dx-cf">' + foot + "</footer></article>"; };
+      $("#dx-today").innerHTML = '<div class="sec-head"><div><h2 class="sec-title" id="h-dx-today">Today\u2019s doubles</h2><p class="dx-shead">In play first, then waiting on a second leg, then to come; today\u2019s settled doubles last. Times are UK.</p></div><a class="more" href="/tips">All of today\u2019s tips</a></div>' +
+        (TD.length ? '<div class="dx-grid">' + TD.map(card).join("") + "</div>" : '<div class="dx-empty"><b>No doubles on today\u2019s card yet.</b> New ones are added at the next pass.</div>');
+      /* doubles landed */
+      var W = S.filter(function (t) { return t.result === "won"; }).sort(function (a, b) { return new Date(b.lastStart) - new Date(a.lastStart); }).slice(0, 12);
+      $("#dx-landed").innerHTML = W.length ? '<div class="sec-head"><div><h2 class="sec-title" id="h-dx-landed">Doubles landed</h2><p class="dx-shead">The latest winning doubles, both legs shown. Losers are in the full results below.</p></div></div>' +
+        '<div class="dx-strip" tabindex="0" aria-label="Recent winning doubles, scroll sideways for more">' + W.map(function (t) { var L = t.legs.slice().sort(function (a, b) { return new Date(a.start) - new Date(b.start); });
+          return '<article class="dx-stub"><p class="dx-sd">' + esc(dayLabel(dayKey(t.lastStart)).replace(/^(Today|Yesterday) \u00b7 /, "$1, ")) + '</p><p class="dx-sw"><b>' + sgn(profit(t)) + ' pts</b><span>Double @ ' + fmtOdds(t.price) + "</span></p>" +
+            '<ol class="dx-sl">' + L.map(function (l) { return '<li><span aria-hidden="true">\u2713</span><div><b>' + esc(l.sel) + ' <i>@ ' + fmtOdds(l.price) + '</i></b><small>' + esc(l.event) + (score(l) ? " \u00b7 " + score(l) : "") + "</small></div></li>"; }).join("") + "</ol></article>"; }).join("") + "</div>" : "";
+      /* running total chart */
+      $("#dx-chart-h").innerHTML = '<div class="sec-head"><div><h2 class="sec-title" id="h-dx-chart">Running total</h2><p class="dx-shead">Points after each settled double at the advised stake, with Pro (3.50 and up) and Free (under 3.50) on their own lines.</p></div><a class="more" href="/meisters#combo">Doubles Meister on the Meisters page</a></div>';
+      multiChart($("#dx-chart"), [{ name: "Doubles Meister", color: MCOLOR.combo, test: function () { return true; } }, { name: "Doubles Pro", color: MPF.combo[0], dash: "6 4", faint: true, test: function (t) { return t.tier === "pro"; } }, { name: "Doubles Free", color: MPF.combo[1], dash: "2 4", faint: true, test: function (t) { return t.tier !== "pro"; } }], D);
+      /* full results */
+      var F = { r: "all", n: 25 };
+      var drawRes = function () {
+        var L = S.filter(function (t) { return F.r === "all" || (F.r === "won" ? /won/.test(t.result) : F.r === "lost" ? /lost/.test(t.result) : F.r === "pro" ? t.tier === "pro" : t.tier !== "pro"); }).sort(function (a, b) { return new Date(b.lastStart) - new Date(a.lastStart); });
+        var shown = L.slice(0, F.n), days = [], byDay = {};
+        shown.forEach(function (t) { var k = dayKey(tDay(t)); if (!byDay[k]) { byDay[k] = []; days.push(k); } byDay[k].push(t); });
+        var dayAll = function (k) { return L.filter(function (t) { return dayKey(tDay(t)) === k; }); };
+        var row = function (t) { var pl = profit(t), c = /won/.test(t.result) ? "w" : /lost/.test(t.result) ? "l" : "v", Lg = t.legs.slice().sort(function (a, b) { return new Date(a.start) - new Date(b.start); });
+          return '<li class="dx-r ' + c + '"><details><summary><span class="dx-pill ' + c + '">' + (c === "w" ? "WON" : c === "l" ? "LOST" : "VOID") + '</span><span class="dx-rm"><b>Double @ ' + fmtOdds(t.price) + ' <i class="dx-tt ' + (t.tier === "pro" ? "pro" : "free") + '">' + (t.tier === "pro" ? "Pro" : "Free") + "</i></b>" +
+            '<span class="dx-rl">' + Lg.map(function (l) { var s = legState(l); return '<span class="' + s + '"><i aria-hidden="true">' + (MARK[s] || "\u00b7") + "</i>" + esc(l.sel) + "</span>"; }).join("") + '</span></span><b class="dx-rp pts ' + cls(pl) + '">' + sgn(pl) + '</b></summary>' +
+            '<ol class="dx-legs dx-legs-x">' + Lg.map(function (l, i) { return legHTML(l, i, false, c === "l"); }).join("") + "</ol>" +
+            '<p class="dx-how">Both legs must win (' + fmtOdds(Lg[0].price) + " \u00d7 " + fmtOdds(Lg[1].price) + " = " + fmtOdds(t.price) + "). One loser and it loses; a void leg leaves the other as a single; quarter-line legs settle by halves, as bookmakers do.</p></details></li>"; };
+        $("#dx-res-list").innerHTML = (L.length ? days.map(function (k) { var A = dayAll(k), p = 0, w = 0, lo = 0; A.forEach(function (t) { p += profit(t); if (/won/.test(t.result)) w++; else if (/lost/.test(t.result)) lo++; });
+            return '<section class="dx-day"><h3><span>' + esc(dayLabel(k)) + '</span><small>' + A.length + (A.length === 1 ? " double" : " doubles") + " \u00b7 " + w + "\u2013" + lo + '</small><b class="pts ' + cls(p) + '">' + sgn(p) + ' pts</b></h3><ul class="dx-rows">' + byDay[k].map(row).join("") + "</ul></section>"; }).join("") : '<p class="dx-empty">No settled doubles in this view.</p>') +
+          (L.length > F.n ? '<button type="button" class="dx-more">Show 25 more (' + cn(L.length - F.n) + " hidden)</button>" : "");
+        var mb = $(".dx-more", $("#dx-res-list")); if (mb) mb.addEventListener("click", function () { F.n += 25; drawRes(); });
+      };
+      var won = S.filter(function (t) { return /won/.test(t.result); }).length, lost = S.filter(function (t) { return /lost/.test(t.result); }).length;
+      $("#dx-res-h").innerHTML = '<div class="sec-head"><div><h2 class="sec-title" id="h-dx-res">Every double, every result</h2><p class="dx-shead">' + cn(nSet) + " settled \u00b7 " + cn(won) + " won \u00b7 " + cn(lost) + " lost \u00b7 " + pts(m.profit) + " pts. Newest first, grouped by the UK day of the last leg. Tap a double to see both legs.</p></div></div>";
+      var drawTabs = function () { tabBar($("#dx-res-tabs"), "Show", [["all", "All", null, S.length], ["won", "Won", null, won], ["lost", "Lost", null, lost], ["pro", "Doubles Pro", MPF.combo[0], S.filter(function (t) { return t.tier === "pro"; }).length], ["free", "Doubles Free", MPF.combo[1], S.filter(function (t) { return t.tier !== "pro"; }).length]], F.r, function (r) { F.r = r; F.n = 25; drawTabs(); drawRes(); }); };
+      drawTabs(); drawRes();
+    },
+    /* ===== end DRAFT doubles page ===== */
     news: function () {
       /* Owner 12 Nov 15:21: News page in the card style, with category tabs */
       var all = BM.NEWS.slice().sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; }), cur = (location.hash || "").slice(1) || "all";
@@ -2321,7 +2628,315 @@
     review: function () { RENDER.article(); }
   };
 
-  function refresh() { syncControls(); (RENDER[page] || function () { })(); }
+  /* ===== SHARED CHANGE (doubles_2312, approved 23 Dec 17:01, applied): homepage teaser card for today's doubles, in the existing empty #combo-home slot.
+     Same list and maths as the Doubles page. Remove this block to drop the teaser; nothing else depends on it. ===== */
+  function dblTeaser(el) {
+    if (!el) return;
+    var D = p2().filter(function (t) { return t.meister === "combo" && t.combo && t.legs && t.legs.length === 2; }), today = dayKey(new Date().toISOString()), now = Date.now();
+    var S = D.filter(function (t) { return t.result !== "open"; }), m = measures(S);
+    var TD = D.filter(function (t) { return t.result === "open" || t.legs.some(function (l) { return dayKey(l.start) === today; }); });
+    var st = function (t) { if (t.result !== "open") return /won/.test(t.result) ? "won" : t.result === "void" ? "void" : "lost"; if (t.legs.some(legLive)) return "live"; if (t.legs.some(function (l) { return l.result && l.result !== "open"; })) return "wait"; return "soon"; };
+    var ORD = { live: 0, wait: 1, soon: 2, won: 3, lost: 4, void: 5 };
+    TD.sort(function (a, b) { return ORD[st(a)] - ORD[st(b)] || new Date(nextLegStart(a)) - new Date(nextLegStart(b)); });
+    var cnt = { live: 0, wait: 0, soon: 0, won: 0, lost: 0, void: 0 }; TD.forEach(function (t) { cnt[st(t)]++; });
+    var node = function (l) { var r = l.result || "open"; return /won/.test(r) ? '<i class="dt-n w">\u2713</i>' : /lost/.test(r) ? '<i class="dt-n l">\u2717</i>' : r === "void" ? '<i class="dt-n v">\u2013</i>' : new Date(l.start) <= now ? '<i class="dt-n live"></i>' : '<i class="dt-n soon"></i>'; };
+    var W = { live: "In play", wait: "Leg 1 landed", soon: "To come", won: "Won", lost: "Lost", void: "Void" };
+    var row = function (t) { var s = st(t), lock = locked(t), L = t.legs.slice().sort(function (a, b) { return new Date(a.start) - new Date(b.start); });
+      return '<li class="dt-row s-' + s + '"><span class="dt-legs">' + L.map(function (l) { return '<span class="dt-leg">' + node(l) + (lock ? "Pro double" : esc(l.sel)) + "</span>"; }).join("") + '</span><span class="dt-r"><b>@ ' + fmtOdds(t.price) + '</b><small>' + (s === "soon" ? fmtTime(nextLegStart(t)).eat + " UK" : W[s]) + "</small></span></li>"; };
+    var parts = [["live", "in play"], ["wait", "waiting on leg 2"], ["soon", "to come"], ["won", "won"], ["lost", "lost"]].filter(function (p) { return cnt[p[0]]; }).map(function (p) { return cnt[p[0]] + " " + p[1]; });
+    el.innerHTML = '<section class="dt-card" aria-labelledby="h-dt"><div class="dt-hd"><div><h2 class="sec-title" id="h-dt">Today\u2019s doubles</h2><p class="dt-sub">' + (TD.length ? TD.length + " on the card \u00b7 " + parts.join(" \u00b7 ") : "None on today\u2019s card yet. New ones are added at the next pass.") + '</p></div>' +
+      '<p class="dt-rec"><b class="pts ' + cls(m.profit) + '">' + pts(m.profit) + ' pts</b><span>Doubles Meister \u00b7 ' + cn(m.won) + " doubles landed</span></p></div>" +
+      (TD.length ? '<ul class="dt-list">' + TD.slice(0, 4).map(row).join("") + "</ul>" : "") +
+      '<a class="more dt-all" href="/combo">' + (TD.length > 4 ? "All " + TD.length + " of today\u2019s doubles" : "The Doubles page") + " \u2192</a></section>";
+  }
+  var _homeR = RENDER.home; RENDER.home = function () { _homeR.apply(this, arguments); dblTeaser($("#combo-home")); };
+  /* ===== end SHARED CHANGE homepage teaser ===== */
+  function refresh() { syncControls(); (RENDER[page] || function () { })(); navCounts(); }
+  /* ===== 23 Dec (draft) HOW WE PICK page (how-we-pick.html, data-page="howwepick"): fills the worked example from data.js with the
+     site's own helpers (edgeOf, profit, pct, pts, fmtTime, stats, cn). Nothing is calculated differently from the rest of the site.
+     The example is one real settled Number Cruncher tip; if it is not in the data the example stays hidden (no made-up figures). ===== */
+  var HWP_ID = "BM-20261222-016";
+  RENDER.howwepick = function () {
+    var t = TIPS.filter(function (x) { return x.id === HWP_ID && x.result !== "open" && x.prob && x.price; })[0];
+    if (!t) return;
+    var d2 = function (x) { return (+x).toFixed(2); };
+    var ukw = function (iso) { var f = fmtTime(iso); return f.day + ", " + f.eat + " UK"; };
+    var pl = profit(t), won = /won|placed/.test(t.result), lost = /lost/.test(t.result);
+    var score = String(t.settledNote || "").split(/\s*Sources?:/)[0].replace(/\s*\((FT|AET|AP)\)/, "");
+    var all = stats(p2().filter(function (x) { return x.result !== "open"; }));
+    var V = {
+      sport: t.sport, sel: t.selection, price: d2(t.price), event: t.event, comp: t.comp,
+      meister: (t.meister === "cruncher" ? "Number Cruncher" : "Doubles Meister") + (t.tier === "pro" ? " · Pro" : " · Free"),
+      implied: pct(1 / t.price), chance: pct(t.prob), fair: d2(1 / t.prob), edge: pct(edgeOf(t), true),
+      also: t.alsoAt && t.alsoAt.price ? d2(t.alsoAt.price) : "", take: t.minPrice ? d2(t.minPrice) : d2(1 / t.prob),
+      "case": t.case === "yes" ? "Checks back the bet" : "Nothing found against it",
+      caseNote: (t.alsoAt ? "Price confirmed by a second bookmaker" : "Price confirmed") + (t.id === HWP_ID ? ". No injury or line-up news for either side; a regular-season game with both teams competing." : "."),
+      pub: ukw(t.published), start: ukw(t.start), stake: t.stake + (t.stake === 1 ? " point" : " points"),
+      pill: won ? "Won" : lost ? "Lost" : resTxt(t), pl: pts(pl), score: score, settled: ukw(t.settledAt),
+      honest: all.settled ? "This one won. Of " + cn(all.settled) + " settled tips from our Active Meisters, " + cn(all.lost) + " lost, and every one of them is on the record." : ""
+    };
+    $$("#hwp-ex [data-x], .hwp-step [data-x]").forEach(function (el) { var k = el.getAttribute("data-x"); if (V[k] != null) el.textContent = V[k]; });
+    $$("[data-x-row]").forEach(function (el) { if (!V[el.getAttribute("data-x-row")]) el.hidden = true; });
+    var pill = $('.hwp-pill'); if (pill) pill.className = "hwp-pill " + (won ? "w" : lost ? "l" : "v");
+    var plb = $('.hwp-res [data-x="pl"]'); if (plb) plb.className = cls(pl);
+    var h = $('[data-x="honest"]'); if (h && won && V.honest) h.hidden = false;
+    $$("#hwp-ex, .hwp-slip").forEach(function (el) { el.hidden = false; });
+  };
+  /* ===== end HOW WE PICK ===== */
+  /* ===== 23 Dec (draft, tippages_2312): TIP PAGES + SEARCH. One page per tip (/tip/<id>, generated static pages with their own share tags)
+     and a tip search (/search, or BM.mountSearch(el) inside any page). Display only: every figure comes from the functions above
+     (profit, stats, edgeOf, locked, fmtOdds, fmtTime), so nothing here can disagree with the rest of the site. ===== */
+  function tipURL(t) { return "/tip/" + encodeURIComponent(t.id); }
+  function tipById(id) { var L = p2(); for (var i = 0; i < L.length; i++) if (String(L[i].id) === String(id)) return L[i]; return null; }
+  /* No bookmaker or data-feed names on the public pages: a shared list, plus every bookmaker named in the data itself */
+  var TP_BOOKS = (function () {
+    var s = { "Pinnacle": 1, "Betfair": 1, "Smarkets": 1, "the exchange": 1, "Bet365": 1, "William Hill": 1, "Ladbrokes": 1, "Coral": 1, "Paddy Power": 1, "Sky Bet": 1, "Betway": 1, "Unibet": 1, "BetVictor": 1, "Boyle Sports": 1, "BoyleSports": 1, "888Sport": 1, "Betfred": 1, "BWin": 1, "10Bet": 1, "Kwiff": 1, "Midnite": 1, "Star Sports": 1, "Spreadex": 1, "LiveScore Bet": 1, "Virgin Bet": 1, "Betano": 1, "Fitzdares": 1, "Oddschecker": 1 };
+    (BM.ALL_POSTED ? BM.ALL_POSTED.tips : []).forEach(function (t) { if (t.bookie) s[t.bookie] = 1; if (t.alsoAt && t.alsoAt.book) s[t.alsoAt.book] = 1; });
+    ((BM.ALL_POSTED && BM.ALL_POSTED.multis) || []).forEach(function (a) { (a.legs || []).forEach(function (l) { if (l.book) s[l.book] = 1; if (l.secondBook) s[l.secondBook] = 1; }); });
+    return Object.keys(s).filter(function (k) { return k && k.length > 2; }).sort(function (a, b) { return b.length - a.length; });
+  })();
+  function tpScrub(x) {
+    x = String(x || "");
+    TP_BOOKS.forEach(function (b) { x = x.split(b).join(b === "Pinnacle" ? "the sharp market" : "a bookmaker"); });
+    return x.replace(/\bBB-NEWS:?\s*/g, "").replace(/\(quick check\)\s*/gi, "").replace(/web search\s*\d{1,2}:\d{2}\s*(UK|EAT)\s*/gi, "").replace(/not published yet on Flashscore;?\s*/gi, "")
+      .replace(/odds-api\.io|OddsMatrix|the odds feed/gi, "a second odds feed").replace(/\s{2,}/g, " ").trim();
+  }
+  function tpCap(s) { s = String(s || "").trim().replace(/[;,.\s]+$/, ""); return s ? s.charAt(0).toUpperCase() + s.slice(1) + "." : ""; }
+  /* The written case: sporting checks and the plain 'why the price' words from the tip's own note; numbers come from the tip fields */
+  function tpWhy(t) {
+    var n = String(t.note || ""), out = { checks: [], form: "", why: [], rules: [] };
+    var ck = /Checked:\s*([\s\S]*?)(?:\s*Why the price:|$)/.exec(n);
+    if (ck) out.checks = ck[1].split(/;\s*/).map(function (s) { s = tpScrub(s); var lp = /^\(([^)]+)\):\s*(.+)$/.exec(s); if (lp) s = lp[2].replace(/[.\s]+$/, "") + " (" + lp[1] + ")"; return tpCap(s); }).filter(function (s) { return s.length > 3; });
+    var fm = /Form:\s*([^\n]*?)(?:\.\s|$)/.exec(n); if (fm && !ck) out.form = tpCap(tpScrub(fm[1]));
+    var wy = /Why the price:\s*([\s\S]*)$/.exec(n);
+    if (wy) out.why = wy[1].split(/;\s*/).filter(function (s) { return !/fair|2nd|looks|edge|exchange|\bv\b|\d\.\d{2,3}\b/i.test(s); }).map(function (s) { return tpCap(tpScrub(s)); }).filter(function (s) { return s.length > 3; });
+    (n.match(/(Quarter line:[^.]*\.|Whole line:[^.]*\.|90 minutes only\.|Overtime counts\.|Extra time counts\.)/g) || []).forEach(function (s) { if (out.rules.indexOf(s) < 0) out.rules.push(s); });
+    return out;
+  }
+  /* 'Score (FT), note. Sources: A (id) + B (id)' -> the words and a clean list of where the result was checked */
+  function tpSettle(s) {
+    s = String(s || ""); if (!s) return null;
+    var src = [], m = /\(?\s*Sources?:\s*(.*)$/i.exec(s);
+    if (m) { var ss = m[1].replace(/[.\s]+$/, ""); if ((ss.match(/\)/g) || []).length > (ss.match(/\(/g) || []).length) ss = ss.replace(/\)\s*$/, ""); src = ss.split(/\s*(?:\+|,|;| and )\s*/); s = s.slice(0, m.index); }
+    else { var p = /\(([A-Za-z][\w .-]*(?:\s*\+\s*[A-Za-z][\w .-]*)+)\)\s*$/.exec(s); if (p) { src = p[1].split(/\s*\+\s*/); s = s.slice(0, p.index); } }
+    src = src.map(function (x) { return x.replace(/\(.*?\)/g, "").replace(/\bid\s+\w+/i, "").replace(/auto-settled/i, "").trim(); }).filter(Boolean)
+      .map(function (x) { return /odds-api|sharp market|oddsmatrix/i.test(x) ? "second results feed" : x; });
+    s = s.replace(/\((?:Flashscore )?id \w+\)\s*/gi, "").replace(/\s*\(\s*\)\s*/g, " ").replace(/[\s,;]+$/, "").trim();
+    return { text: tpScrub(s), src: src.filter(function (x, i) { return src.indexOf(x) === i; }) };
+  }
+  function tpDate(iso, long) { var f = fmtTime(iso); return f.day + " · " + f.eat + " UK" + (f.uk ? ' <small class="tp-alt">(' + f.uk + " " + ALT_LBL + ")</small>" : ""); }
+  function tpResWord(t) { return t.result === "open" ? (new Date(t.start) <= Date.now() ? "In play" : "Open") : resTxt(t); }
+  /* The price line: our fair price, the closing price and the price we published, on one scale. Bigger number = better for the bettor. */
+  function tpPriceLine(t, lock) {
+    if (lock || !t.prob) return "";
+    var fair = 1 / t.prob, pub = t.price, close = typeof t.close === "number" && t.close > 1 ? t.close : null;
+    var vals = [fair, pub].concat(close ? [close] : []), lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals), pad = Math.max((hi - lo) * 0.35, pub * 0.02);
+    lo -= pad; hi += pad; var X = function (v) { return ((v - lo) / (hi - lo) * 100).toFixed(2); };
+    var mk = function (v, cl, lab, val, up) { return '<span class="tp-mk ' + cl + (up ? " up" : "") + '" style="left:' + X(v) + '%"><i></i><b>' + val + "</b><small>" + lab + "</small></span>"; };
+    var e = edgeOf(t), beat = close ? close < pub : null;
+    var l = Math.min(X(fair), X(pub)), w = Math.abs(X(pub) - X(fair));
+    return '<div class="tp-pl' + (close && Math.abs(close - fair) >= 0.005 ? " has-up" : "") + '" role="img" aria-label="Fair price ' + fair.toFixed(2) + ", published " + pub.toFixed(2) + (close ? ", closing " + close.toFixed(2) : "") + '">' +
+      '<div class="tp-pl-track"><span class="tp-pl-edge ' + cls(e) + '" style="left:' + l + "%;width:" + w + '%"></span>' +
+      (close && Math.abs(close - fair) < 0.005 ? mk(fair, "fair close", "Fair and closing price", fair.toFixed(2), false) : mk(fair, "fair", "Our fair price", fair.toFixed(2), false) + (close ? mk(close, "close", "Closing price", close.toFixed(2), true) : "")) + mk(pub, "pub", "We published", pub.toFixed(2), false) + "</div>" +
+      '<p class="tp-pl-cap">Edge <b class="' + cls(e) + '">' + pct(e, true) + "</b> at publication" + (close ? " · " + (beat ? '<b class="pos">beat the closing price</b>' : '<b class="neg">did not beat the closing price</b>') : t.result === "open" ? " · closing price recorded at the start" : "") + "</p></div>";
+  }
+  function tpFacts(t, lock) {
+    var f = function (k, v, c) { return v == null || v === "" ? "" : "<div><dt>" + k + '</dt><dd' + (c ? ' class="' + c + '"' : "") + ">" + v + "</dd></div>"; };
+    var e = edgeOf(t), close = typeof t.close === "number" && t.close > 1 ? t.close : null, m = meisterById(t.meister);
+    return '<dl class="tp-facts">' +
+      f("Meister", '<a href="/meisters#' + esc(m.id) + '">' + esc(m.name) + "</a>") + f("Tier", esc(tierWord(t))) +
+      f("Sport", esc(t.sport === "Esports" ? "eSports" : t.sport)) + (t.combo ? "" : f("League", esc(t.comp || ""))) + f("Market", lock ? "" : esc(t.market || "")) +
+      f(t.combo ? "First leg" : oop(t) ? "Not before" : "Kick-off", tpDate(t.start)) + f("Stake", stakeTxt(t.stake)) +
+      f("Price we published", lock ? "Shown to subscribers" : fmtOdds(t.price)) + (t.result === "open" && t.minPrice && !lock ? f("Take", fmtOdds(t.minPrice) + " or bigger") : "") +
+      f("Our chance", lock || !t.prob ? "" : pct(t.prob)) + f("Our fair price", lock || !t.prob ? "" : (1 / t.prob).toFixed(2)) + f("Edge", lock || e == null ? "" : pct(e, true), cls(e)) +
+      f("Closing price", close ? close.toFixed(2) + (t.combo ? ' <small class="tp-alt">(both legs)</small>' : "") : t.result === "open" ? "Recorded at the start" : "Not recorded") +
+      (close ? f("Beat the close", close < t.price ? "Yes, by " + pct(t.price / close - 1) : "No", close < t.price ? "pos" : "neg") : "") +
+      f("Published", t.published ? tpDate(t.published) + '<small class="tp-sub">' + leadTxt(leadH(t)) + " before the start</small>" : "") +
+      (t.result !== "open" ? f("Result", '<span class="res ' + t.result + '"' + resTitle(t) + ">" + resTxt(t) + "</span>") + f("Profit / loss", pts(profit(t)) + " pts", cls(profit(t))) : "") +
+      "</dl>";
+  }
+  function tpSources(r) { return r && r.src.length ? '<p class="tp-src">Result checked against: ' + r.src.map(esc).join(" + ") + "</p>" : ""; }
+  function tpLegs(t, lock) {
+    return '<ol class="tp-legs">' + t.legs.map(function (l, i) {
+      var r = l.result && l.result !== "open" ? l.result : "", mark = r === "won" || r === "half-won" ? "\u2713" : r === "lost" || r === "half-lost" ? "\u2717" : r === "void" ? "\u2013" : "";
+      var e = l.chance ? l.chance * l.price - 1 : null, cc = typeof l.closeChance === "number" && l.closeChance > 0 ? 1 / l.closeChance : null, st = tpSettle(l.score || l.settledNote);
+      var single = p2().filter(function (s) { return !s.combo && s.event === l.event && s.selection === l.sel; })[0];
+      var stTxt = r ? '<span class="res ' + r + '">' + (r === "half-won" ? "\u00bd won" : r === "half-lost" ? "\u00bd lost" : r) + "</span>" : legLive(l) ? '<span class="res open">In play</span>' : '<span class="res open">To play</span>';
+      return '<li class="tp-leg' + (r ? " r-" + r : "") + '"><div class="tp-leg-hd"><span class="tp-leg-n">Leg ' + (i + 1) + (mark ? ' <b aria-hidden="true">' + mark + "</b>" : "") + "</span>" + stTxt + "</div>" +
+        '<h3 class="tp-leg-sel">' + (lock ? "Pro leg · subscribers only" : esc(l.sel) + ' <b class="tp-gold">@ ' + fmtOdds(l.price) + "</b>") + "</h3>" +
+        '<p class="tp-leg-ev">' + esc(l.event) + '</p><p class="tp-leg-meta">' + esc(l.sport || "Football") + (l.comp ? " · " + esc(l.comp) : "") + " · " + tpDate(l.start) + "</p>" +
+        (lock ? "" : '<dl class="tp-mini">' + (l.chance ? "<div><dt>Our chance</dt><dd>" + pct(l.chance) + "</dd></div><div><dt>Fair price</dt><dd>" + (1 / l.chance).toFixed(2) + "</dd></div>" : "") +
+          (e != null ? '<div><dt>Edge</dt><dd class="' + cls(e) + '">' + pct(e, true) + "</dd></div>" : "") +
+          (cc ? '<div><dt>Closing price</dt><dd>' + cc.toFixed(2) + ' <small class="' + (cc < l.price ? "pos" : "neg") + '">' + (cc < l.price ? "beat" : "not beaten") + "</small></dd></div>" : "") + "</dl>") +
+        (st ? '<p class="tp-leg-score">' + esc(st.text) + "</p>" + tpSources(st) : "") +
+        (single && !lock ? '<p class="tp-leg-also">Also a single: <a href="' + tipURL(single) + '">see its full case</a></p>' : "") + "</li>";
+    }).join("") + "</ol>";
+  }
+  function tpShare(t, lock) {
+    var url = (SITE.url || location.origin) + tipURL(t), txt;
+    if (lock) txt = "New BetMeisters Pro tip: " + t.event;
+    else if (t.result === "open") txt = "BetMeisters tip: " + (t.combo ? "Double @ " + fmtOdds(t.price) + " (" + t.legs.map(function (l) { return l.sel; }).join(" + ") + ")" : t.selection + " @ " + fmtOdds(t.price) + " (" + t.event + ")");
+    else txt = resTxt(t).toUpperCase() + " " + pts(profit(t)) + " pts: " + (t.combo ? "Double @ " + fmtOdds(t.price) + " (" + t.legs.map(function (l) { return l.sel; }).join(" + ") + ")" : t.selection + " @ " + fmtOdds(t.price) + " (" + t.event + ")") + ". Published " + leadTxt(leadH(t)) + " before the start.";
+    return '<div class="tp-share"><h2 class="tp-h2">Share this tip</h2>' + shareButtons(txt + " " + url) + '<p class="tp-url"><span>' + esc(url.replace(/^https?:\/\//, "")) + "</span></p></div>";
+  }
+  function tipPageHTML(t) {
+    var lock = locked(t), done = t.result !== "open", why = t.combo ? null : tpWhy(t), st = done && !t.combo ? tpSettle(t.settledNote) : null, e = edgeOf(t);
+    var hub = sportHub(t), crumbs = '<nav class="tp-crumbs" aria-label="Breadcrumb"><a href="/results">Results</a><span aria-hidden="true">/</span>' + (hub ? '<a href="' + hub + '">' + esc(t.sport === "Esports" ? "eSports" : t.sport) + "</a>" : "<span>" + esc(t.combo ? "Doubles" : t.sport) + "</span>") + (t.combo ? "" : '<span aria-hidden="true">/</span><a href="/search?q=' + encodeURIComponent(t.comp || "") + '">' + esc(t.comp || "") + "</a>") + "</nav>";
+    var stamp = done ? '<div class="tp-stamp r-' + t.result + '"><span class="res ' + t.result + '"' + resTitle(t) + ">" + resTxt(t) + '</span><b class="' + cls(profit(t)) + '">' + pts(profit(t)) + " pts</b></div>"
+      : '<div class="tp-stamp r-open"><span class="res open">' + tpResWord(t) + '</span><b class="tp-cd" data-countdown="' + esc(t.id) + '">' + countdown(t) + "</b></div>";
+    var title = lock ? "Pro tip · subscribers only" : t.combo ? "Double" : selHTML(t);
+    var hero = '<header class="tp-hero"><div class="tp-in">' + crumbs +
+      '<div class="tp-tags">' + (t.combo ? '<span class="sec-tag">' + esc(t.legs.map(function (l) { var s = l.sport || "Football"; return s === "Esports" ? "eSports" : s === "American football" ? "NFL" : s; }).filter(function (s, i, A) { return A.indexOf(s) === i; }).join(" + ")) + "</span>" : secTag(t)) + tierPill(t) + "</div>" +
+      '<div class="tp-top"><div class="tp-title"><h1>' + title + (lock ? "" : ' <span class="tp-px">@ ' + fmtOdds(t.price) + "</span>") + "</h1>" +
+      '<p class="tp-ev">' + (t.combo ? t.legs.length + " legs · " + t.legs.map(function (l) { return esc(l.sel && !lock ? l.sel : l.event); }).join(" + ") : esc(t.event)) + "</p>" +
+      '<p class="tp-when">' + (t.combo ? "First leg " : oop(t) ? "Not before " : "Kick-off ") + tpDate(t.start) + " · " + esc(meisterById(t.meister).name) + "</p></div>" + stamp + "</div>" +
+      tpPriceLine(t, lock) + "</div></header>";
+    var main = "";
+    if (lock) main += '<section class="tp-card tp-lock">' + ICON.lock + "<div><h2 class=\"tp-h2\">The selection is for subscribers</h2><p>This is a Pro tip from " + esc(meisterById(t.meister).name) + '. <a href="#join" data-join>Subscribe</a> to this Meister or get Full Meister Access to see it. Pro tips are free until 1 January 2027.</p><p>The full tip, the price and the result show here for everyone once it is settled.</p></div></section>';
+    if (done && st) main += '<section class="tp-card tp-res r-' + t.result + '"><h2 class="tp-h2">The result</h2><p class="tp-score">' + esc(st.text) + "</p>" + tpSources(st) + (t.settledAt ? '<p class="tp-sub">Settled ' + tpDate(t.settledAt) + "</p>" : "") + "</section>";
+    if (t.combo) main += '<section class="tp-card"><h2 class="tp-h2">The two legs</h2><p class="tp-lede">' + (lock ? "" : "Both legs must win: " + t.legs.map(function (l) { return fmtOdds(l.price); }).join(" \u00d7 ") + " = " + fmtOdds(t.price) + ". One loser and the double loses; a void leg leaves the other as a single.") + "</p>" + tpLegs(t, lock) + (t.note && !lock ? '<p class="tp-note">' + esc(tpScrub(t.note)) + "</p>" : "") + "</section>";
+    else if (!lock) {
+      var conf = t.oneBook ? "One bookmaker had this price, so the edge was checked again on the live sharp market before it went out." : t.alsoAt && t.alsoAt.price ? "A second bookmaker confirmed it at " + fmtOdds(t.alsoAt.price) + "." : "";
+      var ex = t.exchPrice || (t.exch && t.exch.price) || null;
+      main += '<section class="tp-card tp-why"><h2 class="tp-h2">Why we tipped it</h2>' +
+        (t.prob ? '<p class="tp-lede">We published <b>' + fmtOdds(t.price) + "</b>. The sharp market, with the bookmaker margin taken out, makes this <b>" + pct(t.prob) + "</b>, a fair price of <b>" + (1 / t.prob).toFixed(2) + "</b>. That is an edge of <b class=\"" + cls(e) + '">' + pct(e, true) + "</b>.</p>" : "") +
+        (conf || ex ? '<p>' + conf + (ex ? " Exchange price at the time: " + fmtOdds(ex) + "." : "") + "</p>" : "") +
+        (t.case ? '<h3 class="tp-h3">The sporting case: ' + (t.case === "yes" ? "backs the bet" : t.case === "neutral" ? "nothing found against" : esc(t.case)) + "</h3>" : "") +
+        (why.checks.length ? '<ul class="tp-checks">' + why.checks.map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("") + "</ul>" : why.form ? '<ul class="tp-checks"><li>Form: ' + esc(why.form) + "</li></ul>" : "") +
+        (why.why.length ? '<h3 class="tp-h3">Why the price was there</h3><p>' + why.why.map(esc).join(" ") + "</p>" : "") +
+        (hcpExp(t) ? hcpExp(t).replace('<b class="hx-h">How it settles</b>', '<b class="hx-h">How it settles' + (why.rules.length ? ": " + esc(why.rules.join(" ")) : "") + "</b>") : why.rules.length ? '<h3 class="tp-h3">How it settles</h3><p>' + why.rules.map(esc).join(" ") + "</p>" : "") + "</section>";
+    }
+    var side = '<aside class="tp-side"><section class="tp-card"><h2 class="tp-h2">The tip</h2>' + tpFacts(t, lock) + "</section>" +
+      (t.comp && !t.combo ? '<a class="tp-more" href="/search?q=' + encodeURIComponent(t.comp) + '">Every ' + esc(t.comp) + " tip and its record</a>" : "") +
+      '<a class="tp-more" href="/search">Search every tip</a></aside>';
+    return hero + '<div class="tp-body"><div class="tp-main">' + main + tpShare(t, lock) + '<p class="tp-rg">18+ only. Bet with money you can afford to lose. <a href="https://www.begambleaware.org" target="_blank" rel="noopener">BeGambleAware.org</a></p></div>' + side + "</div>";
+  }
+  RENDER.tip = function () {
+    var el = $("#tip-page"); if (!el) return;
+    var id = document.body.getAttribute("data-tip") || (/[?&]id=([^&]+)/.exec(location.search) || [])[1];
+    var t = id ? tipById(decodeURIComponent(id)) : null;
+    if (!t) { el.innerHTML = '<div class="wrap tp-missing"><h1>Tip not found</h1><p>This tip is not on our Active Meisters record. It may be from a retired Meister (kept in our full record) or the link may be wrong.</p><p><a href="/search">Search every tip</a> or see <a href="/results">all results</a>.</p></div>'; return; }
+    el.innerHTML = tipPageHTML(t);
+  };
+  /* ---------- search ---------- */
+  /* Country words people type (Turkish, Spanish...) also find the names the feeds use (Turkiye, Spain...) */
+  var SX_ALIAS = [["turkish", "turkey", "turkiye"], ["english", "england"], ["spanish", "spain"], ["italian", "italy"], ["german", "germany"], ["french", "france"], ["portuguese", "portugal"], ["dutch", "netherlands", "holland"],
+    ["brazilian", "brazil"], ["argentine", "argentinian", "argentina"], ["mexican", "mexico"], ["japanese", "japan"], ["chinese", "china"], ["greek", "greece"], ["polish", "poland"], ["swedish", "sweden"], ["swiss", "switzerland"],
+    ["czech", "czechia", "czech republic"], ["scottish", "scotland"], ["israeli", "israel"], ["danish", "denmark"], ["belgian", "belgium"], ["norwegian", "norway"], ["uruguayan", "uruguay"], ["australian", "australia"], ["indian", "india"],
+    ["korean", "korea"], ["welsh", "wales"], ["irish", "ireland"], ["croatian", "croatia"], ["serbian", "serbia"], ["romanian", "romania"], ["austrian", "austria"], ["finnish", "finland"], ["american", "usa"], ["egyptian", "egypt"],
+    ["saudi", "saudi arabia"], ["chilean", "chile"], ["colombian", "colombia"], ["lithuanian", "lithuania"], ["slovenian", "slovenia"], ["hungarian", "hungary"], ["bulgarian", "bulgaria"], ["thai", "thailand"], ["indonesian", "indonesia"]];
+  function sxNorm(s) { s = String(s || "").toLowerCase(); if (s.normalize) s = s.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); return s.replace(/\u0131/g, "i"); }
+  function sxTerms(q) {
+    return sxNorm(q).split(/\s+/).filter(Boolean).map(function (w) { var g = SX_ALIAS.filter(function (a) { return a.indexOf(w) >= 0; })[0]; return g || [w]; });
+  }
+  function sxText(t, lock) { return sxNorm([t.event, t.comp, t.sport === "Esports" ? "esports" : t.sport, lock ? "" : t.selection].concat((t.legs || []).map(function (l) { return [l.event, l.comp, l.lg, l.sport || "football", lock ? "" : l.sel].join(" "); })).join(" | ")); }
+  function sxMatch(t, terms) { if (!terms.length) return true; var x = sxText(t, locked(t)); return terms.every(function (g) { return g.some(function (w) { return x.indexOf(w) >= 0; }); }); }
+  function sxLegHit(l, terms) { var x = sxNorm([l.event, l.comp, l.lg, l.sel].join(" ")); return terms.length && terms.every(function (g) { return g.some(function (w) { return x.indexOf(w) >= 0; }); }); }
+  function sxRecord(lab, l, strong) {
+    var s = stats(l);
+    return "<tr" + (strong ? ' class="sx-all"' : "") + "><th scope=\"row\">" + lab + '</th><td class="n">' + cn(s.settled) + '</td><td class="n">' + s.won + "\u2013" + s.lost + '</td><td class="n ' + cls(s.profit) + '">' + pts(s.profit) + '</td><td class="n ' + cls(s.roi) + '">' + pct(s.roi, true) + '</td><td class="n">' + (s.open || "\u2013") + "</td></tr>";
+  }
+  function sxRow(t, terms) {
+    var lock = locked(t), tm = fmtTime(tDay(t)), done = t.result !== "open";
+    var sel = lock ? ICON.lock + " Pro tip" : t.combo ? "Double @ " + fmtOdds(t.price) : selHTML(t) + ' <b class="sx-px">@ ' + fmtOdds(t.price) + "</b>";
+    var sub = t.combo ? t.legs.map(function (l) { var r = l.result && l.result !== "open" ? l.result : ""; return '<span class="sx-leg' + (sxLegHit(l, terms) ? " hit" : "") + '">' + (r ? '<b class="' + (/won/.test(r) ? "pos" : /lost/.test(r) ? "neg" : "") + '">' + (/won/.test(r) ? "\u2713" : /lost/.test(r) ? "\u2717" : "\u2013") + "</b> " : "") + esc(lock ? l.event : l.sel) + " <small>" + esc(l.comp || l.lg || "") + "</small></span>"; }).join("")
+      : '<span class="sx-ev">' + esc(t.event) + " <small>" + esc(t.comp || "") + "</small></span>";
+    return '<li><a class="sx-r" href="' + tipURL(t) + '"><span class="sx-d">' + tm.day + '<small>' + tm.eat + " UK</small></span>" +
+      '<span class="sx-m"><span class="sx-tags"><span class="sx-sport">' + esc(t.combo ? "Double" : t.sport === "Esports" ? "eSports" : t.sport) + "</span>" + tierWord(t) + '</span><span class="sx-sel">' + sel + "</span>" + sub + "</span>" +
+      '<span class="sx-r-r">' + (done ? '<span class="res ' + t.result + '">' + resTxt(t) + '</span><b class="' + cls(profit(t)) + '">' + pts(profit(t)) + "</b>" : '<span class="res open">' + tpResWord(t) + "</span>") + "</span></a></li>";
+  }
+  function mountSearch(el, opt) {
+    if (typeof el === "string") el = $(el); if (!el) return;
+    opt = opt || {};
+    var q0 = (/[?&]q=([^&]*)/.exec(location.search) || [])[1];
+    var S = { q: q0 ? decodeURIComponent(q0.replace(/\+/g, " ")) : (opt.q || ""), sport: "all", m: "all", tier: "all", lim: 40 };
+    var ALL = p2().slice().sort(function (a, b) { return new Date(tDay(b)) - new Date(tDay(a)); });
+    var sports = []; ALL.forEach(function (t) { var s = t.combo ? "Doubles" : t.sport; if (sports.indexOf(s) < 0) sports.push(s); }); sports.sort();
+    var SUG = ["Turkish", "Premier League", "NBA", "EuroLeague", "Spanish", "Tennis"];
+    el.innerHTML = '<div class="sx">' +
+      '<form class="sx-form" role="search" onsubmit="return false"><label class="sx-lab" for="sx-q">Team, league or country</label>' +
+      '<div class="sx-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><input id="sx-q" type="search" autocomplete="off" placeholder="e.g. Turkish, Fenerbahce, NBA" value="' + esc(S.q) + '"></div>' +
+      '<p class="sx-sug">Try: ' + SUG.map(function (s) { return '<button type="button" data-sx-q="' + esc(s) + '">' + esc(s) + "</button>"; }).join("") + "</p>" +
+      '<div class="sx-f"><label><span>Sport</span><select data-sx="sport"><option value="all">All sports</option>' + sports.map(function (s) { return "<option>" + esc(s === "Esports" ? "eSports" : s) + "</option>"; }).join("") + "</select></label>" +
+      '<label><span>Meister</span><select data-sx="m"><option value="all">Active Meisters</option><option value="cruncher">Number Cruncher</option><option value="combo">Doubles Meister</option></select></label>' +
+      '<label><span>Tier</span><select data-sx="tier"><option value="all">Free and Pro</option><option value="free">Free</option><option value="pro">Pro</option></select></label></div></form>' +
+      '<div class="sx-out" aria-live="polite"></div></div>';
+    var out = $(".sx-out", el), inp = $("#sx-q", el), T = null;
+    function draw() {
+      var terms = sxTerms(S.q);
+      var L = ALL.filter(function (t) { return (S.sport === "all" || (S.sport === "Doubles" ? t.combo : !t.combo && (t.sport === S.sport || (S.sport === "eSports" && t.sport === "Esports")))) && (S.m === "all" || t.meister === S.m) && (S.tier === "all" || t.tier === S.tier) && sxMatch(t, terms); });
+      var sing = L.filter(function (t) { return !t.combo; }), dbl = L.filter(function (t) { return t.combo; });
+      var lab = S.q.trim() ? "\u201c" + esc(S.q.trim()) + "\u201d" : "Every tip";
+      out.innerHTML = !L.length ? '<p class="sx-empty">No tips match ' + lab + ". Try a team name, a league or a country, such as Turkish or NBA.</p>" :
+        '<div class="sx-rec"><h2>' + lab + ': the record</h2><div class="sx-tw"><table class="sx-t"><thead><tr><th scope="col"></th><th scope="col" class="n">Settled</th><th scope="col" class="n">Won\u2013lost</th><th scope="col" class="n">Points</th><th scope="col" class="n">ROI</th><th scope="col" class="n">Open</th></tr></thead><tbody>' +
+        sxRecord("All", L, true) + (sing.length && dbl.length ? sxRecord("Singles", sing) + sxRecord("Doubles", dbl) : "") + "</tbody></table></div>" +
+        '<p class="sx-key">Settled tips at the advised stake; voids and open tips are not in won\u2013lost. ' + (dbl.length ? "A double counts here when either leg matches; its result depends on both legs. " : "") + 'ROI is points \u00f7 points staked.</p></div>' +
+        '<ul class="sx-list">' + L.slice(0, S.lim).map(function (t) { return sxRow(t, terms); }).join("") + "</ul>" +
+        (L.length > S.lim ? '<p class="sx-more"><button type="button" class="pill" data-sx-more>Show ' + Math.min(40, L.length - S.lim) + " more of " + cn(L.length - S.lim) + "</button></p>" : "");
+      var mb = $("[data-sx-more]", out); if (mb) mb.addEventListener("click", function () { S.lim += 40; draw(); });
+      if (opt.syncURL !== false) try { history.replaceState(null, "", location.pathname + (S.q.trim() ? "?q=" + encodeURIComponent(S.q.trim()) : "")); } catch (e) { }
+    }
+    inp.addEventListener("input", function () { S.q = inp.value; S.lim = 40; clearTimeout(T); T = setTimeout(draw, 200); });
+    $$("[data-sx]", el).forEach(function (s) { s.addEventListener("change", function () { S[s.getAttribute("data-sx")] = s.value; S.lim = 40; draw(); }); });
+    $$("[data-sx-q]", el).forEach(function (b) { b.addEventListener("click", function () { inp.value = S.q = b.getAttribute("data-sx-q"); S.lim = 40; draw(); }); });
+    draw();
+  }
+  RENDER.search = function () { mountSearch("#search-app"); };
+  BM.mountSearch = mountSearch;
+  /* For the build: the exact list of tips the site shows, with the words each page's share tags need (open Pro selections never included) */
+  BM.tipIndex = function () {
+    return p2().map(function (t) {
+      var hide = t.tier === "pro" && t.result === "open";
+      return { id: t.id, combo: !!t.combo, tier: t.tier, meister: meisterById(t.meister).name, tierWord: tierWord(t), sport: t.sport === "Esports" ? "eSports" : t.sport, comp: t.comp || "", event: t.event, start: t.start, published: t.published || null,
+        kick: fmtTime(t.start).day + " " + fmtTime(t.start).eat + " UK", result: t.result, resWord: t.result === "open" ? "Open" : resTxt(t), pl: t.result === "open" ? null : pts(profit(t)),
+        sel: hide ? null : t.combo ? "Double" : t.selection, price: hide ? null : fmtOdds(t.price), edge: hide ? null : edgeOf(t) == null ? null : pct(edgeOf(t), true), lead: leadTxt(leadH(t)),
+        legs: t.combo ? t.legs.map(function (l) { return { sel: hide ? null : l.sel, event: l.event, comp: l.comp || "", result: l.result || "open" }; }) : null,
+        score: t.result !== "open" && !t.combo && t.settledNote ? (tpSettle(t.settledNote) || {}).text : null };
+    });
+  };
+  /* ===== end TIP PAGES + SEARCH ===== */
+  /* ===== [PRO PAGE pro_2312] Owner 23 Dec (draft): the Pro page (/pro). Every figure comes from p2() through the same stats() and profit() as Performance and Results; nothing is recalculated another way. ===== */
+  RENDER.pro = function () {
+    var L = p2(), isPro = function (t) { return t.tier === "pro"; };
+    var P = L.filter(isPro), F = L.filter(function (t) { return !isPro(t); });
+    var sP = stats(P), sF = stats(F);
+    var sg = function (v) { return (v > 0 ? "+" : v < 0 ? "\u2212" : "") + Math.abs(v).toFixed(2); };
+    var spN = function (x) { x = x || "Football"; return x === "American football" ? "NFL" : x === "Esports" ? "eSports" : x; };
+    var legM = function (r) { return /won/.test(r || "") ? ["w", "\u2713"] : /lost/.test(r || "") ? ["l", "\u2717"] : r === "void" ? ["v", "\u2013"] : ["o", "\u00b7"]; };
+    var fig = function (big, lab, c) { return '<div class="pro-fig"><b class="' + (c || "") + '">' + big + "</b><span>" + lab + "</span></div>"; };
+    /* hero: the Pro record, then the latest settled Pro tips (same rows as the homepage's Latest results) */
+    var rec = $("#pro-rec");
+    if (rec) {
+      var D = p2Done().filter(isPro).slice(-6).reverse(), tot = 0; D.forEach(function (t) { tot += profit(t); });
+      var openN = P.filter(function (t) { return t.result === "open" && new Date(t.start) > Date.now(); }).length;
+      rec.innerHTML = '<p class="pf-nk">The Pro record</p>' +
+        '<div class="pro-figs">' + fig(pts(sP.profit), "points, Pro tips", sP.profit >= 0 ? "g" : "r") + fig(pct(sP.roi, true), "return on stakes") + fig(cn(sP.won) + "\u2013" + cn(sP.lost), "won \u2013 lost") + fig(cn(sP.settled), "settled Pro tips, voids not counted") + "</div>" +
+        (D.length ? '<p class="pro-lr-h">Latest Pro results</p><ul class="pf-lr-l">' + D.map(function (t) { var pl = profit(t), c = pl > 0 ? "w" : pl < 0 ? "l" : "v";
+          var body = t.combo && t.legs ? '<span class="pf-lr-h"><span class="pf-lr-sp dbl">Double</span><span class="pf-lr-t">' + t.legs.length + " legs @ " + fmtOdds(t.price) + "</span></span>" +
+              '<span class="pf-lr-legs">' + t.legs.map(function (l) { var m = legM(l.result); return '<span class="pf-lr-leg ' + m[0] + '"><b aria-label="' + esc(l.result || "open") + '">' + m[1] + "</b>" + esc(l.sel || "") + " <i>" + esc(spN(l.sport)) + "</i></span>"; }).join("") + "</span>"
+            : '<span class="pf-lr-h"><span class="pf-lr-sp">' + esc(spN(t.sport)) + '</span><span class="pf-lr-t">' + esc(t.selection || t.sel || "") + " @ " + fmtOdds(t.price) + "</span></span>";
+          return '<li class="' + c + (t.combo ? " dbl" : "") + '"><span class="pf-lr-r">' + (c === "w" ? "WON" : c === "l" ? "LOST" : "VOID") + '</span><span class="pf-lr-s">' + body + '</span><span class="pf-lr-p">' + sg(pl) + "</span></li>"; }).join("") + "</ul>" +
+          '<div class="pf-lr-w"><span>Last 6 Pro: <b class="' + (tot >= 0 ? "g" : "r") + '">' + sg(tot) + " pts</b></span><span>" + (openN ? '<a href="/tips">' + openN + (openN === 1 ? " Pro tip" : " Pro tips") + " still to start \u2192</a>" : '<a href="/tips">Today\u2019s tips \u2192</a>') + "</span></div>" : "");
+    }
+    /* Free v Pro: the record line under each column of the comparison */
+    var fv = function (id, s) { var e = $(id); if (e) e.innerHTML = '<b class="pts ' + cls(s.profit) + '">' + pts(s.profit) + " pts</b> \u00b7 return " + pct(s.roi, true) + " \u00b7 " + cn(s.settled) + " settled"; };
+    fv("#pro-cmp-free", sF); fv("#pro-cmp-pro", sP);
+    /* the record table: Pro by Meister, then Free for comparison (same rows and rules as the Performance table) */
+    var tb = $("#pro-table");
+    if (tb) {
+      var form = function (l) { return '<span class="ptt-f">' + l.filter(function (t) { return t.result !== "open" && t.result !== "void"; }).sort(byStart).slice(-10).map(function (t) { return '<i class="' + (/won|placed/.test(t.result) ? "w" : "l") + '"></i>'; }).join("") + "</span>"; };
+      var row = function (lab, l, col, c0) { var m = stats(l); if (!l.length) return "";
+        return '<tr class="' + (c0 || "") + '"><th scope="row">' + (col ? '<i class="gl-dot" style="background:' + col + '"></i>' : "") + lab + "</th><td>" + cn(m.settled) + "</td><td>" + cn(m.won) + "\u2013" + cn(m.lost) + '</td><td class="pts ' + cls(m.profit) + '"><b>' + pts(m.profit) + "</b></td><td>" + pct(m.roi, true) + "</td><td>" + (m.strike == null ? "\u2013" : pct(m.strike)) + "</td><td>" + form(l) + "</td></tr>"; };
+      var byM = function (l, id) { return l.filter(function (t) { return t.meister === id; }); };
+      tb.innerHTML = '<div class="gl-wrap"><table class="glance ptt pro-ptt"><thead><tr><th scope="col">Tier</th><th scope="col">Tips</th><th scope="col">Won \u2013 lost</th><th scope="col">Points</th><th scope="col">Return</th><th scope="col">Strike</th><th scope="col">Last 10</th></tr></thead><tbody>' +
+        row("All Pro tips", P, TIER_COLOR.pro, "ptt-m pro-tot") +
+        P2M.map(function (id) { return row((GL_NAME[id] || MCODE[id]) + " Pro", byM(P, id), MPF[id][0], "ptt-t"); }).join("") +
+        row("All Free tips", F, TIER_COLOR.free, "ptt-m") +
+        P2M.map(function (id) { return row((GL_NAME[id] || MCODE[id]) + " Free", byM(F, id), MPF[id][1], "ptt-t"); }).join("") +
+        '</tbody></table></div><p class="gl-note">Settled tips at the advised stake and the published price; voids not counted. Every Pro and Free number is also on <a href="/performance">Performance</a>.</p>';
+    }
+    if ($("#pro-chart")) multiChart($("#pro-chart"), [{ name: "Pro", color: TIER_COLOR.pro, test: isPro }, { name: "Free", color: TIER_COLOR.free, test: function (t) { return !isPro(t); } }], p2()); /* same series as Performance's Pro v Free chart */
+  };
   mountChrome();
   refresh();
   /* Owner 15 Nov 09:57: mobile review. Preview selector into the menu, one-line test note, filters folded behind a button (tier row stays), results day summary. */
@@ -2347,7 +2962,7 @@
       set(false);
       new MutationObserver(function () { if (btn.getAttribute("aria-expanded") !== "true") set(false); }).observe(box, { childList: true });
     };
-    if (mob) { fold("#tip-filters", ["#when-bar"]); fold("#res-filters", ["#res-narrow"]); fold("#ac-filters"); }
+    if (mob) fold("#ac-filters"); fold("#tip-filters", ["#when-bar"]); fold("#res-filters", ["#res-narrow"]); /* Owner 23 Dec (draft): Tips + Results filters fold behind "More filters" on every screen */
     if (page === "results") {
       var S = p2().filter(function (t) { return t.result !== "open"; }), dk = function (t) { return dayKey(tDay(t)); };
       var td = dayKey(new Date().toISOString()), yd = dayKey(new Date(Date.now() - 864e5).toISOString());
