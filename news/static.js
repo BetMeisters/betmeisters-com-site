@@ -80,7 +80,7 @@
   /* Owner 23 Nov 11:16: live tips from BetMeisters.com (tips_feed.json, updated every pass) */
   (function feed() {
     if (window.__bmFeed) return; window.__bmFeed = 1; var sg0 = document.getElementById('signup'); var box = sg0 ? document.getElementById('bm-feed') : null; if (sg0 && !box) { box = document.createElement('div'); box.id = 'bm-feed'; sg0.appendChild(box); } if (box) box.innerHTML = '';
-    var nav = document.querySelector('nav.sections'), strip = null; if (false) { strip = document.createElement('a'); strip.className = 'bmf-strip'; strip.href = 'https://betmeisters.com/'; strip.innerHTML = '<b>Every BetMeisters tip free until 1 January</b><span class="bmf-s2"></span><span class="bmf-go">See today\'s tips →</span>'; nav.parentNode.insertBefore(strip, nav.nextSibling); }
+    var nav = document.querySelector('nav.sections'), strip = null; if (false) { strip = document.createElement('a'); strip.className = 'bmf-strip'; strip.href = 'https://betmeisters.com/'; strip.innerHTML = '<b>Pro tips free for now</b><span class="bmf-s2"></span><span class="bmf-go">See today\'s tips →</span>'; nav.parentNode.insertBefore(strip, nav.nextSibling); }
     var U = '/tips';
     var e = function (x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
     var hm = { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' };
@@ -94,7 +94,7 @@
       if (!window.__bmNextT) window.__bmNextT = setInterval(function () { Array.prototype.forEach.call(document.querySelectorAll('li[data-start]'), function (li) { if (new Date(li.getAttribute('data-start')) <= new Date()) li.remove(); }); Array.prototype.forEach.call(document.querySelectorAll('.bmf-top'), function (s) { if (!s.querySelector('li')) s.remove(); }); }, 60000);
       var front = document.querySelector('.front');
       if (front && (f.next || []).length && !document.querySelector('.bmf-top')) { var tr = document.createElement('section'); tr.className = 'bmf-top';
-        tr.innerHTML = '<div class="sec-h"><h2>Next tips · free until 1 January</h2><a href="' + U + '">All of today\'s tips →</a></div><ul class="bmf">' + f.next.slice(0, 3).map(function (t) {
+        tr.innerHTML = '<div class="sec-h"><h2>Next tips · Pro tips free for now</h2><a href="' + U + '">All of today\'s tips →</a></div><ul class="bmf">' + f.next.slice(0, 3).map(function (t) {
           return '<li data-start="' + e(t.start) + '"><a href="' + U + '"><span class="bmf-t">' + e(when(t.start)) + ' · ' + e(t.tier) + ' · ' + e(t.who) + '</span><b>' + e(t.sel) + ' @ ' + (+t.price).toFixed(2) + '</b><span class="bmf-e">' + e(t.event) + (t.chance ? ' · chance ' + Math.round(t.chance * 100) + '%' : '') + '</span></a></li>'; }).join('') + '</ul>' +
           /* Owner 30 Nov site review: Meister boxes removed here (the record strip lower down shows them once) */ (false && (f.meisters || []).length ? '<div class="bmf-mrow">' + f.meisters.map(function (m) { return '<a href="' + U + '"><span>' + e(m.name) + '</span><b class="' + (m.pts >= 0 ? 'pos' : 'neg') + '">' + sg(m.pts) + ' pts</b><i>' + m.n + ' settled</i></a>'; }).join('') +
             '<a class="tot" href="' + U + '"><span>Active Meisters</span><b>' + sg(rec.pts) + ' pts</b><i>' + rec.tips + ' settled · ' + (rec.roi >= 0 ? '+' : '−') + Math.abs(rec.roi).toFixed(1) + '% return</i></a></div>' : '');
@@ -102,7 +102,7 @@
       if (!box) return;
       var M = f.meisters || [];
       box.innerHTML = (M.length ? '<div class="bmf-ms">' + M.map(function (m) { return '<a href="' + U + '"><span class="bmf-mn">' + e(m.name) + '</span><b class="' + (m.pts >= 0 ? 'pos' : 'neg') + '">' + sg(m.pts) + ' pts</b><span class="bmf-ms-s">' + Number(m.n).toLocaleString('en-GB') + ' settled · ' + Number(m.won).toLocaleString('en-GB') + ' won</span></a>'; }).join('') + '</div>' : '') +
-        '<p class="bmf-rec"><b>Active Meisters:</b> ' + sg(rec.pts) + ' pts from ' + Number(rec.tips).toLocaleString('en-GB') + ' settled tips (' + (rec.roi >= 0 ? '+' : '−') + Math.abs(rec.roi).toFixed(1) + '% return), every loser counted. <b>Every tip is free to read until 1 January.</b></p>' +
+        '<p class="bmf-rec"><b>Active Meisters:</b> ' + sg(rec.pts) + ' pts from ' + Number(rec.tips).toLocaleString('en-GB') + ' settled tips (' + (rec.roi >= 0 ? '+' : '−') + Math.abs(rec.roi).toFixed(1) + '% return), every loser counted. <b>Pro tips are free for now. Founding offer from January: a one-off £1 gets you in as a founding member. Full prices from 1 April 2027.</b></p>' +
         ((f.next || []).length ? '<div class="bmf-h">Next tips, free to read</div><ul class="bmf">' + f.next.map(function (t) {
           return '<li data-start="' + e(t.start) + '"><a href="' + U + '"><span class="bmf-t">' + e(when(t.start)) + ' · ' + e(t.tier) + ' · ' + e(t.who) + '</span><b>' + e(t.sel) + ' @ ' + (+t.price).toFixed(2) + '</b><span class="bmf-e">' + e(t.event) + (t.chance ? ' · chance ' + Math.round(t.chance * 100) + '%' : '') + '</span></a></li>'; }).join('') + '</ul>' : '<p>No open tips right now: new tips are published through the day.</p>') +
         '<p class="bmf-f">From the BetMeisters tips pages. Tips are opinions, not guarantees. 18+ only.</p>';
