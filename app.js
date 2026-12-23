@@ -404,6 +404,7 @@ window.BMLive = (function () {
      plus doubles with a leg being played (a double counts once). Doubles between legs are "Open", not in play. Same words as the Today strip. */
   function ipWords(L) { var sg = L.filter(function (t) { return !t.combo; }).length, db = L.length - sg; return sg + (sg === 1 ? " single" : " singles") + " + " + db + (db === 1 ? " double" : " doubles"); }
   function ipCount(el, L) { if (!el) return; el.textContent = cn(L.length); var w = el.nextElementSibling; if (!w || !w.classList.contains("ip-what")) { w = document.createElement("span"); w.className = "ip-what"; el.parentNode.insertBefore(w, el.nextSibling); } w.textContent = L.length ? ipWords(L) + " in play" : ""; }
+  window.BMInPlay = { words: ipWords, count: ipCount }; /* 23 Dec (review of 105): /live's heading counts bets with the same words (a double counts once) */
   /* Owner 5 Dec 23:51 + 6 Dec 00:09: a double counts on the UK day its LAST leg is played (a closed day, month or year never changes later) */
   /* Owner 18 Dec 10:50 (4): small (i) that shows one plain sentence on tap or hover */
   function ix(tip) { return ' <button type="button" class="ix" aria-label="What this means" data-tip="' + esc(tip) + '">i</button>'; }
@@ -1768,12 +1769,63 @@ window.BMLive = (function () {
   function ukDay(iso) { try { return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(iso)); } catch (e) { return String(iso).slice(0, 10); } }
   function ukWeek(iso) { var d = new Date(ukDay(iso) + "T00:00:00Z"), w = (d.getUTCDay() + 6) % 7; d.setUTCDate(d.getUTCDate() - w); return d.toISOString().slice(0, 10); }
   function weekStats(list) { var W = {}; list.forEach(function (t) { if (t.result === "open" || t.result === "void") return; var k = ukWeek(t.combo && t.lastStart ? t.lastStart : t.start); W[k] = (W[k] || 0) + profit(t); }); var cur = ukWeek(new Date().toISOString()), f0 = list.reduce(function (m, t) { var d = ukDay(t.start); return !m || d < m ? d : m; }, ""), ks = Object.keys(W).filter(function (k) { return k < cur && k >= f0; }).sort(); /* 23 Dec sweep fix (M6): full UK weeks (Mon-Sun) only - a week that began before the record's first day is a part week */ return { weeks: ks.length, up: ks.filter(function (k) { return W[k] > 0; }).length, last: ks.length ? W[ks[ks.length - 1]] : null, lastKey: ks.length ? ks[ks.length - 1] : null, W: W }; }
-  function nextTipCard() { var now = Date.now(), O = p2().filter(function (t) { return t.result === "open" && new Date(t.start).getTime() > now; }).sort(byStart); var t = O[0]; if (!t) { /* Owner 14 Dec 14:38: never leave the hero empty - show what is in play, or the latest result */
-      /* 23 Dec in-play fix: the hero counted every open bet past its first start (doubles between legs too: "5 tips running" v In play 1).
-         It now uses live(), the same list and count as the In play section and the menu, and features the bet most recently kicked off. */
-      var IP = live().sort(function (a, b) { return new Date(nextLegStart(a)) - new Date(nextLegStart(b)); });
-      if (IP.length) { var y = IP[IP.length - 1], yl = y.combo ? (y.legs || []).filter(legLive)[0] || {} : null, ylk = locked(y);
-        return '<a class="pf-next pf-live" href="' + tipURL(y) + '"><span class="pf-nx-k"><i class="pf-dot"></i>In play now \u00b7 ' + esc((yl ? yl.sport : y.sport) || "") + (IP.length > 1 ? ' \u00b7 ' + cn(IP.length) + ' in play (' + ipWords(IP) + ')' : '') + '</span><b>' + (ylk ? "Pro tip" : esc(yl ? yl.sel || "" : y.selection || y.sel || "") + ' <em>@ ' + Number(yl ? yl.price : y.price).toFixed(2) + '</em>') + '</b><span class="pf-nx-e">' + esc(yl ? (yl.event || "") + " \u00b7 double leg " + ((y.legs || []).indexOf(yl) + 1) + " of " + (y.legs || []).length + " \u00b7 double @ " + Number(y.price).toFixed(2) : y.event || "") + '</span>' + (window.BMLive ? '<span class="pf-nx-lv">' + BMLive.slot(yl ? yl._k : y.id, "chip", ylk) + '</span>' : '') + '<span class="pf-nx-f">' + tierWord(y) + ' \u00b7 Next tips go out at the next hourly scan \u00b7 Follow it live \u2192</span></a>'; }
+  /* Owner 23 Dec 19:29 approved: homepage hero in-play design, variant A (static; no rotation) from proposals/hero_inplay_2312.
+     - ONE featured bet: the most recent kick-off (same order as the In play section, newest start first); a double shows its live leg ("Double · leg n of 2")
+     - "x winning · y level · z losing" from live.json, refreshed on every live poll
+     - a strip of mini score chips (4 desktop, 3 phone; double legs tagged DBL), each linking to its tip page
+     - "+N more in play →" to the homepage In play section
+     Counts use live() / ipWords() (SWITCH_BACK 105). Locked Pro tips show no selection or price, only the score and minute (no pill), and are counted as "Pro" in the summary. */
+  var HIP = { order: [] };
+  function hipLeg(t) { return t.combo ? (t.legs || []).filter(legLive)[0] || {} : null; }
+  function hipKey(t) { var l = hipLeg(t); return l ? l._k : t.id; }
+  function hipSum(L) {
+    var c = { w: 0, d: 0, l: 0, n: 0, p: 0 };
+    L.forEach(function (t) { var it = window.BMLive ? BMLive.get(hipKey(t)) : null; c[locked(t) ? "p" : it && it.st !== "ns" && it.st !== "unknown" ? BMLive.tone(it) : "n"]++; });
+    var p = []; if (c.w) p.push('<span class="hs hs-w">' + cn(c.w) + " winning</span>"); if (c.d) p.push('<span class="hs hs-d">' + cn(c.d) + " level</span>"); if (c.l) p.push('<span class="hs hs-l">' + cn(c.l) + " losing</span>"); if (c.n) p.push("<span>" + cn(c.n) + " no score yet</span>"); if (c.p) p.push("<span>" + cn(c.p) + " Pro</span>");
+    return p.join(" \u00b7 ");
+  }
+  function hipFeat(y) {
+    var yl = hipLeg(y), lk = locked(y), n = y.legs ? y.legs.length : 0;
+    return '<a class="hip-main" href="' + tipURL(y) + '"><b>' + (lk ? "Pro tip" : esc(yl ? yl.sel || "" : y.selection || y.sel || "") + ' <em>@ ' + Number(yl ? yl.price : y.price).toFixed(2) + "</em>") + "</b>" +
+      '<span class="pf-nx-e">' + esc(yl ? (yl.event || "") : y.event || "") + (yl ? ' <i class="hip-dl">Double \u00b7 leg ' + (y.legs.indexOf(yl) + 1) + " of " + n + (lk ? "" : " \u00b7 @ " + Number(y.price).toFixed(2)) + "</i>" : "") + "</span>" +
+      (window.BMLive ? '<span class="pf-nx-lv">' + BMLive.slot(hipKey(y), "chip", lk) + "</span>" : "") + "</a>";
+  }
+  function hipChip(t, k) {
+    var l = hipLeg(t), lk = locked(t);
+    return '<a class="hip-chip' + (k >= 3 ? " hip-c4" : "") + '" href="' + tipURL(t) + '"><span class="hip-cs">' + (l ? '<i class="hip-tag" title="Double leg">DBL</i>' : "") + (lk ? "Pro tip" : esc(l ? l.sel || "" : t.selection || t.sel || "")) + "</span>" +
+      (window.BMLive ? BMLive.slot(hipKey(t), "chip", lk, '<span class="lv lv-n"><span class="lv-ck">no score yet</span></span>') : "") + "</a>";
+  }
+  function hipNext(t) { /* one line under the in-play card when an upcoming tip exists */
+    if (!t) return "";
+    var td = ukDay(t.start) === ukDay(new Date().toISOString());
+    var tm = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", weekday: td ? undefined : "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(t.start));
+    var s = locked(t) ? "Pro tip" : t.combo ? "Double: " + (t.legs || []).map(function (l) { return l.sel || ""; }).join(" + ") : (t.selection || t.sel || "");
+    return '<a class="hip-next" href="' + tipURL(t) + '"><span class="hip-nk">Next tip:</span> <span class="hip-ns">' + esc(s) + '</span><span class="hip-nt">\u00a0\u00b7 ' + esc(tm) + " UK \u2192</span></a>";
+  }
+  function hipInner(nx) {
+    var L = HIP.order, N = L.length, y = L[0], S = L.slice(1, 5), more = N - 1 - S.length, moreM = N - 1 - Math.min(3, S.length);
+    if (N === 1) return '<span class="pf-nx-k"><i class="pf-dot"></i>In play now \u00b7 ' + esc((hipLeg(y) || y).sport || "") + "</span>" + hipFeat(y) + '<span class="pf-nx-f">' + tierWord(y) + (nx ? "" : " \u00b7 Next tips go out at the next hourly scan") + " \u00b7 Follow it live \u2192</span>" + hipNext(nx);
+    return '<span class="pf-nx-k"><i class="pf-dot"></i>In play now \u00b7 ' + cn(N) + ' bets<span class="hip-w"> (' + ipWords(L) + ")</span></span>" + hipFeat(y) +
+      '<p class="hip-sum" data-hip-sum>' + hipSum(L) + "</p>" +
+      '<div class="hip-strip">' + S.map(hipChip).join("") + "</div>" +
+      (more > 0 || moreM > 0 ? '<a class="hip-more" href="#in-play-sec"><span class="hip-md">' + (more > 0 ? "+" + cn(more) + " more in play" : "See all in play") + '</span><span class="hip-mm">' + (moreM > 0 ? "+" + cn(moreM) + " more in play" : "See all in play") + "</span> \u2192</a>"
+        : '<a class="hip-more" href="#in-play-sec">See every bet in play \u2192</a>') + hipNext(nx);
+  }
+  function heroInPlay(IP, nx) {
+    HIP.order = IP.slice().reverse(); /* newest kick-off first */
+    setTimeout(hipWire, 0);
+    return '<div class="pf-next pf-live hip' + (IP.length > 1 ? " hip-many" : "") + '" id="hero-ip">' + hipInner(nx) + "</div>";
+  }
+  function hipWire() {
+    var el = document.getElementById("hero-ip"); if (!el || el.__w) return; el.__w = 1;
+    if (window.BMLive) BMLive.onUpdate(function () { var s = el.querySelector("[data-hip-sum]"); if (s) s.innerHTML = hipSum(HIP.order); });
+  }
+  function nextTipCard() { var now = Date.now(), O = p2().filter(function (t) { return t.result === "open" && new Date(t.start).getTime() > now; }).sort(byStart); var t = O[0];
+    /* Owner 23 Dec 19:29: in play always shown when live, next tip line under it (replaces the 14 Dec rule: In play only when no tip was waiting to start).
+       Live = live(): singles under way + doubles with a leg being played (a double counts once), the same list as the In play section and the menu. */
+    var IP = live().sort(function (a, b) { return new Date(nextLegStart(a)) - new Date(nextLegStart(b)); });
+    if (IP.length) return heroInPlay(IP, t);
+    if (!t) { /* Owner 14 Dec 14:38: never leave the hero empty - show what is in play, or the latest result */
       var D = p2Done(); var z = D[D.length - 1]; if (!z) return "";
       return '<a class="pf-next" href="' + tipURL(z) + '"><span class="pf-nx-k">Latest result \u00b7 ' + esc(z.sport || (z.combo ? "Double" : "")) + '</span><b>' + esc(z.combo ? "Double" : (z.selection || z.sel || "")) + ' <em>' + (profit(z) >= 0 ? "+" : "\u2212") + Math.abs(profit(z)).toFixed(2) + ' pts</em></b><span class="pf-nx-e">' + esc(z.event || "") + '</span><span class="pf-nx-f">No tip open right now \u00b7 we scan every hour and post the moment a price is worth it \u00b7 All results \u2192</span></a>'; } var tm = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(t.start));
     return /* 23 Dec draft: tip pages */ '<a class="pf-next" href="' + tipURL(t) + '"><span class="pf-nx-k">Next tip \u00b7 ' + esc(tm) + ' UK \u00b7 ' + esc(t.sport || "") + '</span><b>' + esc(t.selection || t.sel || "") + ' <em>@ ' + Number(t.price).toFixed(2) + '</em></b><span class="pf-nx-e">' + esc(t.event || "") + '</span><span class="pf-nx-f">' + tierWord(t) + (O.length > 1 ? ' \u00b7 +' + (O.length - 1) + ' more today' : '') + ' \u00b7 See the full case \u2192</span></a>'; }

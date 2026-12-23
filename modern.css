@@ -1850,3 +1850,37 @@ body[data-page="results"] .page-head:not(.ph-big) { min-height: 342px; }
    (singles: .ip-score; double legs already show through .leg-chips above). With no live score yet the row stays compact as before. */
 body[data-page="home"] .inplay-list .ip-main > .ip-score:has(.lv) { display: flex !important; flex-direction: column; align-items: flex-start; gap: 2px; }
 .ip-what { font-size: 12px; font-weight: 600; color: var(--ink-3, #5B6B88); margin-left: 6px; letter-spacing: 0; text-transform: none; }
+
+/* Owner 23 Dec 19:29: homepage hero in-play card, variant A (static) from proposals/hero_inplay_2312; in play always shown when live, next tip line under it */
+.hip { position: relative; }
+.hip .hip-main { display: block; color: inherit; text-decoration: none; }
+.hip .hip-main:hover b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.hip .hip-w { font-weight: 700; letter-spacing: .02em; text-transform: none; color: #A9E9C3; }
+.hip .hip-dl { font-style: normal; font-size: 12px; font-weight: 700; color: #FFC629; margin-left: 6px; white-space: nowrap; }
+.hip .hip-sum { margin: 8px 0 8px; font-size: 13px; color: #DCE4F5; }
+.hip .hip-sum .hs { font-weight: 800; }
+.hip .hs-w { color: #7EF0B0; } .hip .hs-d { color: #FFD666; } .hip .hs-l { color: #FF9C94; }
+.hip .hip-strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.hip .hip-chip { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 7px 9px; border-radius: 10px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); color: #fff; text-decoration: none; }
+.hip .hip-chip:hover { background: rgba(255,255,255,.12); }
+.hip .hip-cs { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hip .hip-tag { font-style: normal; font-size: 9.5px; font-weight: 800; letter-spacing: .06em; color: #0B1A3A; background: #FFC629; border-radius: 4px; padding: 1px 4px; margin-right: 5px; vertical-align: 1px; }
+.hip .hip-chip .lv { gap: 4px 5px; font-size: 12px; flex-wrap: wrap; }
+.hip .hip-chip .lv-sc, .hip .hip-chip .lv-ck { white-space: nowrap; }
+.hip .hip-chip .lv-sc { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.25); color: #fff; font-size: 12.5px; padding: 0 5px; }
+.hip .hip-chip .lv-ck { color: #7EF0B0; font-size: 11.5px; }
+.hip .hip-chip .lv-how { font-size: 9.5px; padding: 2px 6px; }
+.hip .hip-chip .lv-n .lv-ck { color: #A9B8D6; font-weight: 600; }
+.hip .hip-more { display: inline-block; margin-top: 9px; font-size: 13.5px; font-weight: 800; color: #FFC629; text-decoration: none; }
+.hip .hip-more:hover { text-decoration: underline; }
+.hip .hip-mm { display: none; }
+.hip .hip-next { display: flex; align-items: baseline; gap: 0; margin-top: 10px; padding-top: 9px; border-top: 1px solid rgba(255,255,255,.14); font-size: 13.5px; color: #DCE4F5; text-decoration: none; white-space: nowrap; min-width: 0; }
+.hip .hip-next:hover .hip-ns { text-decoration: underline; }
+.hip .hip-nk { flex: none; font-weight: 800; color: #FFC629; margin-right: 5px; }
+.hip .hip-ns { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 700; color: #fff; }
+.hip .hip-nt { flex: none; }
+@media (max-width: 600px) { .hip .hip-c4 { display: none; } .hip .hip-md { display: none; } .hip .hip-mm { display: inline; } }
+@media (min-width: 1100px) { .hip .hip-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); } .hx-g .hip.pf-next b { font-size: 24px; } }
+/* the hero's ".pf-next b" headline rule (block, 20-26px) must not reach the score boxes */
+.hx-g .hip .hip-chip b.lv-sc, .hip .hip-chip b.lv-sc { display: inline-block; margin: 0; font-size: 12.5px; line-height: 1.3; }
+.hx-g .hip .pf-nx-lv b.lv-sc, .hip .pf-nx-lv b.lv-sc { display: inline-block; margin: 0; font-size: 15px; line-height: 1.3; }

@@ -14,6 +14,7 @@
 <!-- 23 Dec sweep fix (W17): the site header and footer, like every other page. livescores_2312 (approved 23 Dec): scores from /live.json, singles and double legs in one list -->
 <style>
 .lv h2{font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3,#55627F);margin:18px 0 8px}
+.lv .lv-what{margin:-4px 0 10px;font-size:13px;color:var(--ink-3,#55627F)}
 .lv .row{display:flex;gap:10px;align-items:center;background:var(--surface,#fff);border:1px solid var(--line,#D9DFEC);border-left:4px solid var(--line,#D9DFEC);border-radius:10px;padding:10px 12px;margin:6px 0}
 .lv .row.w{border-left-color:var(--won,#14824A)}.lv .row.l{border-left-color:var(--lost,#B3261E)}.lv .row.d{border-left-color:#C99700}
 .lv .main{flex:1;min-width:0}.lv .sel{font-weight:700}.lv .ev{color:var(--ink-3,#55627F);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -55,13 +56,16 @@ function tone(h){h=(h||'').toLowerCase();return /^(winning|won|half won)/.test(h
 function clock(it){if(it.st==='live'&&it.ao){var m=Math.floor((Date.now()/1000-it.ao)/60)+1+(it.base||0),cap=it.base?90:45;return m>cap?cap+"+'":m+"'"}return it.st==='ft'?'FT':it.clock||''}
 function render(){
   var B=window.BM||{},now=Date.now(),rows=[];
-  (B.TIPS||[]).forEach(function(t){if(!t||t.result!=='open'||!t.start||t.meister==null||t.hidden)return;var s=Date.parse(t.start);if(isNaN(s)||s>now||s<now-6*3600e3)return;rows.push({k:t.id,sel:t.selection,price:t.price,ev:t.event,sport:t.sport||'',start:s,tag:''})});
+  (B.TIPS||[]).forEach(function(t){if(!t||t.result!=='open'||!t.start||t.meister==null||t.hidden)return;var s=Date.parse(t.start);if(isNaN(s)||s>now||s<now-6*3600e3)return;rows.push({k:t.id,bet:t.id,dbl:!!t.combo,sel:t.selection,price:t.price,ev:t.event,sport:t.sport||'',start:s,tag:''})});
   (B.COMBOS||[]).forEach(function(c){if(!c||c.hidden||!c.legs||c.legs.length!==2)return;if(c.legs.some(function(l){return l.result==='lost'}))return;c.legs.forEach(function(l,i){if((l.result||'open')!=='open'||!l.start)return;var s=Date.parse(l.start);if(isNaN(s)||s>now||s<now-6*3600e3)return;
     var o=c.legs[1-i],os=o.result&&o.result!=='open'?(/won/.test(o.result)?'other leg landed':o.result):(Date.parse(o.start)>now?'other leg to come':'other leg in play');
-    rows.push({k:c.id+'#'+i,sel:l.sel,price:l.price,ev:l.event,sport:l.sport||'Football',start:s,tag:'Double · leg '+(i+1)+' of 2 · '+os})})});
+    rows.push({k:c.id+'#'+i,bet:c.id,dbl:true,sel:l.sel,price:l.price,ev:l.event,sport:l.sport||'Football',start:s,tag:'Double · leg '+(i+1)+' of 2 · '+os})})});
   rows.sort(function(a,b){return a.start-b.start});
   var old=LJ&&(Date.now()-Date.parse(LJ.at))>15*60e3;
-  var h='<h2>In play now ('+rows.length+')</h2>';
+  /* 23 Dec fault fix (review of 105): the heading counted double LEGS ("In play now (8)" v menu "In play (7)" when a double had both legs live).
+     It now counts BETS with app.js's ipWords() rule, as the menu and In play sections: a single once, a double once however many legs are live. The legs are still listed. */
+  var bets={};rows.forEach(function(r){bets[r.bet]=r.dbl});var BL=Object.keys(bets).map(function(k){return{combo:bets[k]}});
+  var h='<h2>In play now ('+BL.length+')</h2>'+(BL.length&&window.BMInPlay?'<p class="lv-what">'+esc(window.BMInPlay.words(BL))+' in play</p>':'');
   if(!rows.length)h+='<div class="empty">Nothing we published is in play right now.</div>';
   rows.forEach(function(r){var it=(LJ&&LJ.items||{})[r.k]||{},c=tone(it.how),sc=it.sc?it.sc[0]+'\u2013'+it.sc[1]:'\u2013';
     var ck=it.st?(it.st==='unknown'?'no live score yet':it.st==='off'?'stopped':clock(it)):'score at next update';
