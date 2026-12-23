@@ -319,3 +319,24 @@ h1, h2, h3, .art h1, .lead h2, .card h3, .today-tile h3, .sec-h h2 { font-family
 @media (min-width: 700px) { .bmf-ms { grid-template-columns: repeat(4, 1fr) !important; } }
 body[data-page="home"] #bm-feed .bmf-ms, body[data-page="home"] #bm-feed .bmf-h, body[data-page="home"] #bm-feed ul.bmf { display: none !important; }
 .mx-foot .mx-brand { font-size: 22px; } .mx-foot .mx-brand img { width: 28px; height: 32px; }
+/* Owner 23 Dec 14:23 (draft): group headings in the menus, second heading in a footer column */
+.mx-mh{display:block;font:800 11px var(--f-body);letter-spacing:.14em;text-transform:uppercase;color:#55627F;padding:10px 12px 3px;margin-top:4px;border-top:1px solid #E2E7F0}
+@media (max-width:900px){.mx-mh{color:#8E9BB8;border-top-color:rgba(255,255,255,.10);padding:10px 8px 4px}}
+/* Owner 23 Dec 14:39 (draft): phone menu = short list + More; the 5 desktop groups are hidden on phones */
+.pm{display:none}
+@media (max-width:900px){
+  #site-nav > .gn, #mx-nav > .mx-gn{display:none !important}
+  .pm{display:block;padding:6px 0 10px}
+  .pm a, .pm summary{display:flex;justify-content:space-between;align-items:center;color:#EAF0FB;font-size:17px;font-weight:600;padding:14px 10px;border-bottom:1px solid rgba(255,255,255,.08);text-decoration:none;background:none;border-radius:0}
+  .pm summary{list-style:none;cursor:pointer}.pm summary::-webkit-details-marker{display:none}
+  .pm a[aria-current="page"]{color:#FFC629}
+  .pm .pm-c{font-size:22px;line-height:1;color:#8E9BB8;transition:transform .15s}
+  .pm details[open] > summary .pm-c{transform:rotate(90deg)}
+  .pm a.pm-quick{justify-content:center;margin:2px 0 8px;padding:13px 14px;border:0;border-radius:10px;background:#FFC629;color:#0B1A3A;font-weight:800}
+  .pm .pm-sp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px 0 14px}
+  .pm .pm-sp a{justify-content:center;font-size:15px;font-weight:600;padding:10px 6px;border:0;border-radius:8px;background:rgba(255,255,255,.07)}
+  .pm .pm-ml{padding:2px 0 8px 12px}
+  .pm .pm-ml a{font-size:15px;font-weight:500;color:#C9D2E6;padding:10px 10px;border-bottom:0}
+  .pm-more > summary{color:#B9C5DE}
+}
+@media (min-width:1000px){.mx-fcols{grid-template-columns:1.5fr repeat(5,1fr)!important}}

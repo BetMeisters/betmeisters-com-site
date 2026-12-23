@@ -820,3 +820,52 @@ details.pf2-fold[open] > summary { margin-bottom: 8px; }
 .rx-stats small{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3)}.rx-stats b{font-size:18px;color:var(--ink)}
 .rx-note{font-size:12px;color:var(--ink-3);margin:10px 0 0}
 .rx-dot{cursor:pointer}.rx-tap{font-size:12px;color:var(--ink-2);margin:6px 0 0}.rx-chips span.rx-bust{background:#FDE7E7;color:#B42318;font-weight:700}
+/* Owner 23 Dec 14:23 (draft): Latest results - sport on every row, doubles with both legs; shown on phones too */
+.pf-lr-l li{align-items:start}
+.pf-lr-l li .pf-lr-r{margin-top:1px}
+.pf-lr-s{white-space:normal;overflow:visible;min-width:0}
+.pf-lr-h{display:flex;align-items:center;gap:8px;min-width:0}
+.pf-lr-sp{flex:0 0 auto;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#B9C5DE;background:rgba(255,255,255,.07);border-left:3px solid #7D88A0;border-radius:4px;padding:2px 6px 2px 5px;line-height:1.3}
+.pf-lr-sp.dbl{color:#FFE08A;border-left-color:#FFC629;background:rgba(255,198,41,.10)}
+.pf-lr-t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.pf-lr-legs{display:grid;gap:1px;margin:3px 0 0 2px}
+.pf-lr-leg{display:block;font-size:12.5px;line-height:1.4;color:#B9C5DE;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pf-lr-leg b{display:inline-block;width:14px;font-weight:800}
+.pf-lr-leg.w b{color:#5FE39A}.pf-lr-leg.l b{color:#FF8A8A}.pf-lr-leg.v b{color:#B9C5DE}
+.pf-lr-leg i{font-style:normal;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:#8E9BB8;margin-left:4px}
+@media (max-width:760px){
+  .pf .pf-how{display:flex;margin-top:4px}
+  .pf-how > .pf-nk:first-child,.pf-how .pf-steps{display:none}
+  .pf-how .pf-lr{border-top:0;padding-top:0;margin:0 0 10px}
+  .pf-lr-l li{grid-template-columns:46px 1fr auto;gap:8px;font-size:13.5px}
+  .pf-lr-r{font-size:10.5px}
+  .pf-how .pf-links{margin:0;gap:4px 20px}
+  .pf-how .pf-links .pf-all{margin:0;font-size:15px}
+}
+/* Owner 23 Dec 14:23 (draft): menus - one level on phones, small group headings, By sport as a short list */
+.gn-mh{display:block;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3,#55627F);padding:10px 12px 3px;margin-top:4px;border-top:1px solid var(--line)}
+.gn-sp{display:block}
+.gn-sp .gn-sp-g{display:grid;grid-template-columns:1fr 1fr;min-width:260px}
+.nav .gn-sp-g a{padding:7px 12px;font-size:14.5px}
+@media (max-width:900px){
+  .gn-mh{color:#8E9BB8;border-top-color:rgba(255,255,255,.10);padding:10px 8px 4px}
+  .gn-sp .gn-sp-g{grid-template-columns:repeat(3,1fr);gap:6px;min-width:0;padding:2px 8px 6px 8px}
+  .nav .gn-sp-g a{padding:7px 6px;font-size:14px;background:rgba(255,255,255,.06);border-radius:8px;text-align:center}
+}
+/* Owner 23 Dec 14:39 (draft): phone menu = short list + More; the 5 desktop groups are hidden on phones */
+.pm{display:none}
+@media (max-width:900px){
+  #site-nav > .gn, #mx-nav > .mx-gn{display:none !important}
+  .pm{display:block;padding:6px 0 10px}
+  .pm a, .pm summary{display:flex;justify-content:space-between;align-items:center;color:#EAF0FB;font-size:17px;font-weight:600;padding:14px 10px;border-bottom:1px solid rgba(255,255,255,.08);text-decoration:none;background:none;border-radius:0}
+  .pm summary{list-style:none;cursor:pointer}.pm summary::-webkit-details-marker{display:none}
+  .pm a[aria-current="page"]{color:#FFC629}
+  .pm .pm-c{font-size:22px;line-height:1;color:#8E9BB8;transition:transform .15s}
+  .pm details[open] > summary .pm-c{transform:rotate(90deg)}
+  .pm a.pm-quick{justify-content:center;margin:2px 0 8px;padding:13px 14px;border:0;border-radius:10px;background:#FFC629;color:#0B1A3A;font-weight:800}
+  .pm .pm-sp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px 0 14px}
+  .pm .pm-sp a{justify-content:center;font-size:15px;font-weight:600;padding:10px 6px;border:0;border-radius:8px;background:rgba(255,255,255,.07)}
+  .pm .pm-ml{padding:2px 0 8px 12px}
+  .pm .pm-ml a{font-size:15px;font-weight:500;color:#C9D2E6;padding:10px 10px;border-bottom:0}
+  .pm-more > summary{color:#B9C5DE}
+}
