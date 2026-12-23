@@ -58,11 +58,21 @@ window.BMLive = (function () {
     function next(i) { return i >= tries.length ? Promise.resolve(null) : getJ(RAW + rawSlot(now - tries[i]) + ".json").then(function (j) { return j || next(i + 1); }); }
     return next(0).then(function (j) { if (j) { rawMiss = 0; j._raw = true; } else if (++rawMiss >= 3) { rawMiss = 0; rawOff = now + 300000; } return j; });
   }
+  /* 24 Dec (SWITCH_BACK 115): the always-on feed server writes the same file every minute, all night (the workspace loop above stops
+     when the workspace pauses). Read first; treated like the minute file (_raw: "every minute", stale after 10 min). If it gives nothing
+     three polls running it is left alone for 5 minutes; the branch file and /live.json still answer. Newest 'at' of the three wins. */
+  var FEED = "https://feed.betmeisters.news/live/live.json", feedMiss = 0, feedOff = 0;
+  function fromFeed(now) {
+    if (now < feedOff) return Promise.resolve(null);
+    return getJ(FEED + "?m=" + Math.floor(now / 60000)).then(function (j) { if (j) { feedMiss = 0; j._raw = true; } else if (++feedMiss >= 3) { feedMiss = 0; feedOff = now + 300000; } return j; });
+  }
   function latest() {
     var now = Date.now();
     /* Pages copy: one URL per minute, every visitor in the same minute shares one CDN copy; the file itself is a few KB */
-    return Promise.all([fromRaw(now), getJ("/live.json?m=" + Math.floor(now / 60000))]).then(function (r) {
-      var a = r[0], b = r[1]; if (!a) return b; if (!b) return a; return Date.parse(a.at) >= Date.parse(b.at) ? a : b;
+    return Promise.all([fromFeed(now), fromRaw(now), getJ("/live.json?m=" + Math.floor(now / 60000))]).then(function (r) {
+      var best = null;
+      r.forEach(function (j) { if (j && (!best || Date.parse(j.at) > Date.parse(best.at))) best = j; });
+      return best;
     });
   }
   function load(force) {
