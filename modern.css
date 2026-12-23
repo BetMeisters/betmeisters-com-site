@@ -1884,3 +1884,6 @@ body[data-page="home"] .inplay-list .ip-main > .ip-score:has(.lv) { display: fle
 /* the hero's ".pf-next b" headline rule (block, 20-26px) must not reach the score boxes */
 .hx-g .hip .hip-chip b.lv-sc, .hip .hip-chip b.lv-sc { display: inline-block; margin: 0; font-size: 12.5px; line-height: 1.3; }
 .hx-g .hip .pf-nx-lv b.lv-sc, .hip .pf-nx-lv b.lv-sc { display: inline-block; margin: 0; font-size: 15px; line-height: 1.3; }
+/* Owner 23 Dec 19:44: How it works step titles take two lines on desktop so the three descriptions start on the same line */
+@media (min-width: 901px) { .hx-g .pf-how .pf-steps b { min-height: 2.6em; display: block; } }
+@media (min-width: 901px) and (max-width: 940px) { .hx-g .pf-how .pf-steps b { min-height: 3.9em; } }
