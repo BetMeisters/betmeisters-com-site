@@ -1887,3 +1887,10 @@ body[data-page="home"] .inplay-list .ip-main > .ip-score:has(.lv) { display: fle
 /* Owner 23 Dec 19:44: How it works step titles take two lines on desktop so the three descriptions start on the same line */
 @media (min-width: 901px) { .hx-g .pf-how .pf-steps b { min-height: 2.6em; display: block; } }
 @media (min-width: 901px) and (max-width: 940px) { .hx-g .pf-how .pf-steps b { min-height: 3.9em; } }
+/* Owner 23 Dec 19:52: menu Up next (n) - small grey clock marker beside the green In play dot and gold Open ring; phone menu row of three */
+.tcx-clock { display: inline-block; position: relative; flex: 0 0 auto; width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid #8E99B0; box-sizing: border-box; }
+.tcx-clock::after { content: ""; position: absolute; left: 3.25px; top: 1.25px; width: 2px; height: 3px; border-right: 1.5px solid #8E99B0; border-bottom: 1.5px solid #8E99B0; box-sizing: border-box; }
+@media (max-width: 900px) {
+  .pm-lv { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .pm .pm-lv a.pm-l { gap: 6px; padding: 11px 4px; font-size: 14.5px; white-space: nowrap; }
+}
