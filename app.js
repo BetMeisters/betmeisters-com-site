@@ -1120,7 +1120,7 @@ window.BMLive = (function () {
     var left = o.label ? '<span class="shield">' + shield(o.col) + '</span><p class="hc-label" style="color:' + o.col + '">' + o.label + "<small>" + o.sub + "</small></p>" : tierPill(t);
     var tags = secTag(t) + extraTags(t).replace(o.label === "Meister Special" ? /<span class="mini-tag special">Meister Special<\/span>/ : /$^/, "") + (o.label ? '<span class="tier-mini">' + tierWord(t) + "</span>" : "");
     var where = esc(t.sport) + (t.comp && t.comp !== t.sport ? " · " + esc(t.comp) : "");
-    var cd = t.result === "open" ? '<p class="countdown htip-cd" data-countdown="' + t.id + '">' + countdown(t) + "</p>" : '<p class="htip-ln htip-res">Result <span class="res ' + t.result + '"' + resTitle(t) + '>' + resTxt(t) + '</span> \u00b7 <b class="pts ' + cls(profit(t)) + '">' + pts(profit(t)) + " pts</b>" + (t.settledNote ? " \u00b7 " + esc(t.settledNote) : "") + "</p>";
+    var cd = t.result === "open" ? '<p class="countdown htip-cd" data-countdown="' + t.id + '">' + countdown(t) + "</p>" : '<p class="htip-ln htip-res">Result <span class="res ' + t.result + '"' + resTitle(t) + '>' + resTxt(t) + '</span> \u00b7 <b class="pts ' + cls(profit(t)) + '">' + pts(profit(t)) + " pts</b>" + (t.settledNote ? " \u00b7 " + esc(tpNoteLine(t.settledNote)) /* tidy_2312: no feed ids or provider names */ : "") + "</p>";
     if (oop(t) && t.result === "open") cd += '<p class="htip-sm">Order of play: the start is a \u201cnot before\u201d time and often runs later.</p>';
     var body = lock
       ? '<h3 class="htip-sel">Pro tip · subscribers only</h3><p class="htip-ev" title="' + esc(t.event) + '">' + esc(t.event) + '</p><p class="htip-ln">' + where + '</p><p class="htip-ln"><a href="/pro" data-join>Subscribe</a> to ' + esc(m.short || m.name) + " or get Full Meister Access to see it.</p>"
@@ -2690,16 +2690,22 @@ window.BMLive = (function () {
   function tipById(id) { var L = p2(); for (var i = 0; i < L.length; i++) if (String(L[i].id) === String(id)) return L[i]; return null; }
   /* No bookmaker or data-feed names on the public pages: a shared list, plus every bookmaker named in the data itself */
   var TP_BOOKS = (function () {
-    var s = { "Pinnacle": 1, "Betfair": 1, "Smarkets": 1, "the exchange": 1, "Bet365": 1, "William Hill": 1, "Ladbrokes": 1, "Coral": 1, "Paddy Power": 1, "Sky Bet": 1, "Betway": 1, "Unibet": 1, "BetVictor": 1, "Boyle Sports": 1, "BoyleSports": 1, "888Sport": 1, "Betfred": 1, "BWin": 1, "10Bet": 1, "Kwiff": 1, "Midnite": 1, "Star Sports": 1, "Spreadex": 1, "LiveScore Bet": 1, "Virgin Bet": 1, "Betano": 1, "Fitzdares": 1, "Oddschecker": 1 };
+    var s = { "Pinnacle": 1, "Betfair": 1, "Smarkets": 1, "the exchange": 1, "Bet365": 1, "William Hill": 1, "Ladbrokes": 1, "Coral": 1, "Paddy Power": 1, "Sky Bet": 1, "Betway": 1, "Unibet": 1, "BetVictor": 1, "Boyle Sports": 1, "BoyleSports": 1, "888Sport": 1, "Betfred": 1, "BWin": 1, "10Bet": 1, "Kwiff": 1, "Midnite": 1, "Star Sports": 1, "Spreadex": 1, "LiveScore Bet": 1, "Virgin Bet": 1, "Betano": 1, "Fitzdares": 1, "Oddschecker": 1, "bet365": 1, "Casumo": 1, "Grosvenor": 1, "LeoVegas": 1 }; /* tidy_2312: lower-case bet365 and the other Kambi-feed books named in notes */
     (BM.ALL_POSTED ? BM.ALL_POSTED.tips : []).forEach(function (t) { if (t.bookie) s[t.bookie] = 1; if (t.alsoAt && t.alsoAt.book) s[t.alsoAt.book] = 1; });
     ((BM.ALL_POSTED && BM.ALL_POSTED.multis) || []).forEach(function (a) { (a.legs || []).forEach(function (l) { if (l.book) s[l.book] = 1; if (l.secondBook) s[l.secondBook] = 1; }); });
-    return Object.keys(s).filter(function (k) { return k && k.length > 2; }).sort(function (a, b) { return b.length - a.length; });
+    return Object.keys(s).filter(function (k) { return k && k.length > 2 && !/^(?:the |another )?exchanges?$/i.test(k); }) /* tidy_2312: the public build renames the exchange to "the exchange"; never turn that wording into "a bookmaker" */.sort(function (a, b) { return b.length - a.length; });
   })();
   function tpScrub(x) {
     x = String(x || "");
+    /* tidy_2312 (owner go 18:16, fault fix): Kambi is a sportsbook platform / price feed and OddsPapi a data feed - neither is named on public pages */
+    x = x.replace(/\(Kambi feed (\d{1,2}:\d{2}(?: UK)?)\)/g, "(price at $1)").replace(/Only Kambi bookmakers checked\.?/g, "Only one price feed checked.")
+      .replace(/Kambi-powered bookmakers\s*\(one shared price feed\)/g, "bookmakers on one shared price feed").replace(/Kambi-powered bookmakers\s*\([^)]*\)/g, "bookmakers on one shared price feed")
+      .replace(/Kambi(?:-powered)? bookmakers/g, "bookmakers on one shared price feed").replace(/\bthe Kambi name for\b/g, "the feed\u2019s name for")
+      .replace(/\s*\((?:[A-Za-z ]+\/)?Kambi\)/g, "").replace(/\bKambi feed\b/g, "price feed").replace(/\bKambi\b/gi, "the price feed")
+      .replace(/\s*\(OddsPapi\)/g, "").replace(/\bOddsPapi\b/g, "a second odds feed");
     TP_BOOKS.forEach(function (b) { x = x.split(b).join(b === "Pinnacle" ? "the sharp market" : "a bookmaker"); });
     return x.replace(/\bBB-NEWS:?\s*/g, "").replace(/\(quick check\)\s*/gi, "").replace(/web search\s*\d{1,2}:\d{2}\s*(UK|EAT)\s*/gi, "").replace(/not published yet on Flashscore;?\s*/gi, "")
-      .replace(/odds-api\.io|OddsMatrix|the odds feed/gi, "a second odds feed").replace(/\s{2,}/g, " ").trim();
+      .replace(/odds-api(?:\.io)?|OddsMatrix|the odds feed/gi, "a second odds feed").replace(/\s*https?:\/\/[^\s);,]+/g, "") /* tidy_2312: bare odds-api and pasted links */.replace(/\s{2,}/g, " ").trim();
   }
   function tpCap(s) { s = String(s || "").trim().replace(/[;,.\s]+$/, ""); return s ? s.charAt(0).toUpperCase() + s.slice(1) + "." : ""; }
   /* The written case: sporting checks and the plain 'why the price' words from the tip's own note; numbers come from the tip fields */
@@ -2717,12 +2723,28 @@ window.BMLive = (function () {
   function tpSettle(s) {
     s = String(s || ""); if (!s) return null;
     var src = [], m = /\(?\s*Sources?:\s*(.*)$/i.exec(s);
-    if (m) { var ss = m[1].replace(/[.\s]+$/, ""); if ((ss.match(/\)/g) || []).length > (ss.match(/\(/g) || []).length) ss = ss.replace(/\)\s*$/, ""); src = ss.split(/\s*(?:\+|,|;| and )\s*/); s = s.slice(0, m.index); }
+    if (m) { var ss = m[1].replace(/[.\s]+$/, ""); if ((ss.match(/\)/g) || []).length > (ss.match(/\(/g) || []).length) ss = ss.replace(/\)\s*$/, ""); ss = ss.replace(/\([^()]*\)/g, "").replace(/\([^()]*\)/g, "") /* tidy_2312: drop bracketed asides before splitting (a comma inside one made a fake source) */; src = ss.split(/\s*(?:\+|,|;| and )\s*/); s = s.slice(0, m.index); }
     else { var p = /\(([A-Za-z][\w .-]*(?:\s*\+\s*[A-Za-z][\w .-]*)+)\)\s*$/.exec(s); if (p) { src = p[1].split(/\s*\+\s*/); s = s.slice(0, p.index); } }
-    src = src.map(function (x) { return x.replace(/\(.*?\)/g, "").replace(/\bid\s+\w+/i, "").replace(/auto-settled/i, "").trim(); }).filter(Boolean)
-      .map(function (x) { return /odds-api|sharp market|oddsmatrix/i.test(x) ? "second results feed" : x; });
+    src = src.map(function (x) { return x.replace(/\(.*?\)/g, "").replace(/\bid\s+\w+/i, "").replace(/auto-settled/i, "").trim(); })
+      .map(function (x) { var k = /^(?:https?:\/\/)?(?:www\.)?(flashscore|sofascore|espn|aiscore|fotmob|sportinglife)\b/i.exec(x) || /^(Flashscore|Sofascore|ESPN|AiScore|FotMob|the sharp market|OddsMatrix|odds-api\.io)\b/i.exec(x); /* tidy_2312: a source name followed by an id or a url -> just the name */
+        if (!k && /^https?:\/\//i.test(x)) return x.replace(/^https?:\/\/(?:www\.)?([^\/]+).*$/i, "$1");
+        return k ? ({ flashscore: "Flashscore", sofascore: "Sofascore", espn: "ESPN", aiscore: "AiScore", fotmob: "FotMob", sportinglife: "Sporting Life" })[k[1].toLowerCase()] || k[1] : /^[\d\s:.\/-]*(?:[A-Z][a-z]{2})?[\d\s:.\/-]*$/.test(x) ? "" : x; }).filter(Boolean)
+      .map(function (x) { return /odds-api|sharp market|oddsmatrix|^OAIO$/i.test(x) ? "second results feed" : x; });
     s = s.replace(/\((?:Flashscore )?id \w+\)\s*/gi, "").replace(/\s*\(\s*\)\s*/g, " ").replace(/[\s,;]+$/, "").trim();
     return { text: tpScrub(s), src: src.filter(function (x, i) { return src.indexOf(x) === i; }) };
+  }
+  /* tidy_2312 (owner go 18:16, fault fix): the public result line on cards = the score words plus a clean source list, never feed ids
+     ('Erzurumspor 6-0 Antalyaspor (Flashscore id X) (FT) (Sources: Flashscore + odds feed; auto-settled)' -> 'Erzurumspor 6-0 Antalyaspor (FT) · Sources: Flashscore + second results feed') */
+  var TP_RSRC = "(?:the sharp market|Flashscore|Sofascore|AiScore|ESPN|FotMob)";
+  function tpNoteLine(s) {
+    var r = tpSettle(s); if (!r) return "";
+    var txt = r.text, src = r.src.map(function (x) { return tpScrub(x).replace(/^the sharp market$/i, "second results feed"); });
+    if (!src.length) {
+      var m = new RegExp("\\.\\s+(" + TP_RSRC + "(?:\\s*(?:,|and|\\+)\\s*" + TP_RSRC + ")+)\\.?$", "i").exec(txt);
+      if (m) { src = m[1].split(/\s*(?:,|\band\b|\+)\s*/).filter(Boolean).map(function (x) { return /sharp market/i.test(x) ? "second results feed" : x; }); txt = txt.slice(0, m.index + 1); }
+    }
+    src = src.filter(function (x, i) { return x && src.indexOf(x) === i; });
+    return txt + (src.length ? " \u00b7 Sources: " + src.join(" + ") : "");
   }
   function tpDate(iso, long) { var f = fmtTime(iso); return f.day + " · " + f.eat + " UK" + (f.uk ? ' <small class="tp-alt">(' + f.uk + " " + ALT_LBL + ")</small>" : ""); }
   function tpResWord(t) { return t.result === "open" ? (new Date(t.start) <= Date.now() ? "In play" : "Open") : resTxt(t); }
