@@ -32,10 +32,10 @@
 <body>
 <div id="bm-header"></div>
 <div data-page-root>
-<div class="page-head"><div class="wrap"><p class="eyebrow">In play</p><h1>Live <span>now</span></h1><p id="upd">Every tip and double leg in play, with the live score. Scores update every 5 minutes.</p></div></div>
+<div class="page-head"><div class="wrap"><p class="eyebrow">In play</p><h1>Live <span>now</span></h1><p id="upd">Every tip and double leg in play, with the live score. Scores update every minute.</p></div></div>
 <main class="wrap lv" style="max-width:760px">
 <div id="out"><div class="empty">Loading…</div></div>
-<p class="lv-note">Scores come from live feeds every 5 minutes while anything we published is in play; this page looks for new ones every minute. Results are settled from two independent sources. 18+ | BeGambleAware | Please gamble responsibly</p>
+<p class="lv-note">Scores come from live feeds every minute while anything we published is in play; this page looks for new ones every minute. Results are settled from two independent sources. 18+ | BeGambleAware | Please gamble responsibly</p>
 </main>
 </div>
 <div id="bm-footer"></div>
@@ -61,7 +61,7 @@ function render(){
     var o=c.legs[1-i],os=o.result&&o.result!=='open'?(/won/.test(o.result)?'other leg landed':o.result):(Date.parse(o.start)>now?'other leg to come':'other leg in play');
     rows.push({k:c.id+'#'+i,bet:c.id,dbl:true,sel:l.sel,price:l.price,ev:l.event,sport:l.sport||'Football',start:s,tag:'Double · leg '+(i+1)+' of 2 · '+os})})});
   rows.sort(function(a,b){return a.start-b.start});
-  var old=LJ&&(Date.now()-Date.parse(LJ.at))>15*60e3;
+  var old=LJ&&(Date.now()-Date.parse(LJ.at))>(LJ._raw?10:15)*60e3;
   /* 23 Dec fault fix (review of 105): the heading counted double LEGS ("In play now (8)" v menu "In play (7)" when a double had both legs live).
      It now counts BETS with app.js's ipWords() rule, as the menu and In play sections: a single once, a double once however many legs are live. The legs are still listed. */
   var bets={};rows.forEach(function(r){bets[r.bet]=r.dbl});var BL=Object.keys(bets).map(function(k){return{combo:bets[k]}});
@@ -72,10 +72,10 @@ function render(){
     h+='<div class="row '+c+(old?' old':'')+'"><div class="main"><div class="sel">'+(r.tag?'<span class="tag">DBL</span>':'<span class="tag s">'+esc(r.sport)+'</span>')+esc(r.sel)+' @ '+esc((+r.price).toFixed(2))+'</div><div class="ev">'+esc(r.ev)+'</div>'+(r.tag?'<div class="dl">'+esc(r.tag)+'</div>':'')+(it.line?'<div class="line">'+esc(it.line)+(it.st==='ft'?' · settled once two sources agree':'')+'</div>':'')+'</div>'+
       '<div class="sc"><b>'+esc(sc)+'</b><div class="ck">'+esc(ck)+'</div>'+(it.how?'<span class="how">'+esc(it.st==='ft'?it.how+' on this score':it.how)+'</span>':'')+'</div></div>'});
   document.getElementById('out').innerHTML=h;
-  document.getElementById('upd').textContent='Every tip and double leg in play, with the live score'+(LJ?' (scores at '+LJ.atUK+' UK'+(old?', updates paused':'')+')':'')+'. Scores update every 5 minutes.';
+  document.getElementById('upd').textContent='Every tip and double leg in play, with the live score'+(LJ?' (scores at '+LJ.atUK+' UK'+(old?', updates paused':'')+')':'')+'. Scores update every '+(LJ&&!LJ._raw?'5 minutes':'minute')+'.';
 }
 function loadData(){var s=document.createElement('script');s.src='/data.js?t='+Math.floor(Date.now()/600000);s.onload=function(){render();s.remove()};document.head.appendChild(s)}
-function loadLive(){if(document.hidden)return;fetch('/live.json?m='+Math.floor(Date.now()/60000),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&j.items){LJ=j;render()}}).catch(function(){})}
+function loadLive(){if(document.hidden)return;/* 23 Dec lag fix (SWITCH_BACK 111): newest of the minute file on the live branch and /live.json, via app.js */(window.BMLive&&BMLive.latest?BMLive.latest():fetch('/live.json?m='+Math.floor(Date.now()/60000),{cache:'no-store'}).then(function(r){return r.ok?r.json():null})).then(function(j){if(j&&j.items&&!(LJ&&LJ.at&&Date.parse(j.at)<Date.parse(LJ.at))){LJ=j;render()}}).catch(function(){})}
 loadData();loadLive();setInterval(loadLive,60000);setInterval(loadData,600000);setInterval(render,30000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)loadLive()});
 })();

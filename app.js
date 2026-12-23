@@ -11,7 +11,7 @@ window.BMLive = (function () {
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function get(k) { return (D && D.items && D.items[k]) || null; }
   function ageMin() { return D ? (Date.now() - Date.parse(D.at)) / 60000 : Infinity; }
-  function stale() { return ageMin() > 15; }
+  function stale() { return ageMin() > (D && D._raw ? 10 : 15); }
   function clock(it) {
     if (it.st === "live" && it.ao) { var m = Math.floor((Date.now() / 1000 - it.ao) / 60) + 1 + (it.base || 0), cap = it.base ? 90 : 45; return m > cap ? cap + "+'" : m + "'"; }
     return it.clock || "";
@@ -43,13 +43,32 @@ window.BMLive = (function () {
     var els = document.querySelectorAll("[data-lv]");
     for (var i = 0; i < els.length; i++) { var e = els[i], h = html(e.getAttribute("data-lv"), e.getAttribute("data-lvv"), !!e.getAttribute("data-lvl")) || e.getAttribute("data-lvf") || ""; if (e.innerHTML !== h) e.innerHTML = h; }
     var at = document.querySelectorAll("[data-lv-at]");
-    for (var j = 0; j < at.length; j++) at[j].textContent = D ? "Live scores at " + D.atUK + " UK, updated every 5 minutes" + (stale() ? " (updates paused, check back soon)" : "") : "";
+    for (var j = 0; j < at.length; j++) at[j].textContent = D ? "Live scores at " + D.atUK + " UK, updated every " + (D._raw ? "minute" : "5 minutes") + (stale() ? " (updates paused, check back soon)" : "") : "";
+  }
+  /* 23 Dec LIVE LAG FIX (SWITCH_BACK 111): live_watch.py publishes every minute's file to the repo's 'live' branch as s/<UTC YYYYMMDDHHMM>.json,
+     served by raw.githubusercontent.com within seconds (a new name each minute, so no CDN copy is ever stale; no Pages build needed).
+     We ask for the minute that began 20 s ago (the loop has pushed it by ~:06), then the two before it; the Pages /live.json is still read as a fallback and the newer file wins.
+     If the branch gives nothing three polls running (loop stopped: nothing in play), it is left alone for 5 minutes. */
+  var RAW = "https://raw.githubusercontent.com/BetMeisters/betmeisters-com-site/live/s/", rawMiss = 0, rawOff = 0;
+  function rawSlot(ms) { return new Date(ms).toISOString().slice(0, 16).replace(/[-:T]/g, ""); }
+  function getJ(u) { return fetch(u, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { return j && j.items ? j : null; }).catch(function () { return null; }); }
+  function fromRaw(now) {
+    if (now < rawOff) return Promise.resolve(null);
+    var tries = [20000, 80000, 140000];
+    function next(i) { return i >= tries.length ? Promise.resolve(null) : getJ(RAW + rawSlot(now - tries[i]) + ".json").then(function (j) { return j || next(i + 1); }); }
+    return next(0).then(function (j) { if (j) { rawMiss = 0; j._raw = true; } else if (++rawMiss >= 3) { rawMiss = 0; rawOff = now + 300000; } return j; });
+  }
+  function latest() {
+    var now = Date.now();
+    /* Pages copy: one URL per minute, every visitor in the same minute shares one CDN copy; the file itself is a few KB */
+    return Promise.all([fromRaw(now), getJ("/live.json?m=" + Math.floor(now / 60000))]).then(function (r) {
+      var a = r[0], b = r[1]; if (!a) return b; if (!b) return a; return Date.parse(a.at) >= Date.parse(b.at) ? a : b;
+    });
   }
   function load(force) {
     if (document.hidden || (!force && !document.querySelector("[data-lv]"))) return;
-    /* one URL per minute: every visitor in the same minute shares one CDN copy; the file itself is a few KB */
-    fetch("/live.json?m=" + Math.floor(Date.now() / 60000), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
-      if (!j || !j.items) return; D = j; got = Date.now(); paint(); subs.forEach(function (f) { try { f(j); } catch (e) { } });
+    latest().then(function (j) {
+      if (!j || (D && Date.parse(j.at) < Date.parse(D.at))) return; D = j; got = Date.now(); paint(); subs.forEach(function (f) { try { f(j); } catch (e) { } });
     }).catch(function () { });
   }
   if (typeof document !== "undefined") {
@@ -58,7 +77,7 @@ window.BMLive = (function () {
     setInterval(load, 60000); setInterval(paint, 30000);
     document.addEventListener("visibilitychange", function () { if (!document.hidden && Date.now() - got > 55000) load(); });
   }
-  return { get: get, html: html, slot: slot, paint: paint, load: load, stale: stale, clock: clock, tone: tone, at: function () { return D && D.atUK; }, onUpdate: function (f) { subs.push(f); } };
+  return { get: get, html: html, slot: slot, paint: paint, load: load, latest: latest, stale: stale, clock: clock, tone: tone, at: function () { return D && D.atUK; }, onUpdate: function (f) { subs.push(f); } };
 })();
 
 (function () {
