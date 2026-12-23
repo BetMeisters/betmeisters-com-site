@@ -16,7 +16,7 @@
     h.innerHTML = '<div class="in"><div class="mh-l"><h1>Every tip priced.<br><span>Every result kept.</span></h1>' +
       '<p>Our Meisters publish every tip before the start, with the price and the chance we give it. Winners and losers stay on the record. Pro tips are free until 1 January 2027.</p>' + '' +
       '<div class="acts"><a class="cta" href="/tips">See today\'s tips →</a><a class="cta2" href="/meisters">How the Meisters work</a></div>' +
-      (r ? '<div class="st"><div><b class="' + (r.pts >= 0 ? 'g' : '') + '">' + sg(r.pts) + '</b><span>points, Active Meisters</span></div><div><b>' + r.tips + '</b><span>settled tips, voids not counted</span></div><div><b>' + (r.roi >= 0 ? '+' : '−') + Math.abs(r.roi).toFixed(1) + '%</b><span>return on stakes</span></div>' +
+      (r ? '<div class="st"><div><b class="' + (r.pts >= 0 ? 'g' : '') + '">' + sg(r.pts) + '</b><span>points, Active Meisters</span></div><div><b>' + (r.tips >= 1000 ? Number(r.tips).toLocaleString('en-GB') : r.tips) + '</b><span>settled tips, voids not counted</span></div><div><b>' + (r.roi >= 0 ? '+' : '−') + Math.abs(r.roi).toFixed(1) + '%</b><span>return on stakes</span></div>' +
         (c ? '<div><b>' + c.pct + '%</b><span>beat the closing price</span></div>' : '') + '</div>' : '') + '</div>' + side + '</div>';
     if (side) h.classList.add('has-next');
     root.insertBefore(h, root.firstChild);
@@ -84,7 +84,7 @@
     if (pg === 'results' && f && f.record) {
       var r = f.record, c = f.clv, sgn = function (v) { return (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(2); };
       var st = document.createElement('div'); st.className = 'st ph-st';
-      st.innerHTML = '<div><b class="' + (r.pts >= 0 ? 'g' : '') + '">' + sgn(r.pts) + '</b><span>points, Active Meisters</span></div><div><b>' + r.tips + '</b><span>settled tips, voids not counted</span></div><div><b>' + (r.roi >= 0 ? '+' : '−') + Math.abs(r.roi).toFixed(1) + '%</b><span>return on stakes</span></div>' + (c ? '<div><b>' + c.pct + '%</b><span>beat the closing price</span></div>' : '');
+      st.innerHTML = '<div><b class="' + (r.pts >= 0 ? 'g' : '') + '">' + sgn(r.pts) + '</b><span>points, Active Meisters</span></div><div><b>' + (r.tips >= 1000 ? Number(r.tips).toLocaleString('en-GB') : r.tips) + '</b><span>settled tips, voids not counted</span></div><div><b>' + (r.roi >= 0 ? '+' : '−') + Math.abs(r.roi).toFixed(1) + '%</b><span>return on stakes</span></div>' + (c ? '<div><b>' + c.pct + '%</b><span>beat the closing price</span></div>' : '');
       left.appendChild(st);
     }
     w.appendChild(left); w.appendChild(side); head.classList.add('ph-big');

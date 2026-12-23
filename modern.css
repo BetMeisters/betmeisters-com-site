@@ -869,3 +869,142 @@ details.pf2-fold[open] > summary { margin-bottom: 8px; }
   .pm .pm-ml a{font-size:15px;font-weight:500;color:#C9D2E6;padding:10px 10px;border-bottom:0}
   .pm-more > summary{color:#B9C5DE}
 }
+
+/* ===== Owner 23 Dec 15:19 (draft): homepage + header polish - pure layout, spacing, sizes, alignment and card styling. No wording, links, figures or menu items changed. ===== */
+/* One card system for the page: cards 14px radius, inner tiles 10px, pills 6px; one soft shadow */
+:root { --r: 14px; --r-in: 10px; }
+body[data-page="home"] { --shadow: 0 1px 2px rgba(14,22,48,.05), 0 8px 24px -14px rgba(14,22,48,.22); }
+body[data-page="home"] .htips > li.htip, body[data-page="home"] .nh-list, body[data-page="home"] .nh-lead { border-radius: var(--r) !important; }
+body[data-page="home"] .htips > li.htip { box-shadow: var(--shadow); }
+/* calmer rhythm between homepage sections */
+@media (min-width: 761px) { body[data-page="home"] main { gap: 40px; } body[data-page="home"] .sec-head { margin-bottom: 14px; } }
+
+/* --- Header: slimmer gold bar, quieter nav with a gold marker for the current group --- */
+.utility .wrap { padding-block: 5px; }
+.utility .rg { letter-spacing: .01em; }
+.utility .seg { border-width: 1px; }
+.utility .seg button { min-height: 24px; padding: 4px 11px; font-size: 11.5px; }
+.mast { box-shadow: inset 0 -1px 0 rgba(255,255,255,.07), 0 8px 18px -10px rgba(5,12,30,.45); }
+.mast .wrap { padding-block: 12px; }
+.brand svg { width: 38px; }
+.brand-word { font-size: 27px; letter-spacing: .015em; }
+@media (min-width: 901px) {
+  .nav { gap: 2px; }
+  .nav .gn-top { position: relative; padding: 9px 14px; font-size: 15px; font-weight: 600; color: #D5DDF0; border-radius: 10px; }
+  .nav .gn-top:hover, .gn:focus-within > .gn-top { background: rgba(255,255,255,.07); color: #fff; }
+  .nav .gn-top[aria-current="page"] { background: none; color: #fff; }
+  .nav .gn-top[aria-current="page"]::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: 2px; height: 2px; border-radius: 2px; background: var(--yellow); }
+  .gn-c { font-size: 9px; opacity: .5; margin-left: 5px; vertical-align: 1px; }
+  .gn:hover .gn-c { opacity: .9; }
+}
+
+/* --- Hero (rev 15:31): headline across the top; left column = Next tip, 4 figures in one row, How it works (compact), buttons; Latest results fills the right column, top and bottom aligned --- */
+.pf { padding-block: 26px 30px; }
+.pf-in.hx-g { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); grid-template-areas: "hd hd" "left lr"; column-gap: 24px; row-gap: 18px; align-items: stretch; }
+.hx-hd { grid-area: hd; }
+.hx-g .hx-hd h1 { margin: 0 0 6px !important; font-size: clamp(30px, 3.4vw, 42px); line-height: 1.02; letter-spacing: .005em; }
+.hx-g .hx-hd .pf-sub { margin: 0; max-width: 860px; font-size: 15.5px; line-height: 1.45; color: #C9D2E6; }
+.hx-left { grid-area: left; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.hx-g .pf-next { margin: 0; display: block; padding: 16px 20px; border-radius: var(--r); }
+.hx-g .pf-next b { font-size: 24px; }
+.hx-g .pf-next .pf-nx-e { font-size: 15px; }
+/* the 4 figures: one compact row */
+.hx-g .pf-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0; }
+.hx-g .pf-st { padding: 10px 12px !important; border-radius: var(--r-in); }
+.hx-g .pf-st b { font-size: clamp(22px, 2.1vw, 27px); }
+.hx-g .pf-st span { font-size: 12px; line-height: 1.3; margin-top: 3px; }
+.hx-card { min-width: 0; display: flex; flex-direction: column; background: rgba(255,255,255,.055); border: 1px solid rgba(255,255,255,.12); border-radius: var(--r); padding: 14px 18px; }
+.hx-g .pf-nk { margin: 0 0 8px; font-size: 12px; letter-spacing: .08em; }
+/* How it works - compact, same width as the figures */
+.hx-g .pf-how { flex: 1 1 auto; justify-content: center; padding: 12px 16px; }
+.hx-g .pf-how .pf-steps { margin: 0; gap: 7px; }
+.hx-g .pf-how .pf-steps li { grid-template-columns: 24px 1fr; column-gap: 10px; row-gap: 0; }
+.hx-g .pf-how .pf-steps li::before { width: 22px; height: 22px; font-size: 12px; margin-top: 0; justify-self: start; }
+.hx-g .pf-how .pf-steps b { font-size: 14px; line-height: 1.3; }
+.hx-g .pf-how .pf-steps span { font-size: 12.5px; line-height: 1.35; color: #AEBBD6; }
+/* buttons and the Pro line on one row, on the shared bottom line */
+.hx-ft { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 18px; }
+.hx-ft .pf-acts a { border-radius: var(--r-in); }
+.hx-ft .pf-founders { margin: 0 !important; line-height: 1.35; }
+/* Latest results - the whole right column; rows spread evenly to fill the height, no stretched gap */
+.hx-g .pf-lr { grid-area: lr; padding: 18px 20px; }
+.hx-g .pf-lr .pf-lr-l { flex: 1 1 auto; margin: 2px 0 12px; gap: 0; align-content: space-between; }
+.hx-g .pf-lr .pf-lr-l li { padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,.06); }
+.hx-g .pf-lr .pf-lr-l li:last-child { border-bottom: 0; }
+.hx-g .pf-lr .pf-lr-w { padding-top: 12px; border-top: 1px solid rgba(255,255,255,.10); }
+.hx-g .pf-lr .pf-links { margin: 0; padding-top: 14px; display: flex; gap: 22px; flex-wrap: wrap; }
+.hx-g .pf-lr .pf-links .pf-all { margin: 0; padding: 0; }
+@media (min-width: 901px) and (max-width: 1100px) { .hx-g .pf-st { padding: 9px 10px !important; } .hx-g .pf-st span { font-size: 11.5px; } }
+/* tablet: one column */
+@media (max-width: 900px) {
+  .pf-in.hx-g { grid-template-columns: minmax(0, 1fr); grid-template-areas: "hd" "left" "lr"; row-gap: 14px; }
+  .hx-g .pf-lr .pf-lr-l li { padding: 5px 0; }
+}
+/* phones: headline, Next tip, figures 2x2, buttons, Latest results (How it works stays hidden on phones, as now) */
+@media (max-width: 760px) {
+  .pf { padding-block: 20px 24px; }
+  .hx-g .pf-how { display: none !important; }
+  .hx-g .hx-hd h1 { font-size: 28px; }
+  .hx-g .hx-hd .pf-sub { font-size: 15px; }
+  .hx-g .pf-next { padding: 14px 16px; }
+  .hx-g .pf-next b { font-size: 20px; }
+  .hx-g .pf-next .pf-nx-e { font-size: 14px; }
+  .hx-g .pf-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .hx-g .pf-st b { font-size: 24px; }
+  .hx-g .pf-st span { font-size: 12.5px; }
+  .hx-ft { display: block; }
+  .hx-ft .pf-founders { margin-top: 12px !important; }
+  .hx-card, .hx-g .pf-lr { padding: 14px; }
+  .hx-g .pf-lr .pf-lr-l li { padding: 5px 0; }
+  .hx-g .pf-lr .pf-links { gap: 4px 20px; padding-top: 12px; }
+  .hx-g .pf-lr .pf-links .pf-all { font-size: 15px; }
+}
+/* rev 15:32 (desktop): the 4 figures as a plain row - no tiles, thin dividers between them, top and bottom hairlines */
+@media (min-width: 901px) {
+  .hx-g .pf-stats { gap: 0; padding: 4px 0; border-top: 1px solid rgba(255,255,255,.12); border-bottom: 1px solid rgba(255,255,255,.12); }
+  .hx-g .pf-st { background: none; border: 0; border-radius: 0; padding: 10px 16px !important; }
+  .hx-g .pf-st:first-child { padding-left: 2px !important; }
+  .hx-g .pf-st + .pf-st { border-left: 1px solid rgba(255,255,255,.12); }
+  .hx-g .pf-st:hover { background: none; }
+  .hx-g .pf-st:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .hx-g .pf-st b { font-size: clamp(24px, 2.2vw, 30px); }
+  .hx-g .pf-st span { color: #9FB0D2; }
+}
+
+/* rev 15:35-15:37 (desktop): bottom row shared - buttons + Pro line (left) and the two links (right); Latest results box ends level with How it works */
+.pf-in.hx-g { grid-template-areas: "hd hd" "left lr" "ft links"; }
+.hx-ft { grid-area: ft; }
+.hx-g .hx-links { grid-area: links; align-self: center; margin: 0; padding: 0 0 0 2px; display: flex; gap: 10px 26px; flex-wrap: wrap; }
+.hx-g .hx-links .pf-all { margin: 0; padding: 0; font-size: 15.5px; }
+.hx-g .pf-lr .pf-lr-l { margin-bottom: 0; }
+.hx-g .pf-lr .pf-lr-w { margin-top: 12px; }
+@media (min-width: 901px) {
+  .hx-left { gap: 14px; }
+  .hx-g .pf-next { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; padding: 18px 22px; }
+  .hx-g .pf-next b { font-size: 26px; margin: 6px 0 4px; }
+  .hx-g .pf-next .pf-nx-e { font-size: 16px; }
+  .hx-g .pf-next .pf-nx-f { margin-top: 8px; }
+  /* figures: labels on one line - columns sized to their content */
+  .hx-g .pf-stats { grid-template-columns: repeat(4, auto); justify-content: space-between; padding: 8px 0; }
+  .hx-g .pf-st { padding: 8px 14px !important; }
+  .hx-g .pf-st:last-child { padding-right: 2px !important; }
+  .hx-g .pf-st span { white-space: nowrap; font-size: 11.5px; letter-spacing: -.005em; }
+  .hx-g .pf-st b { font-size: clamp(26px, 2.3vw, 32px); }
+  /* How it works: same width, less height - the three steps side by side */
+  .hx-g .pf-how { flex: 0 0 auto; padding: 12px 16px 14px; }
+  .hx-g .pf-how .pf-nk { margin-bottom: 8px; }
+  .hx-g .pf-how .pf-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 18px; }
+  .hx-g .pf-how .pf-steps li { grid-template-columns: 22px 1fr; column-gap: 8px; align-content: start; }
+  .hx-g .pf-how .pf-steps li::before { grid-row: 1; width: 20px; height: 20px; font-size: 11px; margin-top: 0; }
+  .hx-g .pf-how .pf-steps b { font-size: 13px; line-height: 1.3; }
+  .hx-g .pf-how .pf-steps span { grid-column: 1 / -1; font-size: 12px; line-height: 1.38; margin-top: 4px; }
+}
+@media (min-width: 901px) and (max-width: 1180px) { .hx-g .pf-st span { white-space: normal; } .hx-g .pf-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 900px) {
+  .pf-in.hx-g { grid-template-areas: "hd" "left" "ft" "lr" "links"; }
+  .hx-g .hx-links { padding-top: 2px; gap: 4px 20px; }
+  .hx-g .hx-links .pf-all { font-size: 15px; }
+}
+
+/* rev3 fix: keep the 4 figure labels inside the left column on wide desktops */
+@media (min-width: 1181px) { .hx-g .pf-stats { grid-template-columns: auto auto auto auto; justify-content: space-between; } .hx-g .pf-st { padding-left: 8px !important; padding-right: 8px !important; } .hx-g .pf-st:first-child { padding-left: 2px !important; } }

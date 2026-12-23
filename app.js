@@ -98,6 +98,8 @@
   /* ---------- small helpers ---------- */
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  /* Owner 23 Dec 15:35 (draft): whole-number counts in the thousands show a comma (1,108); display only */
+  function cn(n) { return typeof n === "number" && isFinite(n) && Math.abs(n) >= 1000 && n === Math.round(n) ? n.toLocaleString("en-GB") : n; }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function load(k, d) { try { var v = localStorage.getItem("bm-" + k); return v == null ? d : v; } catch (e) { return d; } }
   function save(k, v) { try { localStorage.setItem("bm-" + k, v); } catch (e) { } }
@@ -273,7 +275,7 @@
       var m = cum * RX.unit, me = $("#rx-money"); me.textContent = bust ? "Bank ran out" : gbp(m); me.className = "rx-big " + (bust || m < 0 ? "neg" : "pos"); /* review: no green profit once the bank has gone */
       $("#rx-chips").innerHTML = '<span>\u00a3' + RX.bank.toLocaleString("en-GB") + ' bank</span><span>\u00a3' + RX.unit + ' a point</span>' + (bust ? '<span class="rx-bust">bank ran out on ' + new Date(bust).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: SITE_TZ }) + ' \u00b7 use a smaller stake</span>' : '<span>bank now \u00a3' + Math.round(RX.bank + m).toLocaleString("en-GB") + '</span>');
       $("#rx-bank").textContent = "\u00a3" + RX.bank.toLocaleString("en-GB"); $("#rx-unit").textContent = "\u00a3" + RX.unit;
-      var sB = stats(B); $("#rx-n").textContent = sB.settled; var r = $("#rx-roi"); r.textContent = sB.roi == null ? "\u2013" : pct(sB.roi, true); /* same counting as the summary line (voids not counted) */ r.className = cum >= 0 ? "pos" : "neg";
+      var sB = stats(B); $("#rx-n").textContent = cn(sB.settled); var r = $("#rx-roi"); r.textContent = sB.roi == null ? "\u2013" : pct(sB.roi, true); /* same counting as the summary line (voids not counted) */ r.className = cum >= 0 ? "pos" : "neg";
       $("#rx-dd").textContent = dd < 0 ? gbp(dd * RX.unit) : "\u00a30";
       [].forEach.call(box.querySelectorAll("#rx-since button"), function (b) { b.classList.toggle("on", b.getAttribute("data-v") === RX.since); });
     };
@@ -315,7 +317,7 @@
     var openL = L.filter(function (t) { return t.result === "open"; }).sort(byStart), done = L.filter(function (t) { return t.result !== "open"; }).sort(byStart).reverse();
     var row = function (t) { var tm = fmtTime(t.start), p = t.result === "open" ? null : profit(t);
       return '<li><span class="cm-when">' + (t.result === "open" ? tm.day + " " + tm.eat : '<span class="res ' + t.result + '"' + resTitle(t) + '>' + resTxt(t) + "</span>") + '</span><span class="cm-sel"><b>' + esc(t.selection) + "</b> " + fmtOdds(t.price) + ' <small>' + esc(t.sport) + " · " + esc(t.event) + (t.edgeNote ? " · " + esc(t.edgeNote) : "") + "</small></span>" + (p == null ? "" : '<span class="num pts ' + cls(p) + '">' + pts(p) + "</span>") + "</li>"; };
-    return '<section class="close-strip" id="close" aria-labelledby="h-close"><div class="cm-head"><span class="avatar close" aria-hidden="true">CM</span><div><h3 id="h-close">The Close Meister <small>tracking only</small></h3><p class="cm-sub">Near misses: selections that came within 2 points of our edge floor at two or more UK bookmakers. Notional 0.5 pt each, kept out of every total. It shows whether our floor is too strict.</p></div><p class="cm-sum">' + (L.length ? "Record <b>" + s.won + "–" + s.lost + '</b> · <b class="pts ' + cls(s.profit) + '">' + pts(s.profit) + " pts</b> · ROI " + pct(s.roi, true) + " · " + s.open + " open" : "Starts today") + "</p></div>" +
+    return '<section class="close-strip" id="close" aria-labelledby="h-close"><div class="cm-head"><span class="avatar close" aria-hidden="true">CM</span><div><h3 id="h-close">The Close Meister <small>tracking only</small></h3><p class="cm-sub">Near misses: selections that came within 2 points of our edge floor at two or more UK bookmakers. Notional 0.5 pt each, kept out of every total. It shows whether our floor is too strict.</p></div><p class="cm-sum">' + (L.length ? "Record <b>" + cn(s.won) + "–" + cn(s.lost) + '</b> · <b class="pts ' + cls(s.profit) + '">' + pts(s.profit) + " pts</b> · ROI " + pct(s.roi, true) + " · " + s.open + " open" : "Starts today") + "</p></div>" +
       (openL.length || done.length ? '<div class="cm-body' + (done.length ? " has-chart" : "") + '"><ul class="cm-list">' + openL.slice(0, 10).map(row).join("") + done.slice(0, 6).map(row).join("") + "</ul>" +
         /* Owner 3 Nov: test graph in the lower-right corner, shown once the first Close Meister tips settle */
         (done.length ? '<div class="cm-chart"><p class="cm-chart-h">Running profit (notional pts)</p><div data-cm-chart></div></div>' : "") + "</div>" : "") + "</section>";
@@ -401,13 +403,13 @@
     sec.hidden = !l.length && !A.length && !C.length;
     if (countEl) countEl.textContent = l.length + A.length + C.length;
     /* Owner 12 Nov 12:45: nothing vanishes between the off and the result; the home strip shows the first few and expands in place */
-    var tipsH = l.length ? (max && l.length > max ? inPlayList(l.slice(0, max)) + '<div class="ip-rest" hidden>' + inPlayList(l.slice(max)) + '</div><button type="button" class="inplay-more ip-toggle">Show all ' + l.length + " tips in play ▾</button>" : inPlayList(l)) : "";
+    var tipsH = l.length ? (max && l.length > max ? inPlayList(l.slice(0, max)) + '<div class="ip-rest" hidden>' + inPlayList(l.slice(max)) + '</div><button type="button" class="inplay-more ip-toggle">Show all ' + cn(l.length) + " tips in play ▾</button>" : inPlayList(l)) : "";
     var accH = A.length ? '<div class="ip-accas"><p class="ip-sub">Accas in play · ' + A.length + "</p>" + A.map(accaLiveRow).join("") + "</div>" : "";
     var cmbH = C.length ? '<div class="ip-accas ip-combos"><p class="ip-sub">Doubles in play · ' + C.length + "</p>" + C.map(comboLiveRow).join("") + "</div>" : "";
-    if (multi && l.length) tipsH = '<p class="ip-sub ip-sub-tips">Tips in play · ' + l.length + "</p>" + tipsH;
+    if (multi && l.length) tipsH = '<p class="ip-sub ip-sub-tips">Tips in play · ' + cn(l.length) + "</p>" + tipsH;
     el.innerHTML = tipsH + cmbH + accH;
     var tg = el.querySelector(".ip-toggle");
-    if (tg) tg.addEventListener("click", function () { var r = el.querySelector(".ip-rest"), open = r.hidden; r.hidden = !open; tg.textContent = open ? "Show fewer ▴" : "Show all " + l.length + " tips in play ▾"; });
+    if (tg) tg.addEventListener("click", function () { var r = el.querySelector(".ip-rest"), open = r.hidden; r.hidden = !open; tg.textContent = open ? "Show fewer ▴" : "Show all " + cn(l.length) + " tips in play ▾"; });
   }
   window.BMAccaLive = { list: accasLive, row: accaLiveRow };
   function settled() { return TIPS.filter(function (t) { return t.result !== "open" && !isRetired(t); }).sort(byStart); } /* Owner 9 Nov: retired Fine Margins not listed */
@@ -598,7 +600,7 @@
     if (!c.length) return "";
     var beat = c.filter(function (t) { return t.close < t.price; }), pb = 0;
     beat.forEach(function (t) { pb += profit(t); });
-    return '<p class="clv-line"><b>Beat the starting / closing price on ' + beat.length + " of " + c.length + "</b> settled tips (" + Math.round(beat.length / c.length * 100) + "%), worth " + pts(pb) + " pts at the published price. Get on early for the best odds.</p>";
+    return '<p class="clv-line"><b>Beat the starting / closing price on ' + cn(beat.length) + " of " + cn(c.length) + "</b> settled tips (" + Math.round(beat.length / c.length * 100) + "%), worth " + pts(pb) + " pts at the published price. Get on early for the best odds.</p>";
   }
   /* Owner 14 Nov 10:29: CLV is THE measure from now. CLV = published price x Pinnacle's closing fair chance - 1 (the edge still there at the off).
      Counted only where the close is matched to the same market; anything beyond +/-30% is treated as a mismatched market and left out. Racing is v SP, shown separately. */
@@ -629,7 +631,7 @@
     return '<section class="score' + (opts.all ? " all" : "") + '" style="--sc:' + (opts.color || (opts.tier ? TIER_COLOR[opts.tier] : TIER_COLOR.pro)) + '" aria-label="' + esc(name) + ' scorecard">' +
       '<div class="score-top">' + title + head + "</div>" +
       '<p class="score-big pts ' + cls(s.profit) + '">' + pts(s.profit) + "<small>pts</small></p>" +
-      '<dl class="kv"><div><dt>Won–Lost</dt><dd>' + s.won + "–" + s.lost + "</dd></div><div><dt>ROI</dt><dd>" + pct(s.roi, true) + "</dd></div><div><dt>Strike</dt><dd>" + pct(s.strike) + "</dd></div><div><dt>CLV</dt><dd>" + (function () { var c = clvStats(list); return c.n ? '<span class="pts ' + cls(c.avg) + '">' + clvTxt(c.avg) + "</span> <small>(" + c.n + ")</small>" : "\u2013"; })() + "</dd></div></dl>" +
+      '<dl class="kv"><div><dt>Won–Lost</dt><dd>' + cn(s.won) + "–" + cn(s.lost) + "</dd></div><div><dt>ROI</dt><dd>" + pct(s.roi, true) + "</dd></div><div><dt>Strike</dt><dd>" + pct(s.strike) + "</dd></div><div><dt>CLV</dt><dd>" + (function () { var c = clvStats(list); return c.n ? '<span class="pts ' + cls(c.avg) + '">' + clvTxt(c.avg) + "</span> <small>(" + cn(c.n) + ")</small>" : "\u2013"; })() + "</dd></div></dl>" +
       '<div class="wl-wrap"><div class="wl" aria-label="Last 12 results, oldest on the left, latest on the right">' + (recent.length ? recent.map(function (t, i) { return '<i class="' + t.result + (i === recent.length - 1 ? " latest" : "") + '" title="' + esc(t.selection) + ": " + resTxt(t) + " (" + fmtTime(t.start).day + ')"></i>'; }).join("") + '</div><div class="wl-key"><span>latest &rarr;</span></div>' : '<span class="score-note">No settled tips yet</span></div>') + "</div>" +
       '<p class="score-note">' + s.open + " open · " + s.void + " void</p>" +
       "</section>";
@@ -732,7 +734,7 @@
         var s = stats(mine.filter(c[2])), none = !s.settled && !s.open;
         return '<div class="mtile ' + c[1] + (none ? " none" : "") + '"><span class="mtile-h">' + c[0] + '</span>' +
           '<span class="mtile-pl pts ' + cls(s.profit) + '">' + pts(s.profit) + "</span>" +
-          '<span class="mtile-row"><span>Won–Lost</span><b>' + s.won + "–" + s.lost + "</b></span>" +
+          '<span class="mtile-row"><span>Won–Lost</span><b>' + cn(s.won) + "–" + cn(s.lost) + "</b></span>" +
           '<span class="mtile-row"><span>ROI</span><b class="pts ' + cls(s.roi || 0) + '">' + pct(s.roi, true) + "</b></span></div>";
       }).join("") + "</div></div>";
     }).join("");
@@ -1274,7 +1276,7 @@
   /* Owner 12 Nov 15:21: tab bar in the filter-pill style, used on Meisters, News and Reviews */
   function tabBar(el, label, tabs, cur, onPick) {
     el.innerHTML = '<div class="filters pg-tabs" role="tablist" aria-label="' + esc(label) + '"><span class="seg-label">' + esc(label) + "</span>" + tabs.map(function (t) {
-      return '<button type="button" class="pill" role="tab" data-tab="' + esc(t[0]) + '" aria-pressed="' + (t[0] === cur) + '" aria-selected="' + (t[0] === cur) + '">' + (t[2] ? '<span class="mdot" style="background:' + t[2] + '"></span>' : "") + esc(t[1]) + (t[3] != null ? ' <b class="tab-n">' + t[3] + "</b>" : "") + "</button>"; }).join("") + "</div>";
+      return '<button type="button" class="pill" role="tab" data-tab="' + esc(t[0]) + '" aria-pressed="' + (t[0] === cur) + '" aria-selected="' + (t[0] === cur) + '">' + (t[2] ? '<span class="mdot" style="background:' + t[2] + '"></span>' : "") + esc(t[1]) + (t[3] != null ? ' <b class="tab-n">' + cn(t[3]) + "</b>" : "") + "</button>"; }).join("") + "</div>";
     $$("[data-tab]", el).forEach(function (b) { b.addEventListener("click", function () { onPick(b.getAttribute("data-tab")); }); });
   }
   /* ---------- filters (tips & results pages) ---------- */
@@ -1458,24 +1460,24 @@
   function oddsTxt(a) { return a ? a.v.toFixed(2) : "–"; }
   function headline(el, list, opt) {
     var m = measures(list), d = m.profit - m.exp, dw = m.wins - m.expW, r1 = function (x) { return Math.round(x * 10) / 10; };
-    var h = tile("Running profit", pts(m.profit) + "<small>pts</small>", m.settled + m.void + " settled · " + pts(m.staked).replace("+", "") + " pts staked · ROI " + pct(m.roi, true), cls(m.profit)) +
+    var h = tile("Running profit", pts(m.profit) + "<small>pts</small>", cn(m.settled + m.void) + " settled · " + pts(m.staked).replace("+", "") + " pts staked · ROI " + pct(m.roi, true), cls(m.profit)) +
       tile("Profit v expected", (d >= 0 ? "+" : "−") + Math.abs(d).toFixed(2) + "<small>pts</small>", "Made " + pts(m.profit) + " pts; our edges expected " + pts(m.exp), cls(d)) +
-      (function () { var cv = clvStats(list); return tile("Average CLV", clvTxt(cv.avg), cv.n ? cv.n + " tips v the fair price at the close" : "Measured from each tip's closing price", cv.avg == null ? "" : cls(cv.avg)); })() +
-      tile("Beat SP / closing price", m.beat == null ? "–" : pct(m.beat), m.closeN ? m.closeN + " tips so far, each v the closing fair price" : "Closing prices tracked for every tip", m.beat == null ? "" : m.beat >= 0.5 ? "pos" : "neg") +
+      (function () { var cv = clvStats(list); return tile("Average CLV", clvTxt(cv.avg), cv.n ? cn(cv.n) + " tips v the fair price at the close" : "Measured from each tip's closing price", cv.avg == null ? "" : cls(cv.avg)); })() +
+      tile("Beat SP / closing price", m.beat == null ? "–" : pct(m.beat), m.closeN ? cn(m.closeN) + " tips so far, each v the closing fair price" : "Closing prices tracked for every tip", m.beat == null ? "" : m.beat >= 0.5 ? "pos" : "neg") +
       tile("Average edge", m.avgEdge == null ? "–" : pct(m.avgEdge, true), "Across every tip published", "");
     /* Owner 19 Nov 19:26: even number of boxes everywhere (6 without the odds block, 8 with it) */
-    if (!(opt && opt.odds)) { var dec0 = m.won + m.lost; h += tile("Strike rate", dec0 ? pct(m.won / dec0) : "–", m.won + " won of " + dec0 + " decided (voids out) · our chances expected " + m.expW.toFixed(1), ""); }
+    if (!(opt && opt.odds)) { var dec0 = m.won + m.lost; h += tile("Strike rate", dec0 ? pct(m.won / dec0) : "–", cn(m.won) + " won of " + cn(dec0) + " decided (voids out) · our chances expected " + m.expW.toFixed(1), ""); }
     if (opt && opt.odds) {
       var pr = avgOdds(list.filter(isNP)), fr = avgOdds(list.filter(isNF));
       h += tile("Average odds · NCM Pro", oddsTxt(pr), pr ? pr.n + " NCM Pro tips" : "No NCM Pro tips yet", "") + tile("Average odds · NCM Free", oddsTxt(fr), fr ? fr.n + " NCM Free tips" : "No NCM Free tips yet", "");
-      var dec = m.won + m.lost; h += tile("Strike rate", dec ? pct(m.won / dec) : "–", m.won + " won of " + dec + " decided (voids out) · average odds " + oddsTxt(avgOdds(list)), "");
+      var dec = m.won + m.lost; h += tile("Strike rate", dec ? pct(m.won / dec) : "–", cn(m.won) + " won of " + cn(dec) + " decided (voids out) · average odds " + oddsTxt(avgOdds(list)), "");
     }
     if (opt && opt.four) { /* Owner 29 Nov 13:55: Performance keeps 4 boxes; the table below has the rest */
       var dec4 = m.won + m.lost;
-      h = tile("Running profit", pts(m.profit) + "<small>pts</small>", m.settled + " settled (voids not counted) · ROI " + pct(m.roi, true), cls(m.profit)) +
-        tile("Beat the closing price", m.beat == null ? "–" : pct(m.beat), m.closeN ? m.closeN + " tips with a closing price" : "", m.beat == null ? "" : m.beat >= 0.5 ? "pos" : "neg") +
+      h = tile("Running profit", pts(m.profit) + "<small>pts</small>", cn(m.settled) + " settled (voids not counted) · ROI " + pct(m.roi, true), cls(m.profit)) +
+        tile("Beat the closing price", m.beat == null ? "–" : pct(m.beat), m.closeN ? cn(m.closeN) + " tips with a closing price" : "", m.beat == null ? "" : m.beat >= 0.5 ? "pos" : "neg") +
         tile("Average edge", m.avgEdge == null ? "–" : pct(m.avgEdge, true), "Our chance × the price, minus 1, at publication", "") +
-        tile("Strike rate", dec4 ? pct(m.won / dec4) : "–", m.won + " won of " + dec4 + " decided" + (opt.noOdds ? "" : " · average odds " + oddsTxt(avgOdds(list))), "");
+        tile("Strike rate", dec4 ? pct(m.won / dec4) : "–", cn(m.won) + " won of " + cn(dec4) + " decided" + (opt.noOdds ? "" : " · average odds " + oddsTxt(avgOdds(list))), "");
       el.innerHTML = '<div class="hl-grid hl4">' + h + "</div>"; return;
     }
     el.innerHTML = '<div class="hl-grid' + (opt && opt.odds ? " hl7" : " hl6") + '">' + h + "</div>";
@@ -1492,7 +1494,7 @@
     var form = function (l) { return '<span class="ptt-f">' + l.filter(function (t) { return t.result !== "open" && t.result !== "void"; }).sort(byStart).slice(-10).map(function (t) { return '<i class="' + (/won|placed/.test(t.result) ? "w" : "l") + '"></i>'; }).join("") + "</span>"; };
     var row = function (lab, l, col, cls0) { var m = stats(l), c = clvStats(l), n = m.settled;
       if (!n && !l.length) return "";
-      return '<tr class="' + (cls0 || "") + '"><th scope="row">' + (col ? '<i class="gl-dot" style="background:' + col + '"></i>' : "") + lab + '</th><td>' + n + "</td><td>" + m.won + "–" + m.lost + '</td><td class="pts ' + cls(m.profit) + '"><b>' + pts(m.profit) + "</b></td><td>" + pct(m.roi, true) + "</td><td>" + (m.strike == null ? "–" : pct(m.strike)) + '</td><td class="pts ' + (c.avg == null ? "" : cls(c.avg)) + '">' + clvTxt(c.avg) + "</td><td>" + form(l) + "</td></tr>"; };
+      return '<tr class="' + (cls0 || "") + '"><th scope="row">' + (col ? '<i class="gl-dot" style="background:' + col + '"></i>' : "") + lab + '</th><td>' + cn(n) + "</td><td>" + cn(m.won) + "–" + cn(m.lost) + '</td><td class="pts ' + cls(m.profit) + '"><b>' + pts(m.profit) + "</b></td><td>" + pct(m.roi, true) + "</td><td>" + (m.strike == null ? "–" : pct(m.strike)) + '</td><td class="pts ' + (c.avg == null ? "" : cls(c.avg)) + '">' + clvTxt(c.avg) + "</td><td>" + form(l) + "</td></tr>"; };
     var body = P2M.map(function (id) { var ml = L.filter(function (t) { return t.meister === id; });
       var r = '<tr class="ptt-m"><th scope="row" colspan="8"><i class="gl-dot" style="background:' + MPF[id][0] + '"></i><a href="/meisters#' + id + '">' + esc(MSHORT[id] || GL_NAME[id]) + "</a></th></tr>" + /* totals are in Meister v Meister above */
         row((GL_NAME[id] || MCODE[id]) + " Pro", ml.filter(function (t) { return t.tier === "pro"; }), MPF[id][0], "ptt-t") +
@@ -1592,7 +1594,7 @@
       return '<tr><td class="mono">' + esc(ft.eat) + ' <small>UK</small>' + ALT(ft, "<br><small>", "</small>") + '</td><td>' + (locked(t) ? '<b>\ud83d\udd12 Pro selection</b><small class="pp-ev"><br>' + esc(t.sport) + ' \u00b7 for subscribers</small>' : '<b>' + esc(t.selection) + '</b><small class="pp-ev"><br>' + esc(t.event) + ' \u00b7 ' + esc(t.comp || t.sport) + '</small>') + '</td><td class="mono">' + (locked(t) ? esc(priceBand(t.price)) : t.price) + '</td><td class="mono pp-ch">' + (t.prob ? pct(t.prob) : "\u2013") + '</td><td class="mono pos">' + (locked(t) ? "Pro" : e == null ? "\u2013" : pct(e, true)) + '</td><td>' + (t.result === "open" ? "Open" : '<b class="pts ' + cls(profit(t)) + '">' + t.result.toUpperCase() + " " + pts(profit(t)) + "</b>") + "</td></tr>";
     }).join("");
     var byDay = {}; L.forEach(function (t) { var k = dayKey(tDay(t)); (byDay[k] = byDay[k] || []).push(t); });
-    var run = 0, dayRows = Object.keys(byDay).sort().map(function (k) { var s = stats(byDay[k]); run += s.profit; return '<tr><td>' + esc(dayLabel(k)) + '</td><td class="mono">' + byDay[k].length + '</td><td class="mono">' + s.won + "\u2013" + s.lost + (s.void ? " (" + s.void + " void)" : "") + (s.open ? " \u00b7 " + s.open + " open" : "") + '</td><td class="mono pts ' + cls(s.profit) + '">' + pts(s.profit) + '</td><td class="mono pts ' + cls(run) + '">' + pts(run) + "</td></tr>"; }).reverse().join("");
+    var run = 0, dayRows = Object.keys(byDay).sort().map(function (k) { var s = stats(byDay[k]); run += s.profit; return '<tr><td>' + esc(dayLabel(k)) + '</td><td class="mono">' + byDay[k].length + '</td><td class="mono">' + cn(s.won) + "\u2013" + cn(s.lost) + (s.void ? " (" + s.void + " void)" : "") + (s.open ? " \u00b7 " + s.open + " open" : "") + '</td><td class="mono pts ' + cls(s.profit) + '">' + pts(s.profit) + '</td><td class="mono pts ' + cls(run) + '">' + pts(run) + "</td></tr>"; }).reverse().join("");
     el.innerHTML = (tod.length ? '<div class="pf-panel" style="border-top-color:' + TIER_COLOR.propick + '"><div class="pf-hd"><h3>Today\u2019s Pro Picks</h3><p>Up to five NCM Pro tips a day, chosen by the numbers: edge +6% to +12% at the current price, at least 2 hours before the start, highest edge first; never a NAP or a Special.</p></div><div class="pf-body"><table class="tbl pp-tbl"><thead><tr><th>Starts</th><th>Pick</th><th>Price</th><th class="pp-ch">Chance</th><th>Edge</th><th>Result</th></tr></thead><tbody>' + rows + "</tbody></table></div></div>" : "") +
       '<div id="pp-head" style="margin:16px 0"></div>' +
       '<div class="pf-panel" style="border-top-color:' + TIER_COLOR.propick + '"><div class="pf-hd"><h3>Pro Picks running profit</h3><p>Points after each settled Pro Pick, 1 pt each at the published price.</p></div><div class="pf-body"><div id="pp-chart"></div></div></div>' +
@@ -1607,10 +1609,10 @@
     var d7 = new Date(Date.now() - 6 * 864e5).toISOString(), w = clvStats(since(dayKey(d7))), off = clvStats(since("2026-11-14"));
     var ncm = clvStats(L.filter(function (t) { return t.meister === "cruncher"; })), tom = clvStats(L.filter(function (t) { return t.meister === "meister"; }));
     var tl = function (lab, c, sub) { return tile(lab, clvTxt(c.avg), sub, c.avg == null ? "" : cls(c.avg)); };
-    var h = tl("Average CLV", all, all.n + " tips measured, Active Meisters") +
+    var h = tl("Average CLV", all, cn(all.n) + " tips measured, Active Meisters") +
       tile("Beat the close", all.beat == null ? "\u2013" : pct(all.beat), "Share of tips still value at the off", all.beat == null ? "" : all.beat >= 0.5 ? "pos" : "neg") +
-      tl("Official CLV", off, off.n ? off.n + " tips measured so far" : "First closes land as today's games start") +
-      tl("Last 7 days", w, w.n + " tips") + tl("NCM", ncm, ncm.n + " tips");
+      tl("Official CLV", off, off.n ? cn(off.n) + " tips measured so far" : "First closes land as today's games start") +
+      tl("Last 7 days", w, cn(w.n) + " tips") + tl("NCM", ncm, cn(ncm.n) + " tips");
     var by = {}; L.forEach(function (t) { if (clvOf(t) == null || t.result === "void") return; var k = dayKey(tDay(t)); (by[k] = by[k] || []).push(clvOf(t)); });
     var ks = Object.keys(by).sort();
     ks.forEach(function (k) { var v = by[k]; by[k].avg = v.reduce(function (x, y) { return x + y; }, 0) / v.length; by[k].beat = v.filter(function (x) { return x > 0; }).length / v.length; });
@@ -1632,7 +1634,7 @@
     var svg2 = ks.length ? barSvg(ks.map(function (k) { return by[k].beat; }), function (x) { return pct(x); }, "Beat the close by day", 0.5) : "";
     var groups = [["Number Cruncher Pro", isNP], ["Number Cruncher Free", isNF]]
       .concat(["F", "T", "B", "U"].map(function (k) { return [SPORTN[k], function (t) { return sportK(t) === k; }]; }));
-    var rows = groups.map(function (g) { var c = clvStats(L.filter(g[1])); return "<tr><td>" + esc(g[0]) + '</td><td class="n">' + c.n + '</td><td class="n pts ' + (c.avg == null ? "" : cls(c.avg)) + '">' + clvTxt(c.avg) + '</td><td class="n">' + (c.beat == null ? "\u2013" : pct(c.beat)) + "</td></tr>"; }).join("");
+    var rows = groups.map(function (g) { var c = clvStats(L.filter(g[1])); return "<tr><td>" + esc(g[0]) + '</td><td class="n">' + cn(c.n) + '</td><td class="n pts ' + (c.avg == null ? "" : cls(c.avg)) + '">' + clvTxt(c.avg) + '</td><td class="n">' + (c.beat == null ? "\u2013" : pct(c.beat)) + "</td></tr>"; }).join("");
     var R = L.filter(function (t) { return sportK(t) === "R" && t.racingMethod === "v2" && typeof t.close === "number" && t.close > 1 && t.result !== "void"; }), rb = R.filter(function (t) { return t.price > 1 + (t.close - 1) * 0.98; }).length; /* Owner 19 Nov: racing v2 measured against Betfair SP (net of 2% commission) */
     var hb = h.split(/(?=<div class="hl-tile)|(?=<a class="hl-tile)|(?=<section class="hl)/).filter(Boolean); /* Owner 29 Nov 13:55: 3 key figures, the by-day charts folded away */
     el.innerHTML = '<div class="hl-grid hl3">' + (hb.length > 3 ? hb.slice(0, 3).join("") : h) + "</div>" +
@@ -1693,17 +1695,18 @@
     if (!el) return;
     var m = measures(p2Set()), F = BM.NEWSFEED || { articles: [] }, A = (F.articles || []).slice(0, 3), lead = A[0];
     var st = function (big, lab, c) { return '<a class="pf-st" href="/performance"><b class="' + (c || "") + '">' + big + "</b><span>" + lab + "</span></a>"; };
-    el.innerHTML = '<div class="pf-in"><div class="pf-l"><h1>Every tip priced. <span>Every result kept.</span></h1>' +
-      '<p class="pf-sub">Two Meisters. Every tip published before the start, with its price and our chance. Winners and losers stay on the record.</p>' + nextTipCard() +
+    /* Owner 23 Dec 15:19 (draft): hero rearranged (rev 15:37) - headline across the top; left: Next tip, the 4 figures in one row, How it works (compact); right: Latest results box (top and bottom line up with the left); bottom row: buttons + Pro line on the left, the two links on the right. Wording unchanged. */
+    el.innerHTML = '<div class="pf-in hx-g"><div class="hx-hd"><h1>Every tip priced. <span>Every result kept.</span></h1>' +
+      '<p class="pf-sub">Two Meisters. Every tip published before the start, with its price and our chance. Winners and losers stay on the record.</p></div><div class="hx-left">' + nextTipCard() +
       '<div class="pf-stats">' + st(pts(m.profit), "points, Active Meisters", m.profit >= 0 ? "g" : "") + st(pct(m.roi, true), "return on stakes") +
-      (function () { var w = weekStats(p2Set()); return w.weeks ? st(w.up + " of " + w.weeks, "weeks in profit (full weeks, UK)", w.up * 2 >= w.weeks ? "g" : "") : ""; })() + st(p2Set().filter(function (t) { return t.result !== "void"; }).length, "settled tips, voids not counted") + "</div>" +
-      '<div class="pf-acts"><a class="pf-cta" href="/tips">See today\'s tips →</a><a class="pf-cta2" href="/meisters">Meet the Meisters</a></div><p class="pf-founders" style="margin-top:12px;font-size:14px;color:#DCE4F5">Pro tips are free until 1 January 2027.</p></div>' +
+      (function () { var w = weekStats(p2Set()); return w.weeks ? st(w.up + " of " + w.weeks, "weeks in profit (full weeks, UK)", w.up * 2 >= w.weeks ? "g" : "") : ""; })() + st(cn(p2Set().filter(function (t) { return t.result !== "void"; }).length), "settled tips, voids not counted") + "</div>" +
       /* Owner 29 Nov 13:55: the hero's news panel (news is lower down) becomes 'How it works' for newcomers */
-      '<div class="pf-news pf-how"><p class="pf-nk">How it works</p><ol class="pf-steps">' +
+      '<div class="hx-card pf-how"><p class="pf-nk">How it works</p><ol class="pf-steps">' +
         '<li><b>We price every game</b><span>Our chance comes from the sharp betting market with the bookmaker margin removed.</span></li>' +
         '<li><b>We tip only where the price is bigger</b><span>Every tip goes out before the start with its price, our chance and the stake.</span></li>' +
         '<li><b>Every result stays on the record</b><span>Winners and losers, settled from two sources and never edited.</span></li>' +
-      '</ol>' + (function () { /* Owner 14 Dec 12:25: fill the How it works gap - latest results, computed live from the record */
+      '</ol></div></div>' +
+      '<div class="hx-ft"><div class="pf-acts"><a class="pf-cta" href="/tips">See today\'s tips →</a><a class="pf-cta2" href="/meisters">Meet the Meisters</a></div><p class="pf-founders" style="margin-top:12px;font-size:14px;color:#DCE4F5">Pro tips are free until 1 January 2027.</p></div>' + (function () { /* Owner 14 Dec 12:25: fill the How it works gap - latest results, computed live from the record */
         var D = p2Done().slice(-6).reverse(), tot = 0; if (!D.length) return "";
         D.forEach(function (t) { tot += profit(t); });
         var w = weekStats(p2Set()), cur = ukWeek(new Date().toISOString()), tw = 0, tn = 0;
@@ -1712,13 +1715,14 @@
         /* Owner 23 Dec 14:23 (draft): every row shows its sport; a double shows its combined price and both legs (selection, sport, leg result) */
         var spN = function (x) { x = x || "Football"; return x === "American football" ? "NFL" : x === "Esports" ? "eSports" : x; };
         var legM = function (r) { return /won/.test(r || "") ? ["w", "\u2713"] : /lost/.test(r || "") ? ["l", "\u2717"] : r === "void" ? ["v", "\u2013"] : ["o", "\u00b7"]; };
-        return '<div class="pf-lr"><p class="pf-nk">Latest results</p><ul class="pf-lr-l">' + D.map(function (t) { var pl = profit(t), c = pl > 0 ? "w" : pl < 0 ? "l" : "v";
+        return '<div class="hx-card pf-lr"><p class="pf-nk">Latest results</p><ul class="pf-lr-l">' + D.map(function (t) { var pl = profit(t), c = pl > 0 ? "w" : pl < 0 ? "l" : "v";
           var body = t.combo && t.legs ? '<span class="pf-lr-h"><span class="pf-lr-sp dbl">Double</span><span class="pf-lr-t">' + t.legs.length + " legs @ " + fmtOdds(t.price) + "</span></span>" +
               '<span class="pf-lr-legs">' + t.legs.map(function (l) { var m = legM(l.result); return '<span class="pf-lr-leg ' + m[0] + '"><b aria-label="' + esc(l.result || "open") + '">' + m[1] + "</b>" + esc(l.sel || "") + " <i>" + esc(spN(l.sport)) + "</i></span>"; }).join("") + "</span>"
             : '<span class="pf-lr-h"><span class="pf-lr-sp">' + esc(spN(t.sport)) + '</span><span class="pf-lr-t">' + esc(t.selection || t.sel || "") + "</span></span>";
           return '<li class="' + c + (t.combo ? " dbl" : "") + '"><span class="pf-lr-r">' + (c === "w" ? "WON" : c === "l" ? "LOST" : "VOID") + '</span><span class="pf-lr-s">' + body + '</span><span class="pf-lr-p">' + sg(pl) + '</span></li>'; }).join("") + '</ul>' +
-          '<div class="pf-lr-w"><span>Last 6: <b class="' + (tot >= 0 ? "g" : "r") + '">' + sg(tot) + ' pts</b></span>' + (w.last != null ? '<span>Last full week: <b class="' + (w.last >= 0 ? "g" : "r") + '">' + sg(w.last) + ' pts</b></span>' : '') /* Owner 15 Dec 22:17: other cards keep the full week, labelled 'Last full week' */ + (tn ? '<span>This week: <b class="' + (tw >= 0 ? "g" : "r") + '">' + sg(tw) + ' pts</b></span>' : '') + '</div></div>';
-      })() + '<p class="pf-links"><a class="pf-all" href="/results">All results →</a><a class="pf-all" href="/meisters">How the Meisters work →</a></p></div>' + "</div>";
+          '<div class="pf-lr-w"><span>Last 6: <b class="' + (tot >= 0 ? "g" : "r") + '">' + sg(tot) + ' pts</b></span>' + (w.last != null ? '<span>Last full week: <b class="' + (w.last >= 0 ? "g" : "r") + '">' + sg(w.last) + ' pts</b></span>' : '') /* Owner 15 Dec 22:17: other cards keep the full week, labelled 'Last full week' */ + (tn ? '<span>This week: <b class="' + (tw >= 0 ? "g" : "r") + '">' + sg(tw) + ' pts</b></span>' : '') + '</div></div>' +
+          '<p class="pf-links hx-links"><a class="pf-all" href="/results">All results →</a><a class="pf-all" href="/meisters">How the Meisters work →</a></p>';
+      })() + "</div>";
   }
   /* Owner 29 Nov 13:55: Free v Pro explained on the homepage (Pro goes members-only on 1 Jan 2027) */
   function freeVPro(el) {
@@ -1726,7 +1730,7 @@
     var L = p2(), P = L.filter(function (t) { return t.tier === "pro"; }), F = L.filter(function (t) { return t.tier !== "pro"; });
     var mp = measures(P.filter(function (t) { return t.result !== "open"; })), mf = measures(F.filter(function (t) { return t.result !== "open"; }));
     var n = function (l) { return l.filter(function (t) { return t.result !== "open" && t.result !== "void"; }).length; };
-    var card = function (k, title, line, m, cnt, extra) { return '<div class="fvp-c fvp-' + k + '"><p class="fvp-k">' + title + '</p><p class="fvp-line">' + line + '</p><p class="fvp-n"><b class="pts ' + cls(m.profit) + '">' + pts(m.profit) + ' pts</b><span>' + cnt + ' settled tips · return ' + pct(m.roi, true) + '</span></p>' + extra + "</div>"; };
+    var card = function (k, title, line, m, cnt, extra) { return '<div class="fvp-c fvp-' + k + '"><p class="fvp-k">' + title + '</p><p class="fvp-line">' + line + '</p><p class="fvp-n"><b class="pts ' + cls(m.profit) + '">' + pts(m.profit) + ' pts</b><span>' + cn(cnt) + ' settled tips · return ' + pct(m.roi, true) + '</span></p>' + extra + "</div>"; };
     el.innerHTML = '<section aria-labelledby="h-fvp"><div class="sec-head"><div><p class="eyebrow">Two tiers, one record</p><h2 class="sec-title" id="h-fvp">Free v Pro</h2></div><a class="more" href="/performance#h-pvf">Pro v Free charts</a></div>' +
       '<div class="fvp">' + card("free", "Free", "Open to everyone, always. Every Meister has Free tips.", mf, n(F), "") +
       card("pro", "Pro", "Each Meister\u2019s strongest tips by its own rules. Free for everyone until 1 January 2027, then for members.", mp, n(P), "") +
@@ -1736,7 +1740,7 @@
     if (!el) return;
     var row = function (lab, list, color, tot) {
       var m = glanceFig(list), lw = m.won + " – " + m.lost, nt = list.filter(function (t) { return t.result !== "open" && t.result !== "void"; }).length;
-      return "<tr" + (tot ? ' class="gl-tot"' : "") + '><th scope="row">' + (color ? '<i class="gl-dot" style="background:' + color + '"></i>' : "") + lab + '</th><td class="pts ' + cls(m.profit) + '"><b>' + pts(m.profit) + "</b></td><td>" + pct(m.roi, true) + "</td><td>" + nt + "</td><td>" + lw + "</td><td>" + (m.avgEdgeAll != null ? pct(m.avgEdgeAll, true) : "–") +
+      return "<tr" + (tot ? ' class="gl-tot"' : "") + '><th scope="row">' + (color ? '<i class="gl-dot" style="background:' + color + '"></i>' : "") + lab + '</th><td class="pts ' + cls(m.profit) + '"><b>' + pts(m.profit) + "</b></td><td>" + pct(m.roi, true) + "</td><td>" + cn(nt) + "</td><td>" + lw + "</td><td>" + (m.avgEdgeAll != null ? pct(m.avgEdgeAll, true) : "–") +
         "</td><td>" + (m.closeN >= 5 ? Math.round(m.beat * 100) + "%" : "–") + '</td><td class="pts ' + cls(m.p7) + '">' + (m.n7 ? pts(m.p7) : "–") + "</td></tr>";
     };
     el.innerHTML = '<div class="gl-wrap"><table class="glance"><thead><tr><th scope="col">Meister</th><th scope="col">Points</th><th scope="col">Return</th><th scope="col">Tips</th><th scope="col">Won – lost</th><th scope="col" title="Our chance times the price, minus 1, when the tip went out. +8% means about 8p extra value per £1 over time.">Avg edge <i class="gl-i" aria-hidden="true">ⓘ</i></th><th scope="col" title="How often our price was bigger than the closing price. Doubles are measured leg by leg.">Beat close <i class="gl-i" aria-hidden="true">ⓘ</i></th><th scope="col" title="Settled tips from matches played in the last 7 days (rolling)">Last 7 days <i class="gl-i" aria-hidden="true">ⓘ</i></th></tr></thead><tbody>' +
@@ -1799,7 +1803,7 @@
   function p2Sports(el) { multiChart(el, SPK.map(function (k) { return { name: SPORTN[k], color: SPORTC[k], test: function (t) { return sportK(t) === k; } }; }), p2()); }
   function mTable(rows) {
     return '<div class="table-box"><table class="data"><thead><tr><th>Group</th><th class="n">Tips</th><th class="n">Won–Lost</th><th class="n">Staked</th><th class="n">P/L</th><th class="n">ROI</th><th class="n">Expected</th><th class="n">Avg edge</th><th class="n">Open</th></tr></thead><tbody>' +
-      rows.map(function (r) { var m = measures(r[1]); return "<tr><td>" + r[0] + '</td><td class="n">' + m.n + '</td><td class="n">' + m.won + "–" + m.lost + '</td><td class="n">' + (Math.round(m.staked * 100) / 100) + '</td><td class="n pts ' + cls(m.profit) + '">' + pts(m.profit) + '</td><td class="n">' + pct(m.roi, true) + '</td><td class="n pts ' + cls(m.exp) + '">' + pts(m.exp) + '</td><td class="n">' + (m.avgEdge == null ? "–" : pct(m.avgEdge, true)) + '</td><td class="n">' + m.open + "</td></tr>"; }).join("") +
+      rows.map(function (r) { var m = measures(r[1]); return "<tr><td>" + r[0] + '</td><td class="n">' + cn(m.n) + '</td><td class="n">' + cn(m.won) + "–" + cn(m.lost) + '</td><td class="n">' + (Math.round(m.staked * 100) / 100) + '</td><td class="n pts ' + cls(m.profit) + '">' + pts(m.profit) + '</td><td class="n">' + pct(m.roi, true) + '</td><td class="n pts ' + cls(m.exp) + '">' + pts(m.exp) + '</td><td class="n">' + (m.avgEdge == null ? "–" : pct(m.avgEdge, true)) + '</td><td class="n">' + m.open + "</td></tr>"; }).join("") +
       "</tbody></table></div>";
   }
   function sectionTable() {
@@ -1814,13 +1818,13 @@
   }
   function p1Line() {
     var s = stats(TIPS.filter(function (t) { return !isP2(t) && !isRemoved(t); }));
-    return "Phase 1 (28 Oct to 5 Nov, old rules, three main Meisters): " + s.won + "–" + s.lost + ", " + pts(s.profit) + " pts, ROI " + pct(s.roi, true) + ".";
+    return "Phase 1 (28 Oct to 5 Nov, old rules, three main Meisters): " + cn(s.won) + "–" + cn(s.lost) + ", " + pts(s.profit) + " pts, ROI " + pct(s.roi, true) + ".";
   }
 
   /* ---------- extra Phase 2 views ---------- */
   function tierMatrix() {
     var L = p2(), cols = [["All", function () { return true; }], ["Number Cruncher Pro", isNP], ["Number Cruncher Free", isNF]];
-    var cell = function (list) { var s = stats(list); return list.length ? '<b class="pts ' + cls(s.profit) + '">' + pts(s.profit) + '</b><small>' + s.won + "–" + s.lost + (s.roi == null ? "" : " · " + pct(s.roi, true)) + "</small>" : '<small>–</small>'; };
+    var cell = function (list) { var s = stats(list); return list.length ? '<b class="pts ' + cls(s.profit) + '">' + pts(s.profit) + '</b><small>' + cn(s.won) + "–" + cn(s.lost) + (s.roi == null ? "" : " · " + pct(s.roi, true)) + "</small>" : '<small>–</small>'; };
     var rows = P2M.map(function (id) { var mine = L.filter(function (t) { return t.meister === id; }); return "<tr><td>" + whoTag(id) + "</td>" + cols.map(function (c) { return '<td class="n mx">' + cell(mine.filter(c[1])) + "</td>"; }).join("") + "</tr>"; }).join("");
     var tot = "<tr class=\"tot\"><td><b>All tips</b></td>" + cols.map(function (c) { return '<td class="n mx">' + cell(L.filter(c[1])) + "</td>"; }).join("") + "</tr>";
     return '<div class="table-box"><table class="data mxt"><thead><tr><th>Meister</th>' + cols.map(function (c) { return '<th class="n">' + c[0] + "</th>"; }).join("") + "</tr></thead><tbody>" + rows + tot + "</tbody></table></div>";
@@ -1830,7 +1834,7 @@
     var B = [[0, 0.2, "Under 20%"], [0.2, 0.35, "20% to 35%"], [0.35, 0.5, "35% to 50%"], [0.5, 0.65, "50% to 65%"], [0.65, 1.01, "65% or more"]];
     return '<div class="table-box"><table class="data"><thead><tr><th>Our chance</th><th class="n">Tips</th><th class="n">Expected winners</th><th class="n">Actual winners</th><th class="n">Difference</th><th class="n">P/L</th></tr></thead><tbody>' +
       B.map(function (b) { var l = S.filter(function (t) { return t.prob >= b[0] && t.prob < b[1]; }), ew = 0, aw = 0, p = 0; l.forEach(function (t) { ew += t.prob; if (t.result === "won") aw++; p += profit(t); }); var d = aw - ew;
-        return "<tr><td>" + b[2] + '</td><td class="n">' + l.length + '</td><td class="n">' + (Math.round(ew * 10) / 10) + '</td><td class="n">' + aw + '</td><td class="n pts ' + cls(d) + '">' + (d > 0 ? "+" : d < 0 ? "−" : "") + Math.abs(Math.round(d * 10) / 10) + '</td><td class="n pts ' + cls(p) + '">' + pts(p) + "</td></tr>"; }).join("") +
+        return "<tr><td>" + b[2] + '</td><td class="n">' + cn(l.length) + '</td><td class="n">' + (Math.round(ew * 10) / 10) + '</td><td class="n">' + aw + '</td><td class="n pts ' + cls(d) + '">' + (d > 0 ? "+" : d < 0 ? "−" : "") + Math.abs(Math.round(d * 10) / 10) + '</td><td class="n pts ' + cls(p) + '">' + pts(p) + "</td></tr>"; }).join("") +
       "</tbody></table></div>";
   }
   /* Owner 16 Nov 07:12: fixed results grid by Meister (scales to many Meisters: one row per Meister): last 7 days, month by month, and to date */
@@ -1841,7 +1845,7 @@
     var months = []; S.forEach(function (t) { var k = mk(t); if (months.indexOf(k) < 0) months.push(k); }); months.sort();
     var short = function (k) { var d = new Date(k + "T12:00:00+03:00"); return new Intl.DateTimeFormat("en-GB", { timeZone: SITE_TZ, weekday: "short", day: "numeric", month: "short" }).format(d); };
     var mon = function (k) { var d = new Date(k + "-15T12:00:00+03:00"); return new Intl.DateTimeFormat("en-GB", { timeZone: SITE_TZ, month: "long", year: "numeric" }).format(d); };
-    var cell = function (l) { if (!l.length) return '<td class="n mr-c"><span class="mr-nil">–</span></td>'; var s = stats(l); return '<td class="n mr-c"><b class="pts ' + cls(s.profit) + '">' + pts(s.profit) + "</b><small>" + s.won + "–" + s.lost + (s.void ? " · " + s.void + "v" : "") + "</small></td>"; };
+    var cell = function (l) { if (!l.length) return '<td class="n mr-c"><span class="mr-nil">–</span></td>'; var s = stats(l); return '<td class="n mr-c"><b class="pts ' + cls(s.profit) + '">' + pts(s.profit) + "</b><small>" + cn(s.won) + "–" + cn(s.lost) + (s.void ? " · " + s.void + "v" : "") + "</small></td>"; };
     var name = function (id) { return '<th scope="row" class="mr-m"><span class="mdot" style="background:' + MCOLOR[id] + '"></span>' + (GL_NAME[id] || MCODE[id]) + "</th>"; };
     var rowsOf = function (colKeys, keyFn) {
       return ids.map(function (id) { var L = S.filter(function (t) { return t.meister === id; }); return "<tr>" + name(id) + colKeys.map(function (k) { return cell(L.filter(function (t) { return keyFn(t) === k; })); }).join("") + "</tr>"; }).join("") +
@@ -1849,7 +1853,7 @@
     };
     var t1 = '<div class="mr-scroll"><table class="data mr"><caption>Last 7 days played</caption><thead><tr><th>Meister</th>' + days.map(function (k) { return '<th class="n">' + short(k) + "</th>"; }).join("") + "</tr></thead><tbody>" + rowsOf(days, function (t) { return dayKey(tDay(t)); }) + "</tbody></table></div>";
     var t2 = '<details class="mr-x"><summary>Month by month</summary><div class="mr-scroll"><table class="data mr"><thead><tr><th>Meister</th>' + months.map(function (k) { return '<th class="n">' + mon(k) + "</th>"; }).join("") + "</tr></thead><tbody>" + rowsOf(months, mk) + "</tbody></table></div>";
-    var tot = function (id, L, label) { var s = stats(L), c = clvStats(L); return "<tr" + (id ? "" : ' class="mr-tot"') + ">" + (id ? name(id) : '<th scope="row" class="mr-m">' + label + "<small>Live Meisters</small></th>") + '<td class="n">' + s.settled + '</td><td class="n">' + s.won + "–" + s.lost + '</td><td class="n">' + s.staked.toFixed(1) + '</td><td class="n pts ' + cls(s.profit) + '"><b>' + pts(s.profit) + '</b></td><td class="n ' + cls(s.roi || 0) + '">' + (s.roi == null ? "–" : pct(s.roi, true)) + '</td><td class="n ' + (c.avg == null ? "" : cls(c.avg)) + '">' + clvTxt(c.avg) + "</td></tr>"; };
+    var tot = function (id, L, label) { var s = stats(L), c = clvStats(L); return "<tr" + (id ? "" : ' class="mr-tot"') + ">" + (id ? name(id) : '<th scope="row" class="mr-m">' + label + "<small>Live Meisters</small></th>") + '<td class="n">' + cn(s.settled) + '</td><td class="n">' + cn(s.won) + "–" + cn(s.lost) + '</td><td class="n">' + s.staked.toFixed(1) + '</td><td class="n pts ' + cls(s.profit) + '"><b>' + pts(s.profit) + '</b></td><td class="n ' + cls(s.roi || 0) + '">' + (s.roi == null ? "–" : pct(s.roi, true)) + '</td><td class="n ' + (c.avg == null ? "" : cls(c.avg)) + '">' + clvTxt(c.avg) + "</td></tr>"; };
     var t3 = '<details class="mr-x"><summary>Total to date <small>Active Meisters</small></summary><div class="mr-scroll"><table class="data mr"><thead><tr><th>Meister</th><th class="n">Settled</th><th class="n">Won–Lost</th><th class="n">Staked</th><th class="n">P/L</th><th class="n">ROI</th><th class="n">CLV</th></tr></thead><tbody>' +
       ids.map(function (id) { return tot(id, S.filter(function (t) { return t.meister === id; })); }).join("") + tot(null, S.filter(function (t) { return ids.indexOf(t.meister) >= 0; }), "Total") + "</tbody></table></div>";
     el.innerHTML = '<div class="table-box mr-box">' + t1 + t2.replace(/<\/div>$/, '</div></details>') + t3.replace(/<\/div>$/, '</div></details>') + '</div><p class="rec-key">Points at advised stakes, by the day each game started (UK time); W–L under each figure, v = void. One row per live Meister, so new Meisters join the grid automatically. Earlier test Meisters are left out of these rows (their tips stay in the overall record).</p>';
@@ -1864,7 +1868,7 @@
     return '<div class="table-box"><table class="data"><thead><tr><th>Day played</th><th class="n">Tips</th><th class="n">Won–Lost</th><th class="n">NCM</th><th class="n">DM</th><th class="n">Day P/L</th><th class="n">Running</th></tr></thead><tbody>' +
       days.map(function (k) { var l = S.filter(function (t) { return pk(t) === k; }), s = stats(l); run += s.profit;
         var by = function (id) { var p = 0; l.forEach(function (t) { if (t.meister === id) p += profit(t); }); return '<td class="n pts ' + cls(p) + '">' + pts(p) + "</td>"; };
-        return "<tr><td>" + dayLabel(k) + '</td><td class="n">' + l.length + '</td><td class="n">' + s.won + "–" + s.lost + "</td>" + by("cruncher") + by("combo") + '<td class="n pts ' + cls(s.profit) + '"><b>' + pts(s.profit) + '</b></td><td class="n pts ' + cls(run) + '">' + pts(run) + "</td></tr>"; }).join("") +
+        return "<tr><td>" + dayLabel(k) + '</td><td class="n">' + cn(l.length) + '</td><td class="n">' + cn(s.won) + "–" + cn(s.lost) + "</td>" + by("cruncher") + by("combo") + '<td class="n pts ' + cls(s.profit) + '"><b>' + pts(s.profit) + '</b></td><td class="n pts ' + cls(run) + '">' + pts(run) + "</td></tr>"; }).join("") +
       "</tbody></table></div>" + '<p class="rec-key">By the day each game was played (UK time), so a late finish counts on the day it started. <b>Tips</b> are settled tips only; games still to run are added when they finish. <b>Day P/L</b> and <b>Running</b> include every Active Meisters tip.</p>';
   }
   function todayStrip(el) {
@@ -1901,7 +1905,7 @@
     var S = p2Set(), B = [[0, 3, "Under 3 hours"], [3, 6, "3 to 6 hours"], [6, 12, "6 to 12 hours"], [12, 24, "12 to 24 hours"], [24, 1e9, "24 hours or more"]];
     return '<div class="table-box"><table class="data"><thead><tr><th>Published before the start</th><th class="n">Tips</th><th class="n">Won–Lost</th><th class="n">Staked</th><th class="n">P/L</th><th class="n">ROI</th><th class="n">Beat the close</th></tr></thead><tbody>' +
       B.map(function (b) { var l = S.filter(function (t) { var h = leadH(t); return h != null && h >= b[0] && h < b[1]; }), s = stats(l), m = measures(l);
-        return "<tr><td>" + b[2] + '</td><td class="n">' + l.length + '</td><td class="n">' + s.won + "–" + s.lost + '</td><td class="n">' + (Math.round(s.staked * 100) / 100) + '</td><td class="n pts ' + cls(s.profit) + '"><b>' + pts(s.profit) + '</b></td><td class="n">' + (s.roi == null ? "–" : pct(s.roi, true)) + '</td><td class="n">' + (m.beat == null ? "–" : pct(m.beat) + " (" + m.closeN + ")") + "</td></tr>"; }).join("") +
+        return "<tr><td>" + b[2] + '</td><td class="n">' + cn(l.length) + '</td><td class="n">' + cn(s.won) + "–" + cn(s.lost) + '</td><td class="n">' + (Math.round(s.staked * 100) / 100) + '</td><td class="n pts ' + cls(s.profit) + '"><b>' + pts(s.profit) + '</b></td><td class="n">' + (s.roi == null ? "–" : pct(s.roi, true)) + '</td><td class="n">' + (m.beat == null ? "–" : pct(m.beat) + " (" + cn(m.closeN) + ")") + "</td></tr>"; }).join("") +
       "</tbody></table></div>";
   }
   function latestSnap(el) {
@@ -1914,7 +1918,7 @@
     el.innerHTML = '<div class="snap-grid">' +
       cell("Today", T0.length ? pts(sum(T0)) : "–", T0.length + " settled", cls(sum(T0))) +
       cell("Yesterday", Y0.length ? pts(sum(Y0)) : "–", Y0.length + " settled", cls(sum(Y0))) +
-      (function () { var cv = clvStats(p2()); return cell("Average CLV", clvTxt(cv.avg), (cv.beat == null ? "" : pct(cv.beat) + " beat the close · ") + cv.n + " tips", cv.avg == null ? "" : cls(cv.avg)); })() +
+      (function () { var cv = clvStats(p2()); return cell("Average CLV", clvTxt(cv.avg), (cv.beat == null ? "" : pct(cv.beat) + " beat the close · ") + cn(cv.n) + " tips", cv.avg == null ? "" : cls(cv.avg)); })() +
       (best ? cell("Biggest winner", pts(profit(best)), esc(best.selection) + " @ " + fmtOdds(best.price), "pos") : "") + "</div>";
   }
   /* ---------- Performance "stat land" (Owner 12 Nov 14:37: internal page, lots of boxes, every sport, every Meister, expected, beating the price) ---------- */
@@ -1958,7 +1962,7 @@
     var roiOf = function (l) { var s = stats(l); return s.staked ? s.profit / s.staked : null; };
     var pro = A.filter(isNP), fre = A.filter(isNF), nap = A.filter(function (t) { return t.nap; }), spc = A.filter(function (t) { return t.special; });
     var boxes = [
-      pfBox("Settled tips", String(m.settled + m.void), m.won + " won · " + m.lost + " lost · " + m.void + " void"),
+      pfBox("Settled tips", String(cn(m.settled + m.void)), cn(m.won) + " won · " + cn(m.lost) + " lost · " + cn(m.void) + " void"),
       pfBox("Points", pts(m.profit), r2(m.staked) + " pts staked", cls(m.profit)),
       pfBox("Return on stakes", pct(m.roi, true), "Profit ÷ staked", cls(m.roi)),
       pfBox("Strike rate", pct(m.won / Math.max(1, m.won + m.lost)), "Winners ÷ decided tips"),
@@ -1966,7 +1970,7 @@
       pfBox("Actual v expected", pts(m.profit - m.exp), "Luck so far (+ = running hot)", cls(m.profit - m.exp)),
       pfBox("Winners v expected", (m.wins - m.expW >= 0 ? "+" : "−") + Math.abs(m.wins - m.expW).toFixed(1), m.wins + " won from " + m.expW.toFixed(1) + " expected", cls(m.wins - m.expW)),
       pfBox("Average edge", m.avgEdge == null ? "–" : pct(m.avgEdge, true), "Across every tip published", "pos"),
-      pfBox("Beat the close", m.beat == null ? "–" : pct(m.beat), m.closeN + " tips with a closing price", m.beat >= 0.5 ? "pos" : "neg"),
+      pfBox("Beat the close", m.beat == null ? "–" : pct(m.beat), cn(m.closeN) + " tips with a closing price", m.beat >= 0.5 ? "pos" : "neg"),
       pfBox("Average CLV", clvTxt(clvStats(p2()).avg), clvStats(p2()).n + " tips v the close", clvStats(p2()).avg == null ? "" : cls(clvStats(p2()).avg)),
       pfBox("At closing prices", pts(closeP), "Same tips settled at the close", cls(closeP)),
       pfBox("Value of getting on early", pts(m.profit - closeP), "Published price v close", cls(m.profit - closeP)),
@@ -1978,14 +1982,14 @@
       pfBox("Winning days", upDays + " of " + dk.length, "Days in profit (by start day)"),
       pfBox("Best day", bestD ? pts(days[bestD]) : "–", bestD ? dayLabel(bestD) : "", "pos"),
       pfBox("Worst day", worstD ? pts(days[worstD]) : "–", worstD ? dayLabel(worstD) : "", "neg"),
-      pfBox("Tips per day", ((m.settled + m.void) / Math.max(1, dk.length)).toFixed(1), (m.settled + m.void) + " settled tips · " + dk.length + " days"),
+      pfBox("Tips per day", ((m.settled + m.void) / Math.max(1, dk.length)).toFixed(1), cn((m.settled + m.void)) + " settled tips · " + dk.length + " days"),
       /* Owner 20 Nov 11:06: five more boxes so the board is 5 even rows of 6: one per Meister, then the labels on their own */
-      (function () { return P2M.map(function (id) { var l = A.filter(function (t) { return t.meister === id; }), q = stats(l); return pfBox((GL_NAME[id] || MCODE[id]) + " points", pts(q.profit), l.length + " tips · ROI " + (q.staked ? pct(q.profit / q.staked, true) : "–"), cls(q.profit)); }).join(""); })(),
+      (function () { return P2M.map(function (id) { var l = A.filter(function (t) { return t.meister === id; }), q = stats(l); return pfBox((GL_NAME[id] || MCODE[id]) + " points", pts(q.profit), cn(l.length) + " tips · ROI " + (q.staked ? pct(q.profit / q.staked, true) : "–"), cls(q.profit)); }).join(""); })(),
       pfBox("NCM Pro ROI", roiOf(pro) == null ? "–" : pct(roiOf(pro), true), pro.length + " NCM Pro tips · " + pts(stats(pro).profit) + " pts", cls(stats(pro).profit)),
       pfBox("NCM Free ROI", roiOf(fre) == null ? "–" : pct(roiOf(fre), true), fre.length + " NCM Free tips · " + pts(stats(fre).profit) + " pts", cls(stats(fre).profit)),
       /* Owner 1 Dec: NCMP retired; its two ROI boxes replaced by DM Pro, DM Free and NCMR so the last row stays six across */
-      (function () { var l = A.filter(function (t) { return t.meister === "combo" && t.tier === "pro"; }); return pfBox("DM Pro ROI", roiOf(l) == null ? "\u2013" : pct(roiOf(l), true), l.length + " DM Pro doubles \u00b7 " + pts(stats(l).profit) + " pts", cls(stats(l).profit)); })(),
-      (function () { var l = A.filter(function (t) { return t.meister === "combo" && t.tier !== "pro"; }); return pfBox("DM Free ROI", roiOf(l) == null ? "\u2013" : pct(roiOf(l), true), l.length + " DM Free doubles \u00b7 " + pts(stats(l).profit) + " pts", cls(stats(l).profit)); })(),
+      (function () { var l = A.filter(function (t) { return t.meister === "combo" && t.tier === "pro"; }); return pfBox("DM Pro ROI", roiOf(l) == null ? "\u2013" : pct(roiOf(l), true), cn(l.length) + " DM Pro doubles \u00b7 " + pts(stats(l).profit) + " pts", cls(stats(l).profit)); })(),
+      (function () { var l = A.filter(function (t) { return t.meister === "combo" && t.tier !== "pro"; }); return pfBox("DM Free ROI", roiOf(l) == null ? "\u2013" : pct(roiOf(l), true), cn(l.length) + " DM Free doubles \u00b7 " + pts(stats(l).profit) + " pts", cls(stats(l).profit)); })(),
     ].join("");
     /* charts */
     var run = 0, ex = 0, cl = 0, aP = [], eP = [], cP = []; A.forEach(function (t) { run += profit(t); ex += t.result === "void" ? 0 : t.stake * (edgeOf(t) || 0); cl += closeProfit(t); aP.push(run); eP.push(ex); cP.push(cl); });
@@ -2002,15 +2006,15 @@
       var r = 0, arr = []; l.forEach(function (t) { r += profit(t); arr.push(r); });
       return '<div class="pf-sport" style="border-top-color:' + SPORTC[k] + '"><div class="pf-sh"><b>' + SPORTN[k] + "</b><span class=\"pts " + cls(q.profit) + '">' + pts(q.profit) + "</span></div>" +
         '<div class="pf-mini">' + pfSvgLine([{ name: "", pts: arr, col: SPORTC[k] }], { h: 120 }).replace(/<div class="pf-key">.*<\/div>$/, "") + "</div>" +
-        '<dl class="pf-dl"><div><dt>Tips</dt><dd>' + q.n + "</dd></div><div><dt>W–L</dt><dd>" + q.won + "–" + q.lost + "</dd></div><div><dt>ROI</dt><dd class=\"" + cls(q.roi || 0) + '">' + (q.roi == null ? "–" : pct(q.roi, true)) + "</dd></div><div><dt>Strike</dt><dd>" + pct(q.won / Math.max(1, q.won + q.lost)) + "</dd></div>" +
+        '<dl class="pf-dl"><div><dt>Tips</dt><dd>' + cn(q.n) + "</dd></div><div><dt>W–L</dt><dd>" + q.won + "–" + q.lost + "</dd></div><div><dt>ROI</dt><dd class=\"" + cls(q.roi || 0) + '">' + (q.roi == null ? "–" : pct(q.roi, true)) + "</dd></div><div><dt>Strike</dt><dd>" + pct(q.won / Math.max(1, q.won + q.lost)) + "</dd></div>" +
         "<div><dt>Expected</dt><dd>" + pts(q.exp) + "</dd></div><div><dt>Avg edge</dt><dd>" + (q.avgEdge == null ? "–" : pct(q.avgEdge, true)) + "</dd></div><div><dt>Beat close</dt><dd>" + (q.beat == null ? "–" : pct(q.beat)) + "</dd></div><div><dt>CLV</dt><dd class=\"" + (clvStats(l).avg == null ? "" : cls(clvStats(l).avg)) + '">' + clvTxt(clvStats(l).avg) + "</dd></div></dl></div>"; }).join("");
     /* breakdown bars */
-    var grp = function (keyFn, minN) { var g = {}; A.forEach(function (t) { var k = keyFn(t); if (!k) return; (g[k] = g[k] || []).push(t); }); return Object.keys(g).filter(function (k) { return g[k].length >= (minN || 1); }).map(function (k) { var s = stats(g[k]); return { label: esc(k), v: s.profit, sub: g[k].length + " tips · " + (s.staked ? pct(s.profit / s.staked, true) : "–") }; }).sort(function (a, b) { return b.v - a.v; }); };
+    var grp = function (keyFn, minN) { var g = {}; A.forEach(function (t) { var k = keyFn(t); if (!k) return; (g[k] = g[k] || []).push(t); }); return Object.keys(g).filter(function (k) { return g[k].length >= (minN || 1); }).map(function (k) { var s = stats(g[k]); return { label: esc(k), v: s.profit, sub: cn(g[k].length) + " tips · " + (s.staked ? pct(s.profit / s.staked, true) : "–") }; }).sort(function (a, b) { return b.v - a.v; }); };
     var WD = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
     var byBet = pfBars(grp(betType, 3)), byComp = grp(function (t) { return t.comp || t.sport; }, 3), byWd = pfBars(grp(function (t) { return WD[new Date(dayKey(tDay(t)) + "T12:00:00Z").getUTCDay()]; }));
     var byHour = pfBars(grp(function (t) { var h = +new Intl.DateTimeFormat("en-GB", { timeZone: SITE_TZ, hour: "2-digit", hourCycle: "h23" }).format(new Date(t.start)); var b = h < 6 ? "00–06 UK" : h < 12 ? "06–12 UK" : h < 18 ? "12–18 UK" : "18–24 UK"; return b; }));
     var compTop = pfBars(byComp.slice(0, 8)), compBot = pfBars(byComp.slice(-8).reverse());
-    var msBars = pfBars([].concat.apply([], P2M.map(function (id) { return SPK.map(function (k) { var l = A.filter(function (t) { return t.meister === id && sportK(t) === k; }); if (!l.length) return null; var s = stats(l); return { label: MCODE[id] + " · " + SPORTN[k], v: s.profit, sub: l.length + " tips" }; }).filter(Boolean); })).sort(function (a, b) { return b.v - a.v; }));
+    var msBars = pfBars([].concat.apply([], P2M.map(function (id) { return SPK.map(function (k) { var l = A.filter(function (t) { return t.meister === id && sportK(t) === k; }); if (!l.length) return null; var s = stats(l); return { label: MCODE[id] + " · " + SPORTN[k], v: s.profit, sub: cn(l.length) + " tips" }; }).filter(Boolean); })).sort(function (a, b) { return b.v - a.v; }));
     el.innerHTML =
       pfPanel("Stat board", "Every settled Active Meisters tip, advised stakes at the published price", '<div class="pf-boxes">' + boxes + "</div>", "#0B1A3A") +
       pfPanel("Actual v expected v closing price", "Running points: what we made, what our edges said we should make, and the same tips at the closing price", ch1, "#0B1A3A") +
@@ -2146,12 +2150,12 @@
         var list = narrow(all);
         if ($("#res-chart")) cumChart($("#res-chart"), list);
         var s = stats(list);
-        $("#res-summary").textContent = s.settled + " settled · " + s.won + " won · " + s.lost + " lost · " + pts(s.profit) + " pts · ROI " + pct(s.roi, true);
+        $("#res-summary").textContent = cn(s.settled) + " settled · " + cn(s.won) + " won · " + cn(s.lost) + " lost · " + pts(s.profit) + " pts · ROI " + pct(s.roi, true);
         resExtra($("#res-extra"), list); /* Owner 21 Dec 21:54 */
         /* Owner 12 Nov 14:52: same day-grouped list as the Tips page; every tip drops down into its card */
         var rows = list.slice().sort(function (a, b) { return new Date(tDay(b)) - new Date(tDay(a)) || new Date(b.lastStart || b.start) - new Date(a.lastStart || a.start); }), total = rows.length; /* Owner 14 Dec: newest match day first, one header per day (was settle order, so days repeated) */
         rows = rows.slice(0, resLimit);
-        $("#res-table").innerHTML = tipList(rows, "No settled tips match these filters.") + (total > rows.length ? '<p style="text-align:center;margin-top:14px"><button type="button" class="pill" id="res-more">Show ' + Math.min(40, total - rows.length) + " more (" + (total - rows.length) + " hidden)</button></p>" : "");
+        $("#res-table").innerHTML = tipList(rows, "No settled tips match these filters.") + (total > rows.length ? '<p style="text-align:center;margin-top:14px"><button type="button" class="pill" id="res-more">Show ' + Math.min(40, total - rows.length) + " more (" + cn((total - rows.length)) + " hidden)</button></p>" : "");
         var mb = $("#res-more"); if (mb) mb.addEventListener("click", function () { resLimit += 40; draw(); });
       };
       filterBar($("#res-filters"), draw); draw();
@@ -2223,10 +2227,10 @@
         var upList = upShow.length ? '<ul class="res-list up-list">' + upShow.map(function (t) { return isLive(t) ? upRow(t).replace('<span class="up-when">', '<span class="up-when"><span class="res live">In play</span>') : upRow(t); }).join("") + "</ul>" : '<p class="empty">No open tips right now.</p>';
         upList += '<p class="m-more">' + (upAll.length > ROWS ? '<a href="/tips">+ ' + (upAll.length - ROWS) + " more open tips</a>" : "&nbsp;") + "</p>";
         var resList = recent.length ? '<ul class="res-list up-list">' + recent.slice(0, ROWS).map(resRow).join("") + "</ul>" : '<p class="empty">No settled tips yet.</p>';
-        resList += '<p class="m-more">' + (recent.length > ROWS ? '<a href="/results">All ' + recent.length + " results</a>" : "&nbsp;") + "</p>";
+        resList += '<p class="m-more">' + (recent.length > ROWS ? '<a href="/results">All ' + cn(recent.length) + " results</a>" : "&nbsp;") + "</p>";
         var mc = MCOLOR[m.id], P = function (t, sub, body, extra) { return '<section class="pf-panel' + (extra || "") + '" style="border-top-color:' + mc + '"><div class="pf-hd"><h3>' + t + "</h3>" + (sub ? "<p>" + sub + "</p>" : "") + '</div><div class="pf-body">' + body + "</div></section>"; };
         return '<section class="m-tab" id="' + m.id + '" data-mtab="' + m.id + '" aria-labelledby="h-' + m.id + '" style="--mc:' + mc + '">' +
-          '<div class="m-hero" style="border-top-color:' + mc + '"><span class="avatar ' + m.id + '" aria-hidden="true">' + esc(m.initials) + '</span><div class="m-hero-t"><h2 id="h-' + m.id + '">' + esc(m.name) + '</h2><p>' + esc(m.who) + " \u00b7 " + esc(m.role) + '</p></div><div class="m-hero-r"><span class="m-hero-l">Record</span><b>' + s.won + "\u2013" + s.lost + '</b><b class="pts ' + cls(s.profit) + '">' + pts(s.profit) + ' pts</b><span>ROI ' + pct(s.roi, true) + "</span></div></div>" +
+          '<div class="m-hero" style="border-top-color:' + mc + '"><span class="avatar ' + m.id + '" aria-hidden="true">' + esc(m.initials) + '</span><div class="m-hero-t"><h2 id="h-' + m.id + '">' + esc(m.name) + '</h2><p>' + esc(m.who) + " \u00b7 " + esc(m.role) + '</p></div><div class="m-hero-r"><span class="m-hero-l">Record</span><b>' + cn(s.won) + "\u2013" + cn(s.lost) + '</b><b class="pts ' + cls(s.profit) + '">' + pts(s.profit) + ' pts</b><span>ROI ' + pct(s.roi, true) + "</span></div></div>" +
           P("The numbers", "Every " + (GL_NAME[m.id] || MCODE[m.id]) + " tip, advised stakes at the published price", '<div class="m-hl" data-mhl="' + m.id + '"></div>') /* Owner 29 Nov 14:09: average-odds row removed (in Stat land) */ +
           (function () { var n0 = (cards.match(/<section class="score/g) || []).length; if (!n0) return P("Every section", "", '<p class="perf-empty" style="margin:0"><b>The record starts with the first result.</b> ' + mine.filter(function (t) { return t.result === "open"; }).length + " tips are open now; every box fills in as they settle.</p>"); return ""; })() +
           ((cards.match(/<section class="score/g) || []).length ? P(m.id === "combo" ? "By type and sport" : m.id === "ncmp" ? "By tier and sport" : m.id === "ncmr" ? "By NAP, tier and timing" : "By tier and sport", "Points, record and the last 12 results in every section" + (EMPTY.length ? ". No settled tips yet: " + esc(EMPTY.join(" \u00b7 ")) : ""), (function () { /* Owner 20 Nov 09:39: fill every row: 10 cards = 2 rows of 5, 12 = 3 rows of 4 */ var n = (cards.match(/<section class="score/g) || []).length, c = n % 5 === 0 ? 5 : n % 4 === 0 ? 4 : n % 3 === 0 ? 3 : 0; return '<div class="score-grid g4 m-g4">' + cards + "</div>"; })()) : "") + /* Owner 25 Nov 13:00: every Meister's boxes four across, the same size as on Performance */
@@ -2234,7 +2238,7 @@
           P("Running profit by section", "All of " + (GL_NAME[m.id] || MCODE[m.id]) + " (solid) and each sport (dashed)", '<div class="mc" data-pc="' + m.id + '"></div>') +
           /* Owner 26 Nov 11:06: Pro v Free for every Meister that has a Pro tier */
           (m.id === "cruncher" || m.id === "ncmp" || m.id === "ncmr" || m.id === "combo" ? P("Pro v Free", "Running profit of " + (GL_NAME[m.id] || MCODE[m.id]) + " Pro tips against " + (GL_NAME[m.id] || MCODE[m.id]) + " Free tips", '<div class="mc" data-pvf="' + m.id + '"></div>') : "") +
-          '<div class="pf-two">' + P("Next up <span class=\"tab-n\">" + upAll.length + "</span>", "In play first, then the next to start", upList) + P("Recent results <span class=\"tab-n\">" + recent.length + "</span>", "Newest first", resList) + "</div>" +
+          '<div class="pf-two">' + P("Next up <span class=\"tab-n\">" + cn(upAll.length) + "</span>", "In play first, then the next to start", upList) + P("Recent results <span class=\"tab-n\">" + cn(recent.length) + "</span>", "Newest first", resList) + "</div>" +
           P("About " + (GL_NAME[m.id] || MCODE[m.id]) + " and how it works", esc(m.who), '<p class="m-bio">' + esc(m.bio) + '</p><div class="p2-chips">' + m.specialities.map(function (x) { return '<span class="chip">' + esc(x) + "</span>"; }).join("") + '</div><details class="p2-method"><summary>How this Meister works</summary><ul>' + m.method.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></details>") +
           "</section>";
       }).join("");
@@ -2244,7 +2248,7 @@
       (function (el) { if (!el) return; /* Owner 29 Nov 13:55: four Meister cards here; the full table is on Performance */
         var WHAT = { cruncher: "Value tips priced against the sharp market, each backed by a sporting case.", ncmp: "The biggest events, where markets are tightest.", ncmr: "Top-race horse racing, priced against the exchanges, each backed by a racing case.", combo: "Doubles where every leg has an edge and its own sporting case." };
         el.innerHTML = '<div class="mcards">' + P2M.map(function (id) { var l = p2().filter(function (t) { return t.meister === id; }), m = glanceFig(l), n = l.filter(function (t) { return t.result !== "open" && t.result !== "void"; }).length;
-          return '<a class="mcard" data-mc="' + id + '" href="#' + id + '" style="--mc:' + MPF[id][0] + '"><span class="mc-code">' + MCODE[id] + '</span><h3>' + esc(GL_NAME[id] === "Racing" ? "Racing Meister" : GL_NAME[id]) + '</h3><p class="mc-what">' + WHAT[id] + '</p><p class="mc-pts pts ' + cls(m.profit) + '">' + pts(m.profit) + ' pts</p><p class="mc-sub">' + n + " settled tips · return " + pct(m.roi, true) + '</p><span class="mc-go">Show this record ↓</span></a>'; }).join("") + "</div>";
+          return '<a class="mcard" data-mc="' + id + '" href="#' + id + '" style="--mc:' + MPF[id][0] + '"><span class="mc-code">' + MCODE[id] + '</span><h3>' + esc(GL_NAME[id] === "Racing" ? "Racing Meister" : GL_NAME[id]) + '</h3><p class="mc-what">' + WHAT[id] + '</p><p class="mc-pts pts ' + cls(m.profit) + '">' + pts(m.profit) + ' pts</p><p class="mc-sub">' + cn(n) + " settled tips · return " + pct(m.roi, true) + '</p><span class="mc-go">Show this record ↓</span></a>'; }).join("") + "</div>";
       })($("#m-glance"));
       /* Owner 22 Dec: Retired Meisters - every settled bet not in the two Active Meisters, one group, same counting as the homepage.
          Hidden tips stay out (voided before the start = 0 pts) except these 11 real bets hidden by the 4 Nov one-hour rule. */
@@ -2267,10 +2271,10 @@
         var mc = "#9AA3B5", S = RET.filter(function (t) { return t.result !== "open"; }), rs = stats(S), nt = S.filter(function (t) { return t.result !== "void"; }).length;
         var P = function (t, sub, body) { return '<section class="pf-panel" style="border-top-color:' + mc + '"><div class="pf-hd"><h3>' + t + "</h3>" + (sub ? "<p>" + sub + "</p>" : "") + '</div><div class="pf-body">' + body + "</div></section>"; };
         $("#meister-list").insertAdjacentHTML("beforeend", '<section class="m-tab" id="retired" data-mtab="retired" aria-labelledby="h-retired" style="--mc:' + mc + '"><div class="m-hero" style="border-top-color:' + mc + '"><span class="avatar retired" aria-hidden="true" style="background:none;opacity:.45;width:72px;height:80px">' + shield("#FFC629").replace("<svg ", '<svg style="width:100%;height:100%" ') + '</span><div class="m-hero-t"><h2 id="h-retired">Retired Meisters</h2><p>Methods we tested and retired. Every bet stays on the record.</p></div><div class="m-hero-r"><span class="m-hero-l">Record</span><b>' + rs.won + "\u2013" + rs.lost + '</b><b class="pts ' + cls(rs.profit) + '">' + pts(rs.profit) + ' pts</b><span>ROI ' + pct(rs.roi, true) + '</span></div></div>' +
-          P("The numbers", nt + " settled tips, advised stakes at the published price", '<div class="m-hl" data-mhl="retired"></div>') +
+          P("The numbers", cn(nt) + " settled tips, advised stakes at the published price", '<div class="m-hl" data-mhl="retired"></div>') +
           P("Running profit", "Every retired tip, in order", '<div class="mc" data-pc="retired"></div>') + "</section>");
         headline($('[data-mhl="retired"]'), S, { four: true, noOdds: true }); /* Owner 23 Dec: no average odds for Retired (old 12-leg accas make a simple average meaningless) */
-        var mg = $("#m-glance .mcards"); if (mg) mg.insertAdjacentHTML("beforeend", '<a class="mcard" data-mc="retired" href="#retired" style="--mc:' + mc + '"><span class="mc-code">RM</span><h3>Retired Meisters</h3><p class="mc-what">Methods we tested and retired. Every bet stays on the record.</p><p class="mc-pts pts ' + cls(rs.profit) + '">' + pts(rs.profit) + ' pts</p><p class="mc-sub">' + nt + ' settled tips · return ' + pct(rs.roi, true) + '</p><span class="mc-go">Show this record ↓</span></a>');
+        var mg = $("#m-glance .mcards"); if (mg) mg.insertAdjacentHTML("beforeend", '<a class="mcard" data-mc="retired" href="#retired" style="--mc:' + mc + '"><span class="mc-code">RM</span><h3>Retired Meisters</h3><p class="mc-what">Methods we tested and retired. Every bet stays on the record.</p><p class="mc-pts pts ' + cls(rs.profit) + '">' + pts(rs.profit) + ' pts</p><p class="mc-sub">' + cn(nt) + ' settled tips · return ' + pct(rs.roi, true) + '</p><span class="mc-go">Show this record ↓</span></a>');
       })();
       var mcur = (location.hash || "").slice(1); if (mcur !== "retired" && !MS.some(function (m) { return m.id === mcur; })) mcur = MS[0].id;
       var showM = function () {
@@ -2347,7 +2351,7 @@
     if (page === "results") {
       var S = p2().filter(function (t) { return t.result !== "open"; }), dk = function (t) { return dayKey(tDay(t)); };
       var td = dayKey(new Date().toISOString()), yd = dayKey(new Date(Date.now() - 864e5).toISOString());
-      var line = function (lab, l) { var p = 0, w = 0, lo = 0; l.forEach(function (t) { p += profit(t); if (/won|placed/.test(t.result)) w++; else if (/lost/.test(t.result)) lo++; }); return '<span><b>' + lab + '</b> <b class="pts ' + cls(p) + '">' + pts(p) + "</b> \u00b7 " + w + "\u2013" + lo + " (" + l.length + " settled)</span>"; };
+      var line = function (lab, l) { var p = 0, w = 0, lo = 0; l.forEach(function (t) { p += profit(t); if (/won|placed/.test(t.result)) w++; else if (/lost/.test(t.result)) lo++; }); return '<span><b>' + lab + '</b> <b class="pts ' + cls(p) + '">' + pts(p) + "</b> \u00b7 " + w + "\u2013" + lo + " (" + cn(l.length) + " settled)</span>"; };
       var m = $("main.wrap"); if (m && !$(".res-sum")) { var d = document.createElement("div"); d.className = "res-sum"; d.innerHTML = line("Today", S.filter(function (t) { return dk(t) === td; })) + line("Yesterday", S.filter(function (t) { return dk(t) === yd; })); var rt = $("#res-table"); if (rt) rt.parentNode.insertBefore(d, rt); else m.insertBefore(d, m.firstChild); } /* Owner 23 Nov 18:14: filters straight under the header like Tips; the Today/Yesterday line sits above the results list */
     }
   })();
