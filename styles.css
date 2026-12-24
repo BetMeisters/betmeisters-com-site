@@ -2146,7 +2146,7 @@ body .who .badge.cruncher, body .hc-who .badge.cruncher, body .tr-tags .badge.cr
 #cc p{margin:0;flex:1 1 auto}#cc a{color:#FFC629;text-underline-offset:2px}
 #cc div{display:flex;gap:8px;flex:0 0 auto}
 #cc button{font:700 14px/1 Barlow,Arial,sans-serif;min-width:92px;min-height:40px;padding:0 16px;border-radius:10px;cursor:pointer;border:0;color:#0B1A3A}
-#cc button[data-v=no]{background:#EAF0FB}#cc button[data-v=yes]{background:#FFC629}
+#cc button[data-v=no]{background:#EAF0FB;color:#0B1A3A}#cc button[data-v=yes]{background:#FFC629}
 #cc button:hover{filter:brightness(1.06)}#cc button:focus-visible{outline:3px solid #FFC629;outline-offset:2px}#cc button[data-v=yes]:focus-visible{outline-color:#EAF0FB}
 body:has(#cc){padding-bottom:96px}
 @media(max-width:600px){
