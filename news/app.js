@@ -31,7 +31,7 @@
   var opTags = function (o) { return o.tags || []; };
   var revCatOf = function (o) { var t = opTags(o)[0]; return REVCATS.filter(function (c) { return c[2] === t; })[0] || REVCATS[0]; };
   var hashId = function () { return window.BMN_ID || decodeURIComponent((location.hash || "").slice(1)); };
-  var revHref = function (k) { return k === "bookies" ? "bookie-reviews.html" : k === "casino" ? "casino-reviews.html" : "reviews.html#" + k; };
+  var revHref = function (k) { return k === "bookies" ? "bookie-reviews.html" : k === "crypto" ? "crypto-reviews.html" : k === "sweeps-markets" ? "sweepstakes-reviews.html" : k === "casino" ? "casino-reviews.html" : "reviews.html#" + k; };  /* 24 Dec Owner option A: own indexable pages */
   var topHref = function (k) { return k === "online-casino" ? "casino-news.html" : "news.html#" + k; };
 
   /* links like <site>#bet365 or #<article-id> open on the home page: send them to the right page */
@@ -41,7 +41,7 @@
     if (D.articles.some(function (a) { return a.id === hh; })) { location.replace("article.html#" + hh); return; }
     if (D.sections.some(function (s) { return s[0] === hh; })) { location.replace("section.html#" + hh); return; }
     if (TOPICS.some(function (t) { return t[0] === hh; })) { location.replace("news.html#" + hh); return; }
-    if (REVCATS.some(function (t) { return t[0] === hh; })) { location.replace("reviews.html#" + hh); return; }
+    if (REVCATS.some(function (t) { return t[0] === hh; })) { location.replace(revHref(hh)); return; }
   }
   /* ---------- header and footer ---------- */
   var art0 = page === "article" ? (D.articles.filter(function (a) { return a.id === hashId(); })[0] || {}) : {};
@@ -182,8 +182,8 @@
       (PV.length ? '<div class="sec-h"><h2>Tips from BetMeisters.com</h2><a href="previews.html#tip">All tip previews →</a></div><p class="meta" style="margin:-4px 0 12px">Copied exactly as published on BetMeisters.com, which takes no affiliate deals, adverts or sponsorship. Tap a box for its record on BetMeisters.com, or the headline for the full preview.</p>' + ppTeaser() +
         '<div class="tipwall grid3">' + PV.map(function (a) { return '<div class="tw-item"><div class="kick"><a href="article.html#' + a.id + '" style="text-decoration:none">' + esc(a.title) + "</a></div>" + (a.multi ? multiBox(a.multi, 4) : tipBox(a.tip)) + "</div>"; }).join("") + "</div>" : "") +
       recordStrip() +
-      '<div class="sec-h"><h2>Reviews</h2><a href="reviews.html">All reviews →</a></div>' +
-      '<div class="chips topic-menu">' + REVCATS.map(function (c) { var n = OPS.filter(function (o) { return opTags(o).indexOf(c[2]) >= 0; }).length; return '<a class="chip" href="reviews.html#' + c[0] + '">' + c[1] + (n ? " · " + n : "") + "</a>"; }).join("") + "</div>" +
+      '<div class="sec-h"><h2>Reviews</h2><a href="bookie-reviews.html">All reviews →</a></div>' +
+      '<div class="chips topic-menu">' + REVCATS.map(function (c) { var n = OPS.filter(function (o) { return opTags(o).indexOf(c[2]) >= 0; }).length; return '<a class="chip" href="' + revHref(c[0]) + '">' + c[1] + (n ? " · " + n : "") + "</a>"; }).join("") + "</div>" +
       (OPS.length ? '<div class="cards">' + OPS.map(revCard).join("") + "</div>" : '<p class="empty">The first reviews are being written now.</p>') +
       '<div class="sec-h"><h2>Bonuses and promotions</h2><a href="bonuses.html">All offers →</a></div><div class="cards">' + (D.offers || []).slice().sort(function (x, y) { return (y.paid ? 1 : 0) - (x.paid ? 1 : 0); }).slice(0, 3).map(function (f) { var o = (D.operators || []).filter(function (z) { return z.id === f.op; })[0] || {}; return '<div class="card"><div class="kick">' + (f.paid ? "Paid placement" : "Offer") + " · " + esc(f.countries.join(", ")) + ' only</div><h3><a href="bonuses.html#' + (f.product === "Online casino" ? "online-casino" : "sports-betting") + '">' + esc((o.name || "") + ": " + f.title) + '</a></h3><div class="meta"><a href="review.html#' + esc(f.op) + '">Our review: ' + (o.score != null ? o.score.toFixed(1) : o.provisional != null ? "provisional " + o.provisional.toFixed(1) : "not yet scored") + "</a> · 18+ · T&amp;Cs apply</div></div>"; }).join("") + "</div>" +
       '<div class="sec-h"><h2>Guides</h2><a href="section.html#guides">All guides →</a></div><div class="cards">' + A.filter(function (a) { return a.section === "guides" && notShown(a); }).slice(0, 3).map(function (a) { return card(a); }).join("") + "</div>" +
@@ -271,7 +271,7 @@
     var inprog = (D.operators || []).filter(function (o) { return opTags(o).indexOf(RC[2]) >= 0 && !o.example && !o.desk && (o.draft || o.score == null); });
     var real = inprog.filter(function (o) { return !o.demo; }), demos = inprog.filter(function (o) { return o.demo; });
     $("#main").innerHTML = '<div class="page" style="max-width:none"><div class="kick">Reviews · scored, ranked, never for sale</div><h1>' + esc(RC[1]) + '</h1>' +
-      '<nav class="chips topic-menu" aria-label="Review types">' + REVCATS.map(function (c) { return '<a class="chip' + (c[0] === RC[0] ? " on" : "") + '" href="reviews.html#' + c[0] + '">' + c[1] + "</a>"; }).join("") + "</nav>" +
+      '<nav class="chips topic-menu" aria-label="Review types">' + REVCATS.map(function (c) { return '<a class="chip' + (c[0] === RC[0] ? " on" : "") + '" href="' + revHref(c[0]) + '">' + c[1] + "</a>"; }).join("") + "</nav>" +
       '<p style="max-width:720px">Every operator is scored out of 10 on the same <a href="how-we-score.html">published method</a>. The order follows the score, never commission or fees. Each line shows the licence and the countries the operator accepts. Reviews marked <b>Desk review</b> are scored on the checks we can make without an account (licence, fines, our own prices and published reviews); we have not yet opened test accounts, and each review says so.</p>' + rankBlock(false) +
       (real.length ? '<div class="sec-h"><h2>In progress</h2><span class="meta">Not ranked until the checks are done</span></div>' : "") +
       (real.length ? '<div class="cards">' + real.map(function (o) { return '<div class="card"><div class="kick">Draft · ' + esc(opTags(o).join(" · ")) + '</div><h3><a href="review.html#' + o.id + '">' + esc(o.name) + ' review</a></h3><p>' + esc((o.verdict || "").split(". ")[0]) + '.</p><div class="meta">Provisional ' + (o.provisional != null ? o.provisional.toFixed(1) : "–") + " · desk review" + (demos.filter(function (d) { return d.id === o.id + "-demo"; }).length ? ' · <a href="review.html#' + o.id + '-demo">full demo</a>' : "") + "</div></div>"; }).join("") + "</div>" : "") +
@@ -281,7 +281,7 @@
 
   if (page === "review") {
     var o = (D.operators || []).filter(function (x) { return x.id === (hashId() || window.BMN_ID); })[0];
-    if (!o) { $("#main").innerHTML = '<div class="page"><h1>Review not found</h1><p><a href="reviews.html">All reviews</a></p></div>'; return; }
+    if (!o) { $("#main").innerHTML = '<div class="page"><h1>Review not found</h1><p><a href="bookie-reviews.html">All reviews</a></p></div>'; return; }
     document.title = o.name + " review · BetMeisters News";
     var CORE = ["Licence", "Safety", "Payments", "Terms", "Safer gambling", "Support", "Design and experience", "Reputation"];
     var mods = CORE.concat(o.products.filter(function (p) { return (o.modules || {})[p] !== undefined; })).filter(function (m) { return (o.modules || {})[m] != null; }); /* Owner 30 Nov 14:45: only show what we have scored */
@@ -315,7 +315,7 @@
   function wireRank(cat) {
     var W = $(".rank-wrap"); if (!W) return; var F = { lic: "All", tag: cat || "All" };
     var draw = function () {
-      var SC = function (o) { return o.score != null ? o.score : o.provisional; }; var L = (D.operators || []).filter(function (o) { return !o.example && !o.draft && !o.demo && (o.score != null || (o.desk && o.provisional != null)); }).filter(function (o) { return (F.lic === "All" || (o.licTags || []).indexOf(F.lic) >= 0) && (F.tag === "All" || opTags(o)[0] === F.tag); }).sort(function (x, y) { return SC(y) - SC(x); });
+      var SC = function (o) { return o.score != null ? o.score : o.provisional; }; var L = (D.operators || []).filter(function (o) { return !o.example && !o.draft && !o.demo && (o.score != null || (o.desk && o.provisional != null)); }).filter(function (o) { return (F.lic === "All" || (o.licTags || []).indexOf(F.lic) >= 0) && (F.tag === "All" || opTags(o).indexOf(F.tag) >= 0); }).sort(function (x, y) { return SC(y) - SC(x); });
       W.querySelector(".rank-body").innerHTML = L.length ? '<table class="rank"><thead><tr><th>#</th><th>Operator</th><th>Licence</th><th>Accepts</th><th>Not allowed</th><th>Score</th></tr></thead><tbody>' + L.map(function (o, i) { return "<tr><td>" + (i + 1) + "</td><td><b><a href=\"review.html#" + o.id + "\">" + esc(o.name) + "</a></b>" + (o.desk ? ' <span class="desk-tag">Desk review</span>' : "") + "<br><span class=meta>" + esc(o.products.join(", ")) + "</span></td><td>" + esc(o.licences.map(function (l) { return l.reg; }).join(", ")) + "</td><td>" + esc(o.allowed) + "</td><td>" + esc(o.excluded) + '</td><td class="sc">' + SC(o).toFixed(1) + "</td></tr>"; }).join("") + "</tbody></table>" :
         '<div class="empty"><b>The first scored reviews are being written now.</b> Nothing goes in this table until the review is finished: licence checked on the regulator\'s own register, accepted and excluded countries recorded, margins measured from our own price data and every score part filled in. Until then this table stays empty rather than showing placeholder rankings.</div>';
     };
