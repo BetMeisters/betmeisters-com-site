@@ -2502,7 +2502,7 @@ window.BMLive = (function () {
           ["Make the sporting case", "Team news, motivation and form are read. One clear red flag stops the bet."]
         ],
         combo: [
-          ["Every leg priced like a single", "Each leg beats our fair price on the live sharp market by 2% or more (5% in basketball and eSports, 3% in tennis) and follows the same checks as our singles."],
+          ["Every leg priced like a single", "Each leg beats our fair price on the live sharp market by 3% or more (5% in basketball and eSports, 3% in tennis) and follows the same checks as our singles."],
           ["Two prices on every leg", "A second bookmaker or the exchange confirms each leg\u2019s price, or the leg sits in the one-bookmaker band our singles use."],
           ["A sporting case for each leg", "Team news, motivation and form, checked leg by leg. One clear red flag drops the leg."],
           ["Check again, then publish", "Two legs, so the combined price carries an edge too. Every leg is checked again just before the double goes out."]
