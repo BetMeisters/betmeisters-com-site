@@ -89,7 +89,7 @@ BM.MEISTERS = [
     bio: "The Doubles Meister builds doubles from two legs that are each priced above our fair price, so the whole double carries an edge. Every figure on this site is its doubles record. Every double is a tip: published before the first leg starts, with its combined price, its chance and its result kept on the record. Legs follow the same price rules as our singles, and every leg is checked again just before the double is published.",
     specialities: ["Doubles", "Edge and a case on every leg", "Football", "Basketball"],
     method: [
-      "Every leg beats our fair price on the live sharp market by 2% or more (5% in basketball and eSports, 3% in tennis), is confirmed by a second bookmaker or the exchange, and passes its own sporting case. Legs priced 1.50 to 3.00, combined price capped at 6.99. Free under 3.50, Pro at 3.50 and above.",
+      "Every leg beats our fair price on the live sharp market by 3% or more (5% in basketball, eSports and our lowest-graded football leagues), is confirmed by a second bookmaker or the exchange, and passes its own sporting case. Legs priced 1.50 to 3.00, combined price capped at 6.99. Free under 3.50, Pro at 3.50 and above.",
       "Every double at 1 point; combined edge shown on every double",
       "Legs follow our singles' price rules, and every leg needs two prices: a second bookmaker or the exchange at or above the fair price; every leg checked again before publishing",
       "Doubles only, with its own record"
