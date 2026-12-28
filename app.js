@@ -162,7 +162,7 @@ window.BMLive = (function () {
     BM.TIPS.push({ id: a.id, published: a.publishedAt || a.published || L[0].start, meister: "combo", phase: 2, combo: true, legs: L, comboRet: lost ? 0 : f,
       tier: (Math.round(P * 100) / 100 >= 3.5 ? "pro" : "free") /* Owner 17 Dec 15:59: DM Free = doubles under 3.50, DM Pro = 3.50+ */, sport: sp, comp: L.map(function (l) { return l.comp || ""; }).join(" + "),
       selection: L.length === 2 ? "Double" : "Treble",
-      market: (L.length === 2 ? "Double" : "Treble") + " (" + L.length + " legs)", betType: "Multiple", event: L.map(function (l) { return l.sel + " (" + l.event + ")"; }).join(" + "),
+      market: (L.length === 2 ? "Double" : "Treble") + " (" + L.length + " legs)", betType: "Multiple", event: L.map(function (l) { return (l.sel + (/(1st|first)[ -]half/i.test((l.market || "") + " " + (l.sel || "")) && !/(1st|first)[ -]half/i.test(l.sel || "") ? " (1st half)" : "")) + " (" + l.event + ")"; }).join(" + "),
       start: L[0].start, lastStart: (lost && L[L.length - 1].start >= "2026-12-25T00:00:00Z" ? L.filter(function (l) { return l.result === "lost"; })[0].start : L[L.length - 1].start) /* Owner 25 Dec 09:33: a double counts on the day of its FINAL OUTCOME - a lost double on the day its losing leg was played, a winner on its last leg's day */, settledAt: res === "open" ? undefined : (function () { var S = L.filter(function (l) { return l.settledAt && (!lost || L[L.length - 1].start < "2026-12-25T00:00:00Z" || l.result === "lost"); }).map(function (l) { return l.settledAt; }); if (!S.length) S = L.filter(function (l) { return l.result && l.result !== "open" && (!lost || L[L.length - 1].start < "2026-12-25T00:00:00Z" || l.result === "lost"); }).map(function (l) { return new Date(new Date(l.start).getTime() + 2 * 36e5).toISOString(); }); /* Owner 18 Dec 18:38: only SETTLED legs (start + 2h when no settle time), never an unplayed leg */ if (!S.length) S = L.map(function (l) { return l.start; }); return S.sort(function (a, b) { return new Date(a) - new Date(b); }).pop(); })() /* 15 Dec fault fix: a double lost early sorted as 'newest' by its unplayed leg's start; use the last SETTLED leg, compared as dates */ /* Owner 13 Dec 08:58: doubles settle when their last leg is settled */, price: Math.round(P * 100) / 100, minPrice: null, prob: C, stake: a.stake || 1, bookie: "", result: res, note: a.note || "", nap: false, value: false, close: CC ? Math.round(1 / CC * 100) / 100 : null, closeChance: CC, clv: CC ? Math.round((P * CC - 1) * 10000) / 10000 : undefined });
   });
   BM.COMBOS = [];
@@ -295,7 +295,7 @@ window.BMLive = (function () {
     var ukd = function (d) { try { return new Date(d).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "Europe/London" }) + " " + uk(d); } catch (e) { return uk(d); } };
     /* Owner 30 Nov 18:13: every leg that is a handicap, half/quarter line, total or draw no bet gets the same 'How it settles' explainer as a single */
     var legExp = function (l) { var sel = l.sel || "", mk = l.market || (/draw no bet/i.test(sel) ? "Draw no bet" : /^(over|under)\s+\d/i.test(sel) ? "Total goals" : /\s[+-]\d+(\.\d+)?\b/.test(sel) ? "Handicap" : ""); if (!mk) return ""; var unitSport = l.sport || (/basketball|nba|euroleague|ncaa/i.test(l.comp || "") ? "Basketball" : "Football"); return hcpExp({ selection: sel, market: mk, betType: mk, sport: unitSport }); };
-    return '<ol class="cm-legs">' + t.legs.map(function (l) { return '<li><b>' + esc(l.sel) + '</b> <span class="cm-px">@ ' + fmtOdds(l.price) + '</span><small>' + esc(l.event) + (l.comp ? " \u00b7 " + esc(l.comp) : "") + "</small>" + '<small class="cm-when">' + ukd(l.start) + (l.result && l.result !== "open" ? ' \u00b7 <b class="res ' + l.result + '">' + (l.result === "half-won" ? "Half won" : l.result === "half-lost" ? "Half lost" : l.result.charAt(0).toUpperCase() + l.result.slice(1)) + "</b>" : new Date(l.start) <= Date.now() ? " \u00b7 In play" : "") + "</small>" + legExp(l) + "</li>"; }).join("") + "</ol>";
+    return '<ol class="cm-legs">' + t.legs.map(function (l) { return '<li><b>' + esc(legSel(l)) + '</b> <span class="cm-px">@ ' + fmtOdds(l.price) + '</span><small>' + esc(l.event) + (l.comp ? " \u00b7 " + esc(l.comp) : "") + "</small>" + '<small class="cm-when">' + ukd(l.start) + (l.result && l.result !== "open" ? ' \u00b7 <b class="res ' + l.result + '">' + (l.result === "half-won" ? "Half won" : l.result === "half-lost" ? "Half lost" : l.result.charAt(0).toUpperCase() + l.result.slice(1)) + "</b>" : new Date(l.start) <= Date.now() ? " \u00b7 In play" : "") + "</small>" + legExp(l) + "</li>"; }).join("") + "</ol>";
   }
   /* Owner 1 Dec content audit: every double explains itself in plain words, with its own prices */
   var _comboLegsBase = comboLegsHTML;
@@ -408,7 +408,7 @@ window.BMLive = (function () {
     var L = BM.CLOSE || [], s = stats(L);
     var openL = L.filter(function (t) { return t.result === "open"; }).sort(byStart), done = L.filter(function (t) { return t.result !== "open"; }).sort(byStart).reverse();
     var row = function (t) { var tm = fmtTime(t.start), p = t.result === "open" ? null : profit(t);
-      return '<li><span class="cm-when">' + (t.result === "open" ? tm.day + " " + tm.eat : '<span class="res ' + t.result + '"' + resTitle(t) + '>' + resTxt(t) + "</span>") + '</span><span class="cm-sel"><b>' + esc(t.selection) + "</b> " + fmtOdds(t.price) + ' <small>' + esc(t.sport) + " · " + esc(t.event) + (t.edgeNote ? " · " + esc(t.edgeNote) : "") + "</small></span>" + (p == null ? "" : '<span class="num pts ' + cls(p) + '">' + pts(p) + "</span>") + "</li>"; };
+      return '<li><span class="cm-when">' + (t.result === "open" ? tm.day + " " + tm.eat : '<span class="res ' + t.result + '"' + resTitle(t) + '>' + resTxt(t) + "</span>") + '</span><span class="cm-sel"><b>' + esc(fhSel(t)) + "</b> " + fmtOdds(t.price) + ' <small>' + esc(t.sport) + " · " + esc(t.event) + (t.edgeNote ? " · " + esc(t.edgeNote) : "") + "</small></span>" + (p == null ? "" : '<span class="num pts ' + cls(p) + '">' + pts(p) + "</span>") + "</li>"; };
     return '<section class="close-strip" id="close" aria-labelledby="h-close"><div class="cm-head"><span class="avatar close" aria-hidden="true">CM</span><div><h3 id="h-close">The Close Meister <small>tracking only</small></h3><p class="cm-sub">Near misses: selections that came within 2 points of our edge floor at two or more UK bookmakers. Notional 0.5 pt each, kept out of every total. It shows whether our floor is too strict.</p></div><p class="cm-sum">' + (L.length ? "Record <b>" + cn(s.won) + "–" + cn(s.lost) + '</b> · <b class="pts ' + cls(s.profit) + '">' + pts(s.profit) + " pts</b> · ROI " + pct(s.roi, true) + " · " + s.open + " open" : "Starts today") + "</p></div>" +
       (openL.length || done.length ? '<div class="cm-body' + (done.length ? " has-chart" : "") + '"><ul class="cm-list">' + openL.slice(0, 10).map(row).join("") + done.slice(0, 6).map(row).join("") + "</ul>" +
         /* Owner 3 Nov: test graph in the lower-right corner, shown once the first Close Meister tips settle */
@@ -450,7 +450,7 @@ window.BMLive = (function () {
       var now = Date.now();
       var chips = t.legs.map(function (l, i) {
         var r = l.result || "open", sc = (l.score || "").replace(/\s*FT.*$/, "").replace(/\s*\(.*$/, "");
-        var lbl = "Leg " + (i + 1), sel = esc(l.sel || "");
+        var lbl = "Leg " + (i + 1), sel = esc(legSel(l));
         if (/won|void/.test(r)) { var w = r === "won" ? "won" : r === "half-won" ? "half won" : "void"; return '<span class="leg-chip won">\u2705 ' + lbl + " " + w + " \u00b7 " + sel + (sc ? " (" + esc(sc) + ")" : "") + "</span>"; }
         if (r === "open" && new Date(l.start).getTime() <= now) return '<span class="leg-chip live">\ud83d\udfe2 ' + lbl + " in play \u00b7 " + sel + (window.BMLive ? " " + BMLive.slot(l._k, "chip", locked(t)) : "") + "</span>";
         if (r === "open") { var lt = fmtTime(l.start); return '<span class="leg-chip soon">\u23f3 ' + lbl + " \u00b7 " + lt.eat + " UK \u00b7 " + sel + "</span>"; }
@@ -557,8 +557,17 @@ window.BMLive = (function () {
     if (tag) h += '<span class="mini-tag plain">' + esc(tag) + "</span>";
     return h;
   }
+  /* Owner 29 Dec 01:48: a first-half bet must say plainly it settles on the HALF-TIME score - selection label and How it settles */
+  function fhSel(t) { var x = (t && (t.selection || t.sel)) || ""; return t && !t.combo && isFH((t.market || "") + " " + (t.betType || ""), x) && !/(1st|first)[ -]half/i.test(x) ? x + " (1st half)" : x; }
+  function legSel(l) { var x = (l && l.sel) || ""; return isFH(l && l.market, x) && !/(1st|first)[ -]half/i.test(x) ? x + " (1st half)" : x; }
+    function isFH(mk, sel) { return /(1st|first)[ -]half/i.test((mk || "") + " " + (sel || "")); }
+  var _hcpExpFH = hcpExp;
+  hcpExp = function (t) { var h = _hcpExpFH(t); return h && t && isFH((t.market || "") + " " + (t.betType || ""), t.selection) ? h.replace('<b class="hx-h">How it settles</b>', '<b class="hx-h">How it settles - on the HALF-TIME score only</b>') : h; };
   function selHTML(t) {
-    return (t.cloth ? '<span class="cloth" title="Saddle-cloth number' + (t.draw ? ", drawn " + t.draw : "") + '">' + t.cloth + "</span>" : "") + esc(t.selection) + (t.draw ? ' <span class="draw-no">(draw ' + t.draw + ")</span>" : "");
+    return selHTML0(t);
+  }
+  function selHTML0(t) {
+    return (t.cloth ? '<span class="cloth" title="Saddle-cloth number' + (t.draw ? ", drawn " + t.draw : "") + '">' + t.cloth + "</span>" : "") + esc(fhSel(t)) + (t.draw ? ' <span class="draw-no">(draw ' + t.draw + ")</span>" : "");
   }
   /* Owner 20 Nov 09:24: Free v Pro compares NCM only (The Original Meister is always free and has his own boxes); labels NCM Free / NCM Pro. Totals unchanged. */
   function isNF(t) { return t.tier === "free" && t.meister === "cruncher"; }
@@ -730,7 +739,7 @@ window.BMLive = (function () {
       '<div class="score-top">' + title + head + "</div>" +
       '<p class="score-big pts ' + cls(s.profit) + '">' + pts(s.profit) + "<small>pts</small></p>" +
       '<dl class="kv"><div><dt>Won–Lost</dt><dd>' + cn(s.won) + "–" + cn(s.lost) + "</dd></div><div><dt>ROI</dt><dd>" + pct(s.roi, true) + "</dd></div><div><dt>Strike</dt><dd>" + pct(s.strike) + "</dd></div><div><dt>CLV</dt><dd>" + (function () { var c = clvStats(list); return c.n ? '<span class="pts ' + cls(c.avg) + '">' + clvTxt(c.avg) + "</span> <small>(" + cn(c.n) + ")</small>" : "\u2013"; })() + "</dd></div></dl>" +
-      '<div class="wl-wrap"><div class="wl" aria-label="Last 12 results, oldest on the left, latest on the right">' + (recent.length ? recent.map(function (t, i) { return '<i class="' + t.result + (i === recent.length - 1 ? " latest" : "") + '" title="' + esc(t.selection) + ": " + resTxt(t) + " (" + fmtTime(t.start).day + ')"></i>'; }).join("") + '</div><div class="wl-key"><span>latest &rarr;</span></div>' : '<span class="score-note">No settled tips yet</span></div>') + "</div>" +
+      '<div class="wl-wrap"><div class="wl" aria-label="Last 12 results, oldest on the left, latest on the right">' + (recent.length ? recent.map(function (t, i) { return '<i class="' + t.result + (i === recent.length - 1 ? " latest" : "") + '" title="' + esc(fhSel(t)) + ": " + resTxt(t) + " (" + fmtTime(t.start).day + ')"></i>'; }).join("") + '</div><div class="wl-key"><span>latest &rarr;</span></div>' : '<span class="score-note">No settled tips yet</span></div>') + "</div>" +
       '<p class="score-note">' + s.open + " open · " + s.void + " void</p>" +
       "</section>";
   }
@@ -849,7 +858,7 @@ window.BMLive = (function () {
   var LEG_RES = { open: "open", won: "won", lost: "lost", "void": "void", "half-won": "won", "half-lost": "lost" };
   function accaLegRow(l) {
     var r = l.result || "open";
-    return '<li><span class="res ' + (LEG_RES[r] || "open") + '">' + esc(r.replace("-", " ")) + '</span><div style="min-width:0"><span class="sel">' + esc(l.sel) + '</span><span class="sub">' + esc(l.event) + " · " + fmtTime(l.start).eat + " UK" + (l.score ? " · " + esc(l.score) : "") + '</span></div><span class="num">' + fmtOdds(l.price) + '<small class="leg-edge ' + cls(l.price * l.chance - 1) + '">edge ' + pct(l.price * l.chance - 1, true) + '</small><small class="sub">chance ' + Math.round(l.chance * 100) + "%</small></span></li>";
+    return '<li><span class="res ' + (LEG_RES[r] || "open") + '">' + esc(r.replace("-", " ")) + '</span><div style="min-width:0"><span class="sel">' + esc(legSel(l)) + '</span><span class="sub">' + esc(l.event) + " · " + fmtTime(l.start).eat + " UK" + (l.score ? " · " + esc(l.score) : "") + '</span></div><span class="num">' + fmtOdds(l.price) + '<small class="leg-edge ' + cls(l.price * l.chance - 1) + '">edge ' + pct(l.price * l.chance - 1, true) + '</small><small class="sub">chance ' + Math.round(l.chance * 100) + "%</small></span></li>";
   }
   function accaWho(a) { /* Owner 21 Nov 02:30: every combo/acca card names its Meister */
     var W = { combo: ["Doubles Meister", "#0E7FB8"], tom: ["Original Combo Meister", "#D99A00"], rcm: ["Doubles Meister", "#B5651D"] };
@@ -1137,7 +1146,7 @@ window.BMLive = (function () {
       '<dl class="hc-stats ah-stats"><div><dt>' + (started ? "Next leg" : "First leg") + '</dt><dd>' + tm.eat + ' <small>UK</small>' + ALT(tm, '<small class="hc-uk">', "</small>") + '</dd></div>' +
       '<div><dt>Our chance</dt><dd>1 in ' + Math.round(1 / C).toLocaleString("en-GB") + '</dd></div><div><dt>Edge</dt><dd class="' + cls(P * C - 1) + '">' + pct(P * C - 1, true) + '</dd></div>' +
       '<div><dt>Stake</dt><dd>' + a.stake + ' pt</dd></div><div><dt>\u00a310 returns</dt><dd class="price">\u00a3' + Math.round(10 * P).toLocaleString("en-GB") + '</dd></div></dl>' +
-      '<ul class="ac-mini">' + legs.slice(0, SHOW).map(function (l) { return '<li><span><small class="t">' + fmtTime(l.start).eat + '</small>' + esc(l.sel) + '</span><b>' + fmtOdds(l.price) + '</b></li>'; }).join("") +
+      '<ul class="ac-mini">' + legs.slice(0, SHOW).map(function (l) { return '<li><span><small class="t">' + fmtTime(l.start).eat + '</small>' + esc(legSel(l)) + '</span><b>' + fmtOdds(l.price) + '</b></li>'; }).join("") +
       (legs.length > SHOW ? '<li class="more"><span>+ ' + (legs.length - SHOW) + ' more legs</span></li>' : '') + '</ul>' +
       (vcMulti(a) && !started ? vcLine(C, "m-" + a.id) : "") + '<div class="cd-row"><p class="countdown hc-count" data-acca-start=""' + first.start + '" data-acca-pre="' + pre + '">' + cd + '</p>' + (started ? wonTally(legs) : "") + '</div>' +
       '<div class="ah-foot"><a class="aw-cta" href="/acca#' + esc(a.id) + '">See every leg and the acca record \u2192</a>' +
@@ -1283,7 +1292,7 @@ window.BMLive = (function () {
       var cm = isCmb && isCmb(a);
       var r = { lbl: (cm ? a.title : a.legs.length + "-fold acca") + " @ " + accaOdds(P), sub: (cm ? (a.meister === "tom" || a.meister === "meister" ? "Original Combo Meister" : "Doubles Meister") : (a.meister === "tom" || a.meister === "meister") ? "Original Acca Meister" : "Acca Meister") + " · first leg " + fmtTime(legs[0].start).eat + " UK · our chance 1 in " + Math.round(1 / C).toLocaleString("en-GB"), event: esc(a.type), price: P, prob: C, edge: P * C - 1 };
       rows.push(r);
-      return '<div class="data-rows">' + priceRowHTML(r) + '</div><details class="dp-legs"><summary>Show the ' + legs.length + " legs</summary>" + '<div class="data-rows">' + legs.map(function (l) { return priceRowHTML({ lbl: esc(l.sel), sub: fmtTime(l.start).eat + " UK", event: l.event, price: l.price, prob: l.chance, edge: l.price * l.chance - 1 }); }).join("") + "</div></details>";
+      return '<div class="data-rows">' + priceRowHTML(r) + '</div><details class="dp-legs"><summary>Show the ' + legs.length + " legs</summary>" + '<div class="data-rows">' + legs.map(function (l) { return priceRowHTML({ lbl: esc(legSel(l)), sub: fmtTime(l.start).eat + " UK", event: l.event, price: l.price, prob: l.chance, edge: l.price * l.chance - 1 }); }).join("") + "</div></details>";
     }).join("");
     return priceBar(rows, "these " + accas.length + (isCmb ? (accas.length === 1 ? " combo or acca" : " combos and accas") : accas.length === 1 ? " acca" : " accas") + " and every leg", inner);
   }
@@ -1299,7 +1308,7 @@ window.BMLive = (function () {
       var P = a.legs.reduce(function (m, l) { return m * l.price; }, 1), C = a.legs.reduce(function (m, l) { return m * l.chance; }, 1);
       var legs = a.legs.slice().sort(function (x, y) { return new Date(x.start) - new Date(y.start); });
       var row = priceRowHTML({ lbl: a.legs.length + "-fold acca @ " + accaOdds(P), sub: "Acca Meister \u00b7 first leg " + fmtTime(legs[0].start).eat + " UK \u00b7 our chance 1 in " + Math.round(1 / C).toLocaleString("en-GB"), event: esc(a.type), price: P, prob: C, edge: P * C - 1 });
-      return row + '<details class="dp-legs"><summary>Show the ' + legs.length + " legs</summary>" + '<div class="data-rows">' + legs.map(function (l) { return priceRowHTML({ lbl: esc(l.sel), sub: fmtTime(l.start).eat + " UK", event: l.event, price: l.price, prob: l.chance, edge: l.price * l.chance - 1 }); }).join("") + "</div></details>";
+      return row + '<details class="dp-legs"><summary>Show the ' + legs.length + " legs</summary>" + '<div class="data-rows">' + legs.map(function (l) { return priceRowHTML({ lbl: esc(legSel(l)), sub: fmtTime(l.start).eat + " UK", event: l.event, price: l.price, prob: l.chance, edge: l.price * l.chance - 1 }); }).join("") + "</div></details>";
     }).join("");
     el.innerHTML = groups.length || acc.length ? groups.map(function (g) { return '<h3 class="dp-group">' + g[0] + '</h3><div class="data-rows">' + g[1].map(priceRowHTML).join("") + "</div>"; }).join("") +
       (acc.length ? '<h3 class="dp-group">Accas</h3><div class="data-rows dp-accas">' + accaHTML + "</div>" : "") + PRICE_LEGEND +
@@ -1498,7 +1507,7 @@ window.BMLive = (function () {
       : '<span class="tr-price">' + (lock ? "–" : fmtOdds(t.price)) + '</span><span class="tr-stake">' + stakeLbl(t) + "</span>";
     return '<details class="trow" data-tier="' + t.tier + '"><summary>' +
       '<span class="tr-time">' + tm.eat + ' UK' + ALT(tm, "<small>", "</small>") + '</span>' +
-      '<span class="tr-main"><span class="tr-sel">' + (lock ? ICON.lock + " Pro tip" : selHTML(t)) + '</span><span class="tr-ev">' + (t.combo && done && /^(tips|results)$/.test(page) ? '<span class="rrx-legs">' + trLegs(t).map(function (l) { var s = trLegState(l); return '<span class="rrx-leg ' + s + '"><b>' + (s === "w" ? "\u2713" : s === "l" ? "\u2717" : s === "v" ? "\u2013" : "\u00b7") + "</b>" + esc(l.sel || "") + " @ " + fmtOdds(l.price) + " <i>" + esc(l.event || "") + "</i></span>"; }).join("") + "</span>" /* Owner 23 Dec (draft): each leg with its result, like the homepage box */ : t.combo ? dblStatus(t) + t.legs.map(function (l) { return esc(l.sel) + " @ " + fmtOdds(l.price) + " (" + esc(l.event) + ")"; }).join(" \u00b7 ") : esc(t.event) + " · " + esc(t.sport) + (t.comp && t.comp !== t.sport ? " · " + esc(t.comp) : "")) + "</span></span>" +
+      '<span class="tr-main"><span class="tr-sel">' + (lock ? ICON.lock + " Pro tip" : selHTML(t)) + '</span><span class="tr-ev">' + (t.combo && done && /^(tips|results)$/.test(page) ? '<span class="rrx-legs">' + trLegs(t).map(function (l) { var s = trLegState(l); return '<span class="rrx-leg ' + s + '"><b>' + (s === "w" ? "\u2713" : s === "l" ? "\u2717" : s === "v" ? "\u2013" : "\u00b7") + "</b>" + esc(legSel(l)) + " @ " + fmtOdds(l.price) + " <i>" + esc(l.event || "") + "</i></span>"; }).join("") + "</span>" /* Owner 23 Dec (draft): each leg with its result, like the homepage box */ : t.combo ? dblStatus(t) + t.legs.map(function (l) { return esc(legSel(l)) + " @ " + fmtOdds(l.price) + " (" + esc(l.event) + ")"; }).join(" \u00b7 ") : esc(t.event) + " · " + esc(t.sport) + (t.comp && t.comp !== t.sport ? " · " + esc(t.comp) : "")) + "</span></span>" +
       '<span class="tr-tags">' + tierPill(t) + '<span class="badge ' + t.meister + '" title="' + esc(meisterById(t.meister).name) + '">' + esc(meisterById(t.meister).initials) + "</span>" + secTag(t) + extraTags(t) + "</span>" +
       '<span class="tr-right">' + right + '</span><span class="tr-chev" aria-hidden="true"></span></summary>' +
       '<div class="tr-body"><ul class="htips one">' + homeTip(t) + "</ul></div></details>";
@@ -1705,7 +1714,7 @@ window.BMLive = (function () {
     var today = dayKey(new Date().toISOString()), tod = L.slice().sort(byStart).filter(function (t) { return dayKey(tDay(t)) === today || (dayKey(t.proPickAt || t.published) === today); });
     var rows = tod.map(function (t) {
       var ft = fmtTime(t.start), e = edgeOf(t);
-      return '<tr><td class="mono">' + esc(ft.eat) + ' <small>UK</small>' + ALT(ft, "<br><small>", "</small>") + '</td><td>' + (locked(t) ? '<b>\ud83d\udd12 Pro selection</b><small class="pp-ev"><br>' + esc(t.sport) + ' \u00b7 for subscribers</small>' : '<b>' + esc(t.selection) + '</b><small class="pp-ev"><br>' + esc(t.event) + ' \u00b7 ' + esc(t.comp || t.sport) + '</small>') + '</td><td class="mono">' + (locked(t) ? esc(priceBand(t.price)) : t.price) + '</td><td class="mono pp-ch">' + (t.prob ? pct(t.prob) : "\u2013") + '</td><td class="mono pos">' + (locked(t) ? "Pro" : e == null ? "\u2013" : pct(e, true)) + '</td><td>' + (t.result === "open" ? "Open" : '<b class="pts ' + cls(profit(t)) + '">' + t.result.toUpperCase() + " " + pts(profit(t)) + "</b>") + "</td></tr>";
+      return '<tr><td class="mono">' + esc(ft.eat) + ' <small>UK</small>' + ALT(ft, "<br><small>", "</small>") + '</td><td>' + (locked(t) ? '<b>\ud83d\udd12 Pro selection</b><small class="pp-ev"><br>' + esc(t.sport) + ' \u00b7 for subscribers</small>' : '<b>' + esc(fhSel(t)) + '</b><small class="pp-ev"><br>' + esc(t.event) + ' \u00b7 ' + esc(t.comp || t.sport) + '</small>') + '</td><td class="mono">' + (locked(t) ? esc(priceBand(t.price)) : t.price) + '</td><td class="mono pp-ch">' + (t.prob ? pct(t.prob) : "\u2013") + '</td><td class="mono pos">' + (locked(t) ? "Pro" : e == null ? "\u2013" : pct(e, true)) + '</td><td>' + (t.result === "open" ? "Open" : '<b class="pts ' + cls(profit(t)) + '">' + t.result.toUpperCase() + " " + pts(profit(t)) + "</b>") + "</td></tr>";
     }).join("");
     var byDay = {}; L.forEach(function (t) { var k = dayKey(tDay(t)); (byDay[k] = byDay[k] || []).push(t); });
     var run = 0, dayRows = Object.keys(byDay).sort().map(function (k) { var s = stats(byDay[k]); run += s.profit; return '<tr><td>' + esc(dayLabel(k)) + '</td><td class="mono">' + byDay[k].length + '</td><td class="mono">' + cn(s.won) + "\u2013" + cn(s.lost) + (s.void ? " (" + s.void + " void)" : "") + (s.open ? " \u00b7 " + s.open + " open" : "") + '</td><td class="mono pts ' + cls(s.profit) + '">' + pts(s.profit) + '</td><td class="mono pts ' + cls(run) + '">' + pts(run) + "</td></tr>"; }).reverse().join("");
@@ -1815,13 +1824,13 @@ window.BMLive = (function () {
   }
   function hipFeat(y) {
     var yl = hipLeg(y), lk = locked(y), n = y.legs ? y.legs.length : 0;
-    return '<a class="hip-main" href="' + tipURL(y) + '"><b>' + (lk ? "Pro tip" : esc(yl ? yl.sel || "" : y.selection || y.sel || "") + ' <em>@ ' + Number(yl ? yl.price : y.price).toFixed(2) + "</em>") + "</b>" +
+    return '<a class="hip-main" href="' + tipURL(y) + '"><b>' + (lk ? "Pro tip" : esc(yl ? legSel(yl) : fhSel(y)) + ' <em>@ ' + Number(yl ? yl.price : y.price).toFixed(2) + "</em>") + "</b>" +
       '<span class="pf-nx-e">' + esc(yl ? (yl.event || "") : y.event || "") + (yl ? ' <i class="hip-dl">Double \u00b7 leg ' + (y.legs.indexOf(yl) + 1) + " of " + n + (lk ? "" : " \u00b7 @ " + Number(y.price).toFixed(2)) + "</i>" : "") + "</span>" +
       (window.BMLive ? '<span class="pf-nx-lv">' + BMLive.slot(hipKey(y), "chip", lk) + "</span>" : "") + "</a>";
   }
   function hipChip(t, k) {
     var l = hipLeg(t), lk = locked(t);
-    return '<a class="hip-chip' + (k >= 3 ? " hip-c4" : "") + '" href="' + tipURL(t) + '"><span class="hip-cs">' + (l ? '<i class="hip-tag" title="Double leg">DBL</i>' : "") + (lk ? "Pro tip" : esc(l ? l.sel || "" : t.selection || t.sel || "")) + "</span>" +
+    return '<a class="hip-chip' + (k >= 3 ? " hip-c4" : "") + '" href="' + tipURL(t) + '"><span class="hip-cs">' + (l ? '<i class="hip-tag" title="Double leg">DBL</i>' : "") + (lk ? "Pro tip" : esc(l ? legSel(l) : fhSel(t))) + "</span>" +
       (window.BMLive ? BMLive.slot(hipKey(t), "chip", lk, '<span class="lv lv-n"><span class="lv-ck">no score yet</span></span>') : "") + "</a>";
   }
   function hipNext(t) { /* one line under the in-play card when an upcoming tip exists */
@@ -1884,7 +1893,7 @@ window.BMLive = (function () {
         var legM = function (r) { return /won/.test(r || "") ? ["w", "\u2713"] : /lost/.test(r || "") ? ["l", "\u2717"] : r === "void" ? ["v", "\u2013"] : ["o", "\u00b7"]; };
         return '<div class="hx-card pf-lr"><p class="pf-nk">Latest results</p><ul class="pf-lr-l">' + D.map(function (t) { var pl = profit(t), c = pl > 0 ? "w" : pl < 0 ? "l" : "v";
           var body = t.combo && t.legs ? '<span class="pf-lr-h"><span class="pf-lr-sp dbl">Double</span><a class="pf-lr-t" href="' + tipURL(t) + '">' + t.legs.length + " legs @ " + fmtOdds(t.price) + "</a></span>" +
-              '<span class="pf-lr-legs">' + t.legs.map(function (l) { var m = legM(l.result); return '<span class="pf-lr-leg ' + m[0] + '"><b aria-label="' + esc(l.result || "open") + '">' + m[1] + "</b>" + esc(l.sel || "") + " <i>" + esc(spN(l.sport)) + "</i></span>"; }).join("") + "</span>"
+              '<span class="pf-lr-legs">' + t.legs.map(function (l) { var m = legM(l.result); return '<span class="pf-lr-leg ' + m[0] + '"><b aria-label="' + esc(l.result || "open") + '">' + m[1] + "</b>" + esc(legSel(l)) + " <i>" + esc(spN(l.sport)) + "</i></span>"; }).join("") + "</span>"
             : '<span class="pf-lr-h"><span class="pf-lr-sp">' + esc(spN(t.sport)) + '</span><a class="pf-lr-t" href="' + tipURL(t) + '">' + esc(t.selection || t.sel || "") + "</a></span>"; /* 23 Dec draft: each latest result opens its tip page */
           return '<li class="' + c + (t.combo ? " dbl" : "") + '"><span class="pf-lr-r">' + (c === "w" ? "WON" : c === "l" ? "LOST" : "VOID") + '</span><span class="pf-lr-s">' + body + '</span><span class="pf-lr-p">' + sg(pl) + '</span></li>'; }).join("") + '</ul>' +
           '<div class="pf-lr-w"><span>Last 6: <b class="' + (tot >= 0 ? "g" : "r") + '">' + sg(tot) + ' pts</b></span>' + (w.last != null ? '<span>Last full week: <b class="' + (w.last >= 0 ? "g" : "r") + '">' + sg(w.last) + ' pts</b></span>' : '') /* Owner 15 Dec 22:17: other cards keep the full week, labelled 'Last full week' */ + (tn ? '<span>This week: <b class="' + (tw >= 0 ? "g" : "r") + '">' + sg(tw) + ' pts</b></span>' : '') + '</div></div>' +
@@ -2231,7 +2240,7 @@ window.BMLive = (function () {
     return '<ol class="tlg' + (big ? " big" : "") + '">' + trLegs(t).map(function (l) { var s = trLegState(l), tm = fmtTime(l.start), sc = (l.score || "").replace(/\s*FT.*$/, "").replace(/\s*\(.*$/, "");
       var ic = s === "w" ? "\u2713" : s === "l" ? "\u2717" : s === "v" ? "\u2013" : s === "live" ? "" : "";
       var st = s === "w" ? "Landed" + (sc ? " \u00b7 " + esc(sc) : "") : s === "l" ? "Lost" : s === "v" ? "Void" : s === "live" ? (window.BMLive ? BMLive.slot(l._k, "full", false, "In play now") : "In play now") : "To come \u00b7 " + tm.day + " " + tm.eat + " UK";
-      return '<li class="tlg-' + s + '"><i class="tlg-i" aria-hidden="true">' + ic + '</i><span class="tlg-b"><b>' + esc(l.sel || "") + ' <em>@ ' + fmtOdds(l.price) + '</em></b><span class="tlg-e">' + esc(l.event || "") + ' <span class="tlg-sp">' + esc(trSpN(trLegSport(l))) + '</span></span><span class="tlg-s">' + st + "</span></span></li>"; }).join("") + "</ol>";
+      return '<li class="tlg-' + s + '"><i class="tlg-i" aria-hidden="true">' + ic + '</i><span class="tlg-b"><b>' + esc(legSel(l)) + ' <em>@ ' + fmtOdds(l.price) + '</em></b><span class="tlg-e">' + esc(l.event || "") + ' <span class="tlg-sp">' + esc(trSpN(trLegSport(l))) + '</span></span><span class="tlg-s">' + st + "</span></span></li>"; }).join("") + "</ol>";
   }
   /* one open tip as a card: Upcoming, In play and Open all use it; mode only changes the status line */
   function tipCardX(t, mode) {
@@ -2259,8 +2268,8 @@ window.BMLive = (function () {
     var p = profit(t), c = p > 0 ? "w" : p < 0 ? "l" : "v", tm = fmtTime(tDay(t));
     var lab = /half-won/.test(t.result) ? "\u00bd WON" : /half-lost/.test(t.result) ? "\u00bd LOST" : c === "w" ? "WON" : c === "l" ? "LOST" : t.result === "void" ? "VOID" : String(resTxt(t)).toUpperCase();
     var body = t.combo && t.legs ? '<span class="rrx-h"><span class="tcx-sp dbl">Double</span><span class="rrx-t">' + t.legs.length + " legs @ " + fmtOdds(t.price) + "</span></span>" +
-        '<span class="rrx-legs">' + trLegs(t).map(function (l) { var s = trLegState(l); return '<span class="rrx-leg ' + s + '"><b>' + (s === "w" ? "\u2713" : s === "l" ? "\u2717" : s === "v" ? "\u2013" : "\u00b7") + "</b>" + esc(l.sel || "") + " <i>" + esc(trSpN(trLegSport(l))) + "</i></span>"; }).join("") + "</span>"
-      : '<span class="rrx-h"><span class="tcx-sp">' + esc(trSpN(t.sport)) + '</span><span class="rrx-t">' + esc(t.selection || "") + " <em>@ " + fmtOdds(t.price) + '</em></span></span><span class="rrx-ev">' + esc(t.event || "") + "</span>";
+        '<span class="rrx-legs">' + trLegs(t).map(function (l) { var s = trLegState(l); return '<span class="rrx-leg ' + s + '"><b>' + (s === "w" ? "\u2713" : s === "l" ? "\u2717" : s === "v" ? "\u2013" : "\u00b7") + "</b>" + esc(legSel(l)) + " <i>" + esc(trSpN(trLegSport(l))) + "</i></span>"; }).join("") + "</span>"
+      : '<span class="rrx-h"><span class="tcx-sp">' + esc(trSpN(t.sport)) + '</span><span class="rrx-t">' + esc(fhSel(t)) + " <em>@ " + fmtOdds(t.price) + '</em></span></span><span class="rrx-ev">' + esc(t.event || "") + "</span>";
     return '<details class="rrx ' + c + '"><summary><span class="rrx-r">' + lab + '</span><span class="rrx-m">' + body + '</span><span class="rrx-p"><b>' + trSg(p) + '</b><small>' + tm.eat + " UK</small></span></summary>" +
       '<div class="rrx-body"><ul class="htips one">' + homeTip(t) + "</ul></div></details>";
   }
@@ -2328,7 +2337,7 @@ window.BMLive = (function () {
       '<div class="wk">' + cols + '</div><p class="rs-tip">Tap a day to see its tips in the table below.</p></div>';
     var cut = trDayAdd(today, -6), B = list.filter(function (t) { return t.result !== "open" && profit(t) > 0 && dayKey(tDay(t)) >= cut; }).sort(function (a, b) { return profit(b) - profit(a) || setT(b) - setT(a); }).slice(0, 3);
     var best = B.length ? '<div class="rs-card rs-best"><p class="rs-k">Best winners \u00b7 last 7 days</p><ol class="bw">' + B.map(function (t) { var tm = fmtTime(tDay(t));
-        return '<li><span class="bw-p">' + trSg(profit(t)) + '</span><span class="bw-m"><span class="rrx-h">' + (t.combo ? '<span class="tcx-sp dbl">Double</span>' : '<span class="tcx-sp">' + esc(trSpN(t.sport)) + "</span>") + '<b>' + (t.combo ? t.legs.length + " legs" : esc(t.selection || "")) + " <em>@ " + fmtOdds(t.price) + '</em></b></span><span class="bw-e">' + (t.combo ? trLegs(t).map(function (l) { return esc(l.sel || ""); }).join(" + ") : esc(t.event || "")) + " \u00b7 " + tm.day + "</span></span></li>"; }).join("") + "</ol></div>" : "";
+        return '<li><span class="bw-p">' + trSg(profit(t)) + '</span><span class="bw-m"><span class="rrx-h">' + (t.combo ? '<span class="tcx-sp dbl">Double</span>' : '<span class="tcx-sp">' + esc(trSpN(t.sport)) + "</span>") + '<b>' + (t.combo ? t.legs.length + " legs" : esc(fhSel(t))) + " <em>@ " + fmtOdds(t.price) + '</em></b></span><span class="bw-e">' + (t.combo ? trLegs(t).map(function (l) { return esc(legSel(l)); }).join(" + ") : esc(t.event || "")) + " \u00b7 " + tm.day + "</span></span></li>"; }).join("") + "</ol></div>" : "";
     el.innerHTML = '<div class="rs-g">' + week + best + "</div>" + resMonths(list, D);
     $$("[data-wk]", el).forEach(function (b) { b.addEventListener("click", function () { TRX.wk = Math.min(0, TRX.wk + +b.getAttribute("data-wk")); resStory(el, list, onDay); }); });
     $$("[data-mon]", el).forEach(function (b) { b.addEventListener("click", function () { TRX.mon = Math.min(0, TRX.mon + +b.getAttribute("data-mon")); resStory(el, list, onDay); }); });
@@ -2534,7 +2543,7 @@ window.BMLive = (function () {
       };
       var chipS = function (t) { return t.combo ? '<span class="mp-sp dbl">Double</span>' : '<span class="mp-sp">' + esc(t.sport === "American football" ? "NFL" : t.sport === "Esports" ? "eSports" : t.sport) + "</span>"; };
       var legLines = function (t) { return '<span class="mp-legs">' + t.legs.map(function (l) { var r = l.result, c = r === "won" || r === "half-won" ? "w" : r === "lost" || r === "half-lost" ? "l" : r === "void" ? "v" : legLive(l) ? "p" : "o";
-        return '<span class="mp-leg ' + c + '"><b aria-hidden="true">' + ({ w: "\u2713", l: "\u2717", v: "\u2013", p: "\u25cf", o: "\u25cb" })[c] + '</b><span class="mp-sr">' + ({ w: "won", l: "lost", v: "void", p: "in play", o: "to come" })[c] + ": </span>" + esc(l.sel) + ' <span class="mp-px">@ ' + fmtOdds(l.price) + '</span><small>' + esc(l.event) + "</small></span>"; }).join("") + "</span>"; };
+        return '<span class="mp-leg ' + c + '"><b aria-hidden="true">' + ({ w: "\u2713", l: "\u2717", v: "\u2013", p: "\u25cf", o: "\u25cb" })[c] + '</b><span class="mp-sr">' + ({ w: "won", l: "lost", v: "void", p: "in play", o: "to come" })[c] + ": </span>" + esc(legSel(l)) + ' <span class="mp-px">@ ' + fmtOdds(l.price) + '</span><small>' + esc(l.event) + "</small></span>"; }).join("") + "</span>"; };
       var openRow = function (t) { var lock = locked(t), live = isLive(t), nx = t.combo && t.legs && new Date(t.start) <= Date.now() ? t.legs.filter(function (l) { return (!l.result || l.result === "open") && new Date(l.start) > Date.now(); })[0] : null, tm = fmtTime(nx ? nx.start : t.start); /* a double whose first leg is done shows when its next leg starts */
         return '<li><span class="mp-when">' + (live ? '<span class="res live">In play</span>' : (nx ? "<small>Next leg</small>" : "") + "<b>" + tm.day + "</b><small>" + (oop(t) ? "nb " : "") + tm.eat + " UK</small>") + '</span><div class="mp-what"><span class="mp-hd">' + chipS(t) + '<span class="mp-sel">' + (lock ? "Pro tip \u00b7 members only" : t.combo ? "2 legs" : selHTML(t)) + "</span></span>" +
           (lock ? '<small class="mp-ev">' + esc(t.combo ? "Double" : t.event) + "</small>" : t.combo ? legLines(t) : '<small class="mp-ev">' + esc(t.event) + " \u00b7 " + esc(t.market) + "</small>") + '<span class="mp-tags">' + tierPill(t) + '</span></div><span class="mp-num">' + (lock ? "\u2013" : fmtOdds(t.price)) + "</span></li>"; };
@@ -2630,7 +2639,7 @@ window.BMLive = (function () {
         '<p class="dx-free">Pro tips are free for now. Founding offer from January: a one-off £1 gets you in as a founding member. Full prices from 1 April 2027.</p></div>' +
         '<aside class="dx-today-sum" aria-label="Today\u2019s doubles at a glance"><p class="dx-k">Today\u2019s doubles</p>' +
         (TD.length ? '<p class="dx-big"><b>' + TD.length + "</b> " + (TD.length === 1 ? "double" : "doubles") + " on the card</p>" + bar() + '<ul class="dx-key">' + key("won", "won") + key("lost", "lost") + key("void", "void") + key("live", "in play") + key("wait", "first leg landed, second to come") + key("soon", "to come") + "</ul>" +
-          (nextLeg ? '<p class="dx-next">Next leg <b>' + ukDayShort(nextLeg.l.start) + " " + uk(nextLeg.l.start) + " UK</b> \u00b7 " + (locked(nextLeg.t) ? "Pro double" : esc(nextLeg.l.sel)) + "</p>" : "") +
+          (nextLeg ? '<p class="dx-next">Next leg <b>' + ukDayShort(nextLeg.l.start) + " " + uk(nextLeg.l.start) + " UK</b> \u00b7 " + (locked(nextLeg.t) ? "Pro double" : esc(legSel(nextLeg.l))) + "</p>" : "") +
           '<a class="dx-go" href="#dx-today">See today\u2019s doubles \u2193</a>'
           : '<p class="dx-none">No doubles on today\u2019s card yet. New ones are added at the next pass.</p>') + "</aside></div>";
       /* leg helpers */
@@ -2648,7 +2657,7 @@ window.BMLive = (function () {
         if (dead) return "Not needed";
         return ukDayShort(l.start) + " " + uk(l.start) + " UK"; };
       var legHTML = function (l, i, lock, dead) { var s = legState(l); dead = dead && (s === "live" || s === "soon");
-        return '<li class="dx-leg ' + s + (dead ? " dead" : "") + '"><span class="dx-node" aria-hidden="true">' + MARK[s] + '</span><div class="dx-lb"><p class="dx-ls">' + (lock ? "Leg " + (i + 1) + " \u00b7 Pro double" : esc(l.sel)) + (lock ? "" : ' <span class="dx-lp">@ ' + fmtOdds(l.price) + "</span>") + "</p>" +
+        return '<li class="dx-leg ' + s + (dead ? " dead" : "") + '"><span class="dx-node" aria-hidden="true">' + MARK[s] + '</span><div class="dx-lb"><p class="dx-ls">' + (lock ? "Leg " + (i + 1) + " \u00b7 Pro double" : esc(legSel(l))) + (lock ? "" : ' <span class="dx-lp">@ ' + fmtOdds(l.price) + "</span>") + "</p>" +
           '<p class="dx-le"><span class="dx-sp">' + esc(legSport(l)) + "</span>" + (lock ? "" : esc(l.event)) + (l.comp && !lock ? " \u00b7 " + esc(l.comp) : "") + "</p></div>" +
           '<p class="dx-lw">' + legWord(l, dead) + "</p></li>"; };
       var STW = { live: ["In play", "live"], wait: ["Leg 1 landed", "wait"], soon: ["To come", "soon"], won: ["Won", "won"], lost: ["Lost", "lost"], void: ["Void", "void"] };
@@ -2664,7 +2673,7 @@ window.BMLive = (function () {
       $("#dx-landed").innerHTML = W.length ? '<div class="sec-head"><div><h2 class="sec-title" id="h-dx-landed">Doubles landed</h2><p class="dx-shead">The latest winning doubles, both legs shown. Losers are in the full results below.</p></div></div>' +
         '<div class="dx-strip" tabindex="0" aria-label="Recent winning doubles, scroll sideways for more">' + W.map(function (t) { var L = t.legs.slice().sort(function (a, b) { return new Date(a.start) - new Date(b.start); });
           return '<article class="dx-stub"><p class="dx-sd">' + esc(dayLabel(dayKey(t.lastStart)).replace(/^(Today|Yesterday) \u00b7 /, "$1, ")) + '</p><p class="dx-sw"><b>' + sgn(profit(t)) + ' pts</b><span>Double @ ' + fmtOdds(t.price) + "</span></p>" +
-            '<ol class="dx-sl">' + L.map(function (l) { return '<li><span aria-hidden="true">\u2713</span><div><b>' + esc(l.sel) + ' <i>@ ' + fmtOdds(l.price) + '</i></b><small>' + esc(l.event) + (score(l) ? " \u00b7 " + score(l) : "") + "</small></div></li>"; }).join("") + "</ol></article>"; }).join("") + "</div>" : "";
+            '<ol class="dx-sl">' + L.map(function (l) { return '<li><span aria-hidden="true">\u2713</span><div><b>' + esc(legSel(l)) + ' <i>@ ' + fmtOdds(l.price) + '</i></b><small>' + esc(l.event) + (score(l) ? " \u00b7 " + score(l) : "") + "</small></div></li>"; }).join("") + "</ol></article>"; }).join("") + "</div>" : "";
       /* running total chart */
       $("#dx-chart-h").innerHTML = '<div class="sec-head"><div><h2 class="sec-title" id="h-dx-chart">Running total</h2><p class="dx-shead">Points after each settled double at the advised stake, with Pro (3.50 and up) and Free (under 3.50) on their own lines.</p></div><a class="more" href="/meisters#combo">Doubles Meister on the Meisters page</a></div>';
       multiChart($("#dx-chart"), [{ name: "Doubles Meister", color: MCOLOR.combo, test: function () { return true; } }, { name: "Doubles Pro", color: MPF.combo[0], dash: "6 4", faint: true, test: function (t) { return t.tier === "pro"; } }, { name: "Doubles Free", color: MPF.combo[1], dash: "2 4", faint: true, test: function (t) { return t.tier !== "pro"; } }], D);
@@ -2677,7 +2686,7 @@ window.BMLive = (function () {
         var dayAll = function (k) { return L.filter(function (t) { return dayKey(tDay(t)) === k; }); };
         var row = function (t) { var pl = profit(t), c = /won/.test(t.result) ? "w" : /lost/.test(t.result) ? "l" : "v", Lg = t.legs.slice().sort(function (a, b) { return new Date(a.start) - new Date(b.start); });
           return '<li class="dx-r ' + c + '"><details><summary><span class="dx-pill ' + c + '">' + (c === "w" ? "WON" : c === "l" ? "LOST" : "VOID") + '</span><span class="dx-rm"><b>Double @ ' + fmtOdds(t.price) + ' <i class="dx-tt ' + (t.tier === "pro" ? "pro" : "free") + '">' + (t.tier === "pro" ? "Pro" : "Free") + "</i></b>" +
-            '<span class="dx-rl">' + Lg.map(function (l) { var s = legState(l); return '<span class="' + s + '"><i aria-hidden="true">' + (MARK[s] || "\u00b7") + "</i>" + esc(l.sel) + "</span>"; }).join("") + '</span></span><b class="dx-rp pts ' + cls(pl) + '">' + sgn(pl) + '</b></summary>' +
+            '<span class="dx-rl">' + Lg.map(function (l) { var s = legState(l); return '<span class="' + s + '"><i aria-hidden="true">' + (MARK[s] || "\u00b7") + "</i>" + esc(legSel(l)) + "</span>"; }).join("") + '</span></span><b class="dx-rp pts ' + cls(pl) + '">' + sgn(pl) + '</b></summary>' +
             '<ol class="dx-legs dx-legs-x">' + Lg.map(function (l, i) { return legHTML(l, i, false, c === "l"); }).join("") + "</ol>" +
             '<p class="dx-how">Both legs must win (' + fmtOdds(Lg[0].price) + " \u00d7 " + fmtOdds(Lg[1].price) + " = " + fmtOdds(t.price) + "). One loser and it loses; a void leg leaves the other as a single; quarter-line legs settle by halves, as bookmakers do.</p></details></li>"; };
         $("#dx-res-list").innerHTML = (L.length ? days.map(function (k) { var A = dayAll(k), p = 0, w = 0, lo = 0; A.forEach(function (t) { p += profit(t); if (/won/.test(t.result)) w++; else if (/lost/.test(t.result)) lo++; });
@@ -2732,7 +2741,7 @@ window.BMLive = (function () {
     var node = function (l) { var r = l.result || "open"; return /won/.test(r) ? '<i class="dt-n w">\u2713</i>' : /lost/.test(r) ? '<i class="dt-n l">\u2717</i>' : r === "void" ? '<i class="dt-n v">\u2013</i>' : new Date(l.start) <= now ? '<i class="dt-n live"></i>' : '<i class="dt-n soon"></i>'; };
     var W = { live: "In play", wait: "Leg 1 landed", soon: "To come", won: "Won", lost: "Lost", void: "Void" };
     var row = function (t) { var s = st(t), lock = locked(t), L = t.legs.slice().sort(function (a, b) { return new Date(a.start) - new Date(b.start); });
-      return '<li class="dt-row s-' + s + '"><span class="dt-legs">' + L.map(function (l) { return '<span class="dt-leg">' + node(l) + (lock ? "Pro double" : esc(l.sel)) + "</span>"; }).join("") + '</span><span class="dt-r"><b>@ ' + fmtOdds(t.price) + '</b><small>' + (s === "soon" ? fmtTime(nextLegStart(t)).eat + " UK" : W[s]) + "</small></span></li>"; };
+      return '<li class="dt-row s-' + s + '"><span class="dt-legs">' + L.map(function (l) { return '<span class="dt-leg">' + node(l) + (lock ? "Pro double" : esc(legSel(l))) + "</span>"; }).join("") + '</span><span class="dt-r"><b>@ ' + fmtOdds(t.price) + '</b><small>' + (s === "soon" ? fmtTime(nextLegStart(t)).eat + " UK" : W[s]) + "</small></span></li>"; };
     var parts = [["live", "in play"], ["wait", "waiting on leg 2"], ["soon", "to come"], ["won", "won"], ["lost", "lost"]].filter(function (p) { return cnt[p[0]]; }).map(function (p) { return cnt[p[0]] + " " + p[1]; });
     el.innerHTML = '<section class="dt-card" aria-labelledby="h-dt"><div class="dt-hd"><div><h2 class="sec-title" id="h-dt">Today\u2019s doubles</h2><p class="dt-sub">' + (TD.length ? TD.length + " on the card \u00b7 " + parts.join(" \u00b7 ") : "None on today\u2019s card yet. New ones are added at the next pass.") + '</p></div>' +
       '<p class="dt-rec"><b class="pts ' + cls(m.profit) + '">' + pts(m.profit) + ' pts</b><span>Doubles Meister \u00b7 ' + cn(m.won) + " doubles landed</span></p></div>" +
@@ -2875,7 +2884,7 @@ window.BMLive = (function () {
       var single = p2().filter(function (s) { return !s.combo && s.event === l.event && s.selection === l.sel; })[0];
       var stTxt = r ? '<span class="res ' + r + '">' + (r === "half-won" ? "\u00bd won" : r === "half-lost" ? "\u00bd lost" : r) + "</span>" : legLive(l) ? '<span class="res open">In play</span>' : '<span class="res open">To play</span>';
       return '<li class="tp-leg' + (r ? " r-" + r : "") + '"><div class="tp-leg-hd"><span class="tp-leg-n">Leg ' + (i + 1) + (mark ? ' <b aria-hidden="true">' + mark + "</b>" : "") + "</span>" + stTxt + "</div>" +
-        '<h3 class="tp-leg-sel">' + (lock ? "Pro leg · subscribers only" : esc(l.sel) + ' <b class="tp-gold">@ ' + fmtOdds(l.price) + "</b>") + "</h3>" +
+        '<h3 class="tp-leg-sel">' + (lock ? "Pro leg · subscribers only" : esc(legSel(l)) + ' <b class="tp-gold">@ ' + fmtOdds(l.price) + "</b>") + "</h3>" +
         '<p class="tp-leg-ev">' + esc(l.event) + '</p><p class="tp-leg-meta">' + esc(l.sport || "Football") + (l.comp ? " · " + esc(l.comp) : "") + " · " + tpDate(l.start) + "</p>" +
         (lock ? "" : '<dl class="tp-mini">' + (l.chance ? "<div><dt>Our chance</dt><dd>" + pct(l.chance) + "</dd></div><div><dt>Fair price</dt><dd>" + (1 / l.chance).toFixed(2) + "</dd></div>" : "") +
           (e != null ? '<div><dt>Edge</dt><dd class="' + cls(e) + '">' + pct(e, true) + "</dd></div>" : "") +
@@ -2900,7 +2909,7 @@ window.BMLive = (function () {
     var hero = '<header class="tp-hero"><div class="tp-in">' + crumbs +
       '<div class="tp-tags">' + (t.combo ? '<span class="sec-tag">' + esc(t.legs.map(function (l) { var s = l.sport || "Football"; return s === "Esports" ? "eSports" : s === "American football" ? "NFL" : s; }).filter(function (s, i, A) { return A.indexOf(s) === i; }).join(" + ")) + "</span>" : secTag(t)) + tierPill(t) + "</div>" +
       '<div class="tp-top"><div class="tp-title"><h1>' + title + (lock ? "" : ' <span class="tp-px">@ ' + fmtOdds(t.price) + "</span>") + "</h1>" +
-      '<p class="tp-ev">' + (t.combo ? t.legs.length + " legs · " + t.legs.map(function (l) { return esc(l.sel && !lock ? l.sel : l.event); }).join(" + ") : esc(t.event)) + "</p>" +
+      '<p class="tp-ev">' + (t.combo ? t.legs.length + " legs · " + t.legs.map(function (l) { return esc(l.sel && !lock ? legSel(l) : l.event); }).join(" + ") : esc(t.event)) + "</p>" +
       '<p class="tp-when">' + (t.combo ? "First leg " : oop(t) ? "Not before " : "Kick-off ") + tpDate(t.start) + " · " + esc(meisterById(t.meister).name) + "</p></div>" + stamp + "</div>" +
       tpPriceLine(t, lock) + "</div></header>";
     var main = "";
@@ -2916,7 +2925,7 @@ window.BMLive = (function () {
         (t.case ? '<h3 class="tp-h3">The sporting case: ' + (t.case === "yes" ? "backs the bet" : t.case === "neutral" ? "nothing found against" : esc(t.case)) + "</h3>" : "") +
         (why.checks.length ? '<ul class="tp-checks">' + why.checks.map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("") + "</ul>" : why.form ? '<ul class="tp-checks"><li>Form: ' + esc(why.form) + "</li></ul>" : "") +
         (why.why.length ? '<h3 class="tp-h3">Why the price was there</h3><p>' + why.why.map(esc).join(" ") + "</p>" : "") +
-        (hcpExp(t) ? hcpExp(t).replace('<b class="hx-h">How it settles</b>', '<b class="hx-h">How it settles' + (why.rules.length ? ": " + esc(why.rules.join(" ")) : "") + "</b>") : why.rules.length ? '<h3 class="tp-h3">How it settles</h3><p>' + why.rules.map(esc).join(" ") + "</p>" : "") + "</section>";
+        (hcpExp(t) ? hcpExp(t).replace(/<b class="hx-h">(How it settles[^<]*)<\/b>/, function (m, h) { return '<b class="hx-h">' + h + (why.rules.length ? ": " + esc(why.rules.join(" ")) : "") + "</b>"; }) : why.rules.length ? '<h3 class="tp-h3">How it settles</h3><p>' + why.rules.map(esc).join(" ") + "</p>" : "") + "</section>";
     }
     var side = '<aside class="tp-side"><section class="tp-card"><h2 class="tp-h2">The tip</h2>' + tpFacts(t, lock) + "</section>" +
       (t.comp && !t.combo ? '<a class="tp-more" href="/search?q=' + encodeURIComponent(t.comp) + '">Every ' + esc(t.comp) + " tip and its record</a>" : "") +
@@ -2951,7 +2960,7 @@ window.BMLive = (function () {
   function sxRow(t, terms) {
     var lock = locked(t), tm = fmtTime(tDay(t)), done = t.result !== "open";
     var sel = lock ? ICON.lock + " Pro tip" : t.combo ? "Double @ " + fmtOdds(t.price) : selHTML(t) + ' <b class="sx-px">@ ' + fmtOdds(t.price) + "</b>";
-    var sub = t.combo ? t.legs.map(function (l) { var r = l.result && l.result !== "open" ? l.result : ""; return '<span class="sx-leg' + (sxLegHit(l, terms) ? " hit" : "") + '">' + (r ? '<b class="' + (/won/.test(r) ? "pos" : /lost/.test(r) ? "neg" : "") + '">' + (/won/.test(r) ? "\u2713" : /lost/.test(r) ? "\u2717" : "\u2013") + "</b> " : "") + esc(lock ? l.event : l.sel) + " <small>" + esc(l.comp || l.lg || "") + "</small></span>"; }).join("")
+    var sub = t.combo ? t.legs.map(function (l) { var r = l.result && l.result !== "open" ? l.result : ""; return '<span class="sx-leg' + (sxLegHit(l, terms) ? " hit" : "") + '">' + (r ? '<b class="' + (/won/.test(r) ? "pos" : /lost/.test(r) ? "neg" : "") + '">' + (/won/.test(r) ? "\u2713" : /lost/.test(r) ? "\u2717" : "\u2013") + "</b> " : "") + esc(lock ? l.event : legSel(l)) + " <small>" + esc(l.comp || l.lg || "") + "</small></span>"; }).join("")
       : '<span class="sx-ev">' + esc(t.event) + " <small>" + esc(t.comp || "") + "</small></span>";
     return '<li><a class="sx-r" href="' + tipURL(t) + '"><span class="sx-d">' + tm.day + '<small>' + tm.eat + " UK</small></span>" +
       '<span class="sx-m"><span class="sx-tags"><span class="sx-sport">' + esc(t.combo ? "Double" : t.sport === "Esports" ? "eSports" : t.sport) + "</span>" + tierWord(t) + '</span><span class="sx-sel">' + sel + "</span>" + sub + "</span>" +
@@ -3060,7 +3069,7 @@ window.BMLive = (function () {
         '<div class="pro-figs">' + fig(pts(sP.profit), "points, Pro tips", sP.profit >= 0 ? "g" : "r") + fig(pct(sP.roi, true), "return on stakes") + fig(cn(sP.won) + "\u2013" + cn(sP.lost), "won \u2013 lost") + fig(cn(sP.settled), "settled Pro tips, voids not counted") + "</div>" +
         (D.length ? '<p class="pro-lr-h">Latest Pro results</p><ul class="pf-lr-l">' + D.map(function (t) { var pl = profit(t), c = pl > 0 ? "w" : pl < 0 ? "l" : "v";
           var body = t.combo && t.legs ? '<span class="pf-lr-h"><span class="pf-lr-sp dbl">Double</span><span class="pf-lr-t">' + t.legs.length + " legs @ " + fmtOdds(t.price) + "</span></span>" +
-              '<span class="pf-lr-legs">' + t.legs.map(function (l) { var m = legM(l.result); return '<span class="pf-lr-leg ' + m[0] + '"><b aria-label="' + esc(l.result || "open") + '">' + m[1] + "</b>" + esc(l.sel || "") + " <i>" + esc(spN(l.sport)) + "</i></span>"; }).join("") + "</span>"
+              '<span class="pf-lr-legs">' + t.legs.map(function (l) { var m = legM(l.result); return '<span class="pf-lr-leg ' + m[0] + '"><b aria-label="' + esc(l.result || "open") + '">' + m[1] + "</b>" + esc(legSel(l)) + " <i>" + esc(spN(l.sport)) + "</i></span>"; }).join("") + "</span>"
             : '<span class="pf-lr-h"><span class="pf-lr-sp">' + esc(spN(t.sport)) + '</span><span class="pf-lr-t">' + esc(t.selection || t.sel || "") + " @ " + fmtOdds(t.price) + "</span></span>";
           return '<li class="' + c + (t.combo ? " dbl" : "") + '"><span class="pf-lr-r">' + (c === "w" ? "WON" : c === "l" ? "LOST" : "VOID") + '</span><span class="pf-lr-s">' + body + '</span><span class="pf-lr-p">' + sg(pl) + "</span></li>"; }).join("") + "</ul>" +
           '<div class="pf-lr-w"><span>Last 6 Pro: <b class="' + (tot >= 0 ? "g" : "r") + '">' + sg(tot) + " pts</b></span><span>" + (openN ? '<a href="/tips">' + openN + (openN === 1 ? " Pro tip" : " Pro tips") + " still to start \u2192</a>" : '<a href="/tips">Today\u2019s tips \u2192</a>') + "</span></div>" : "");
