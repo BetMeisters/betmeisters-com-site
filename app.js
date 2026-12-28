@@ -3010,8 +3010,8 @@ window.BMLive = (function () {
       var hide = t.tier === "pro" && t.result === "open";
       return { id: t.id, combo: !!t.combo, tier: t.tier, meister: meisterById(t.meister).name, tierWord: tierWord(t), sport: t.sport === "Esports" ? "eSports" : t.sport, comp: t.comp || "", event: t.event, start: t.start, published: t.published || null,
         kick: fmtTime(t.start).day + " " + fmtTime(t.start).eat + " UK", result: t.result, resWord: t.result === "open" ? "Open" : resTxt(t), pl: t.result === "open" ? null : pts(profit(t)),
-        sel: hide ? null : t.combo ? "Double" : t.selection, price: hide ? null : fmtOdds(t.price), edge: hide ? null : edgeOf(t) == null ? null : pct(edgeOf(t), true), lead: leadTxt(leadH(t)),
-        legs: t.combo ? t.legs.map(function (l) { return { sel: hide ? null : l.sel, event: l.event, comp: l.comp || "", result: l.result || "open" }; }) : null,
+        sel: hide ? null : t.combo ? "Double" : fhSel(t), price: hide ? null : fmtOdds(t.price), edge: hide ? null : edgeOf(t) == null ? null : pct(edgeOf(t), true), lead: leadTxt(leadH(t)),
+        legs: t.combo ? t.legs.map(function (l) { return { sel: hide ? null : legSel(l), event: l.event, comp: l.comp || "", result: l.result || "open" }; }) : null,
         score: t.result !== "open" && !t.combo && t.settledNote ? (tpSettle(t.settledNote) || {}).text : null };
     });
   };
