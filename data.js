@@ -34,13 +34,13 @@ BM.MEISTERS = [
     short: "Number Cruncher Meister",
     initials: "NC",
     who: "AI-assisted Meister",
-    role: "Edge plus a sporting case · priced against the sharp market · best taken early",
-    bio: "An AI-assisted Meister that finds value with statistics and the sharp market, then makes every bet pass a written sporting case. It works out a fair price for every selection from sharp prices and the exchanges, and looks at a bet only when a UK bookmaker beats that price, usually by 5% or more, and checks it again on the live sharp market just before it goes out. A second bookmaker or the exchange confirms the price, except where one bookmaker is allowed at a bigger edge. Then the sporting case decides: team news, motivation and form are read, and one clear red flag stops the bet. It covers many leagues, not only the top ones. Every tip shows its chance and its closing price, so the record can be checked as well as the profit.",
+    role: "Price and edge decide · priced against the sharp market · best taken early",
+    bio: "An AI-assisted Meister that finds value with statistics and the sharp market. It works out a fair price for every selection from the sharp market with the margin removed (Pinnacle; SBOBET or Dafabet where Pinnacle has no line), finds the best UK price on Oddschecker (our odds feeds are the backup), and tips only when that price beats the fair price by 5% or more (3% in our top-graded football leagues on an Oddschecker price). One bookmaker is enough; a price more than 8% above the next bookmaker is published at that next price, and every price is checked again on the live market just before it goes out. No tipster opinion: the price and the edge decide. Every tip shows its chance and its closing price, so the record can be checked as well as the profit.",
     specialities: ["AI-assisted", "Stats and maths", "Football", "Tennis", "Basketball"],
     method: [
       "Football, basketball and other sports, every tip priced against the sharp market",
       "AI-assisted: estimates the chance from the sharp market, the exchanges and the bookmaker consensus",
-      "Fair price = 1 ÷ chance. A bet is looked at when the best price beats it, usually by 5% or more, checked again on the live sharp market before it goes out, and tipped when the sporting case finds no red flag (team news, motivation, form). Football: unders only on goal totals, no overs or draws. Pro = prices 2.00 and above, Free = prices under 2.00",
+      "Fair price = 1 ÷ chance. Tipped when the best UK price beats it by 5% or more (3% in top-graded football on an Oddschecker price), checked again on the live market before it goes out. Prices 1.50 to 10, starting 1 to 40 hours ahead. Football: handicaps, win bets, draw no bet and unders; no overs or draws. Pro = prices 2.00 and above, Free = prices under 2.00",
       "Published early, before the market catches up: get on at the published price, not at the off",
       "Records the closing price for every tip, to show whether it beat the market"
     ]
@@ -86,12 +86,12 @@ BM.MEISTERS = [
     initials: "DM",
     who: "AI-assisted Meister · doubles",
     role: "Doubles with edge · its own record",
-    bio: "The Doubles Meister builds doubles from two legs that are each priced above our fair price, so the whole double carries an edge. Every figure on this site is its doubles record. Every double is a tip: published before the first leg starts, with its combined price, its chance and its result kept on the record. Legs follow the same price rules as our singles, and every leg is checked again just before the double is published.",
-    specialities: ["Doubles", "Edge and a case on every leg", "Football", "Basketball"],
+    bio: "The Doubles Meister builds doubles from two legs that are each priced above our fair price, so the whole double carries an edge. Every figure on this site is its doubles record. Every double is a tip: published before the first leg starts, with its combined price, its chance and its result kept on the record. Each leg beats our fair price by 5% to 12% (3% for top-graded football on an Oddschecker price) at 1.70 to 3.00, and every leg is checked again just before the double is published.",
+    specialities: ["Doubles", "An edge on every leg", "Football", "Basketball"],
     method: [
-      "Every leg beats our fair price on the live sharp market by 3% or more (5% in basketball, eSports and our lowest-graded football leagues), is confirmed by a second bookmaker or the exchange, and passes its own sporting case. Legs priced 1.50 to 3.00, combined price capped at 6.99. Free under 3.50, Pro at 3.50 and above.",
+      "Every leg beats our fair price on the live sharp market by 5% or more (3% for top-graded football on an Oddschecker price), up to 12%. Legs priced 1.70 to 3.00 with at least a 40% chance (35% above 2.50). The double needs a combined edge of 8% to 20% and at least a 25% chance, with at most one leg over 2.50. Free under 3.50, Pro at 3.50 and above.",
       "Every double at 1 point; combined edge shown on every double",
-      "Legs follow our singles' price rules, and every leg needs two prices: a second bookmaker or the exchange at or above the fair price; every leg checked again before publishing",
+      "Legs outside football need two bookmakers' prices; football legs can rest on one; every leg checked again on the live market before publishing",
       "Doubles only, with its own record"
     ]
   },

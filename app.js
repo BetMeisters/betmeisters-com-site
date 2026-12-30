@@ -981,7 +981,7 @@ window.BMLive = (function () {
       [["full", "Full Meister Access"], ["visitor", "Visitor · no subscription"]].concat(MEISTERS.filter(function (m) { return m.id !== "removed"; }).map(function (m) { return ["sub:" + m.id, m.name + " only"]; }))
         .map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === access ? " selected" : "") + ">" + esc(o[1]) + "</option>"; }).join("") +
       "</select></span>") + /* Owner 23 Nov 09:41: public site hides Preview as, Join now and the test strip until launch (window.BM_PUBLIC) */
-      '<span class="util-odds"><span class="seg-label">Odds</span>' + seg("odds", [["dec", 'Dec<span class="seg-lg">imal</span>'], ["frac", 'Frac<span class="seg-lg">tional</span>'], ["us", "US"]], oddsMode) + "</span></div></div>" +
+      '<span class="util-odds"><span class="seg-label">Odds</span>' + seg("odds", [["dec", 'Dec<span class="seg-lg" data-t="imal" aria-hidden="true"></span>'], ["frac", 'Frac<span class="seg-lg" data-t="tional" aria-hidden="true"></span>'], ["us", "US"]], oddsMode) + "</span></div></div>" +
       /* Owner 23 Nov 09:37 free banner; Owner 28 Nov 12:08 declutter: merged into the utility bar (util-free) */ ''+
       '<header class="mast" id="mast"><div class="wrap">' + brand() +
       '<button type="button" class="menu-btn" aria-expanded="false" aria-controls="site-nav" aria-label="Menu">' + ICON.menu + "</button>" +
@@ -995,7 +995,7 @@ window.BMLive = (function () {
   }
   function footer() {
     return '<footer class="foot"><div class="wrap"><div class="foot-grid"><div>' + brand() +
-      '<p>Independent tips from our Meisters: every tip priced against the sharp market, and only tipped when the price has an edge and the sporting case backs it. Every tip is published before the event, priced, and kept on the record whether it wins or loses.</p><p class="foot-contact">Contact: <a href="mailto:tom@betmeisters.com">tom@betmeisters.com</a></p><div class="foot-follow"><span>Follow us</span><a href="https://x.com/TheBetMeisters" target="_blank" rel="noopener" aria-label="BetMeisters on X"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M18.9 2H22l-6.8 7.8L23 22h-6.2l-4.8-6.3L6.4 22H3.3l7.3-8.3L1 2h6.3l4.4 5.8L18.9 2zm-1.1 18h1.7L6.3 3.9H4.5L17.8 20z"/></svg><b>X</b></a><a href="https://www.youtube.com/channel/UCr1opmSykVQ3hsCgVbYBMqA" target="_blank" rel="noopener" aria-label="BetMeisters on YouTube"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9l5.8 3.1-5.8 3.1z"/></svg><b>YouTube</b></a><a href="https://www.facebook.com/TheBetMeisters" target="_blank" rel="noopener" aria-label="BetMeisters on Facebook"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v2.9h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/></svg><b>Facebook</b></a><a href="https://t.me/TheBetMeisters" target="_blank" rel="noopener" aria-label="BetMeisters on Telegram"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 0a12 12 0 1 0 0 24 12 12 0 0 0 0-24zm5.6 8.2-1.9 9c-.1.6-.5.8-1 .5l-2.9-2.1-1.4 1.3c-.2.2-.3.3-.6.3l.2-3 5.4-4.9c.2-.2-.1-.3-.4-.1l-6.7 4.2-2.9-.9c-.6-.2-.6-.6.1-.9l11.3-4.4c.5-.2 1 .1.8.9z"/></svg><b>Telegram</b></a></div></div>' +
+      '<p>Independent tips from our Meisters: every tip priced against the sharp market, and only tipped when the price has an edge. Every tip is published before the event, priced, and kept on the record whether it wins or loses.</p><p class="foot-contact">Contact: <a href="mailto:tom@betmeisters.com">tom@betmeisters.com</a></p><div class="foot-follow"><span>Follow us</span><a href="https://x.com/TheBetMeisters" target="_blank" rel="noopener" aria-label="BetMeisters on X"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M18.9 2H22l-6.8 7.8L23 22h-6.2l-4.8-6.3L6.4 22H3.3l7.3-8.3L1 2h6.3l4.4 5.8L18.9 2zm-1.1 18h1.7L6.3 3.9H4.5L17.8 20z"/></svg><b>X</b></a><a href="https://www.youtube.com/channel/UCr1opmSykVQ3hsCgVbYBMqA" target="_blank" rel="noopener" aria-label="BetMeisters on YouTube"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9l5.8 3.1-5.8 3.1z"/></svg><b>YouTube</b></a><a href="https://www.facebook.com/TheBetMeisters" target="_blank" rel="noopener" aria-label="BetMeisters on Facebook"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v2.9h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z"/></svg><b>Facebook</b></a><a href="https://t.me/TheBetMeisters" target="_blank" rel="noopener" aria-label="BetMeisters on Telegram"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 0a12 12 0 1 0 0 24 12 12 0 0 0 0-24zm5.6 8.2-1.9 9c-.1.6-.5.8-1 .5l-2.9-2.1-1.4 1.3c-.2.2-.3.3-.6.3l.2-3 5.4-4.9c.2-.2-.1-.3-.4-.1l-6.7 4.2-2.9-.9c-.6-.2-.6-.6.1-.9l11.3-4.4c.5-.2 1 .1.8.9z"/></svg><b>Telegram</b></a></div></div>' +
       /* Owner 23 Dec (draft): footer columns = the menu groups (Tips with its sports, Results, Meisters, News & guides, About) */
       '<div><h4>Tips</h4><ul><li><a href="/tips">Today\'s tips</a></li><li><a href="/pro">Pro tips</a></li><li>' + navLive("ft-l").split("</a><a").join("</a></li><li><a") + "</li>" + SPORT_PAGES.map(function (x) { return '<li><a href="' + x[1] + '">' + x[0] + "</a></li>"; }).join("") + '<li><a href="/price-charts">Price charts</a></li>' + (VALUE_CHECKER ? '<li><a href="/value">Value checker</a></li>' : '') + '</ul></div>' +
       '<div><h4>Results</h4><ul><li><a href="/results">Results & record</a></li><li><a href="/performance">Performance</a></li></ul></div>' +
@@ -2506,22 +2506,22 @@ window.BMLive = (function () {
       var STEPS = {
         cruncher: [
           ["Price every game", "A fair chance for each selection from the sharp market and the exchanges, with the bookmaker margin taken out. Fair price = 1 \u00f7 chance."],
-          ["Look only where the price is bigger", "A bet is looked at when a UK bookmaker beats the fair price, usually by 5% or more, and is checked again on the live sharp market just before it goes out."],
-          ["Confirm the price", "A second bookmaker or the exchange must have the price too, except where one bookmaker is allowed at a bigger edge."],
-          ["Make the sporting case", "Team news, motivation and form are read. One clear red flag stops the bet."]
+          ["Look only where the price is bigger", "We tip when the best UK price (Oddschecker first) beats the fair price by 5% or more (3% in our top-graded football leagues on an Oddschecker price), checked again on the live market just before it goes out."],
+          ["Keep the price honest", "One bookmaker is enough, but a price more than 8% above the next bookmaker is published at that next price, and nothing older than 15 minutes is used."],
+          ["No opinions on top", "No tipster opinion or team-news vetoes: the price and the edge decide, and every turned-down bet is resulted too."]
         ],
         combo: [
-          ["Every leg priced like a single", "Each leg beats our fair price on the live sharp market by 3% or more (5% in basketball and eSports, 3% in tennis) and follows the same checks as our singles."],
-          ["Two prices on every leg", "A second bookmaker or the exchange confirms each leg\u2019s price, or the leg sits in the one-bookmaker band our singles use."],
-          ["A sporting case for each leg", "Team news, motivation and form, checked leg by leg. One clear red flag drops the leg."],
+          ["Every leg priced like a single", "Each leg beats our fair price on the live sharp market by 5% or more (3% for top-graded football on an Oddschecker price), priced 1.70 to 3.00."],
+          ["Two prices outside football", "Legs outside football need two bookmakers\u2019 prices; football legs can rest on one."],
+          ["An edge on the double", "The two legs together need a combined edge of 8% to 20% and at least a 25% chance, with at most one leg over 2.50."],
           ["Check again, then publish", "Two legs, so the combined price carries an edge too. Every leg is checked again just before the double goes out."]
         ]
       };
       var FACTS = {
         cruncher: ["Football, basketball, NFL, tennis and eSports", "Football: handicaps, win bets and unders", "Singles at 1 point", "Free under 2.00, Pro at 2.00 and above", "Published early: take the published price or bigger"],
-        combo: ["Doubles only, 1 point each", "Legs priced 1.50 to 3.00", "Combined price up to 6.99", "Free under 3.50, Pro at 3.50 and above", "Both legs must win"]
+        combo: ["Doubles only, 1 point each", "Legs priced 1.70 to 3.00", "At most one leg over 2.50", "Free under 3.50, Pro at 3.50 and above", "Both legs must win"]
       };
-      var WHAT = { cruncher: "Value tips priced against the sharp market, each backed by a sporting case.", combo: "Doubles where every leg has an edge and its own sporting case." };
+      var WHAT = { cruncher: "Value tips priced against the sharp market: the price and the edge decide.", combo: "Doubles where every leg has its own edge and the double has a combined edge." };
       /* groups: every settled bet falls in exactly one row, so the rows add up to the Meister's total */
       var SPN = { "Football": "Football", "Basketball": "Basketball", "American football": "NFL", "Tennis": "Tennis", "Esports": "eSports" };
       var sportG = function (t) { if (t.combo && (t.sport === "Multiple sports" || t.sport === "Mixed")) return "Mixed sports"; /* integration 23 Dec: "Mixed" after sweep fix M1 */ return SPN[t.sport] || "Retired sports"; };
@@ -2634,7 +2634,7 @@ window.BMLive = (function () {
         return '<div class="dx-bar" aria-hidden="true">' + seg("won", "won") + seg("lost", "lost") + seg("void", "void") + seg("live", "in play") + seg("wait", "waiting on leg 2") + seg("soon", "to come") + "</div>"; };
       var key = function (k, lab) { return cnt[k] ? '<li class="' + k + '"><i></i><b>' + cnt[k] + "</b> " + lab + "</li>" : ""; };
       $("#dx-hero").innerHTML = '<div class="dx-hero-in"><div class="dx-hl"><h1>Doubles Meister</h1>' +
-        '<p class="dx-sub">Doubles built from legs that each beat the fair price, each confirmed by a second bookmaker or the exchange and passing its own sporting case, so the combined price carries an edge too. Both legs must win.</p>' /* wording from meisters.html and the existing 'How a double works' line */ +
+        '<p class="dx-sub">Doubles built from two legs that each beat the fair price by 5% or more, so the combined price carries an edge too. Both legs must win.</p>' /* wording from meisters.html and the existing 'How a double works' line */ +
         '<div class="dx-figs">' + fig(pts(m.profit), "points", m.profit >= 0 ? "g" : "r") + fig(pct(m.roi, true), "return on stakes") + fig(cn(nSet), "settled doubles, voids not counted") + fig(cn(m.won), "doubles landed") + "</div>" +
         '<p class="dx-free">Pro tips are free for now. Founding offer from January: a one-off £1 gets you in as a founding member. Full prices from 1 April 2027.</p></div>' +
         '<aside class="dx-today-sum" aria-label="Today\u2019s doubles at a glance"><p class="dx-k">Today\u2019s doubles</p>' +
@@ -2768,8 +2768,8 @@ window.BMLive = (function () {
       meister: (t.meister === "cruncher" ? "Number Cruncher" : "Doubles Meister") + (t.tier === "pro" ? " · Pro" : " · Free"),
       implied: pct(1 / t.price), chance: pct(t.prob), fair: d2(1 / t.prob), edge: pct(edgeOf(t), true),
       also: t.alsoAt && t.alsoAt.price ? d2(t.alsoAt.price) : "", take: t.minPrice ? d2(t.minPrice) : d2(1 / t.prob),
-      "case": t.case === "yes" ? "Checks back the bet" : "Nothing found against it",
-      caseNote: (t.alsoAt ? "Price confirmed by a second bookmaker" : "Price confirmed") + (t.id === HWP_ID ? ". No injury or line-up news for either side; a regular-season game with both teams competing." : "."),
+      "case": "Edge confirmed on the live price",
+      caseNote: (t.alsoAt ? "Also priced by a second bookmaker; the price was read again just before it went out." : "The price was read again just before it went out."),
       pub: ukw(t.published), start: ukw(t.start), stake: t.stake + (t.stake === 1 ? " point" : " points"),
       pill: won ? "Won" : lost ? "Lost" : resTxt(t), pl: pts(pl), score: score, settled: ukw(t.settledAt),
       honest: all.settled ? "This one won. Of " + cn(all.settled) + " settled tips from our Active Meisters, " + cn(all.lost) + " lost, and every one of them is on the record." : ""

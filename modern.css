@@ -385,6 +385,7 @@ body[data-page="home"] #proof ~ .nx-step { display: none; } /* Owner 25 Nov 11:5
 .util-free{font-weight:700;color:inherit}
 @media (max-width:560px){.utility .rg{font-size:12.5px;letter-spacing:-.01em}.util-free{display:block;white-space:nowrap}.util-rg{display:block;white-space:nowrap}.util-dot{display:none}}
 @media (max-width:380px){.util-only{display:none}}
+.seg-lg::after{content:attr(data-t)} /* 30 Dec: page text reads "Dec"/"Frac" + full word only on screen (review: "Dec imal Frac tional") */
 @media (max-width:560px){.utility .seg-lg{display:none}}
 .one-col{display:block}
 /* Owner 28 Nov 12:15: "What the price says" bars off the home page (still on Tips, Combos and each day) */
@@ -713,6 +714,7 @@ a.sec-tag.sec-link:hover { text-decoration: underline; }
 
 /* 15 Dec (Owner 16:21): phones show 4 results, so the heading says Last four there */
 .l4{display:none}
+.l4::after{content:"Last four"} /* 30 Dec: text lives in CSS so page text reads "Last six" once (review: "Last six Last four") */
 @media (max-width:760px){.l6{display:none}.l4{display:inline}}
 
 /* Owner 18 Dec 10:17: Free and Pro pills one size - the tier word is boxed to the width of "Free" */
@@ -1908,3 +1910,6 @@ p.ai-line.ai-dark, .page-head p.ai-line.ai-dark { color: #9FB0D2; } p.ai-line.ai
 p.pro-lab-note { margin: 10px 0 14px; font-size: 13.5px; line-height: 1.5; color: var(--ink-3); border-left: 3px solid #D99A00; padding: 2px 0 2px 10px; max-width: 720px; }
 p.pro-lab-note.pl-dark { color: #9FB0D2; margin: -6px 0 18px; max-width: 560px; }
 #p2-headline p.ai-line { margin-top: 14px; }
+
+/* 30 Dec: How the record is counted box on Results */
+.rec-how{margin-top:12px;font-size:.92em;line-height:1.5}.rec-how summary{cursor:pointer}.rec-how ul{margin:6px 0 0 18px;padding:0}
