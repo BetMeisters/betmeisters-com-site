@@ -1934,3 +1934,72 @@ p.ai-line.ai-one a { font-size: 12.5px; margin-left: 10px; }
 .yr-tab:focus-visible { outline: 2px solid #FFC72C; outline-offset: 1px; }
 @media (max-width: 560px) { .yr-tabs { flex-wrap: wrap; border-radius: 14px; } .yr-tab { padding: 5px 8px; font-size: 12px; } }
 .pf-rdot:focus:not(:focus-visible), .yr-tab:focus:not(:focus-visible) { outline: none; } .pf-rdot:focus-visible { outline: 2px solid #FFC72C; outline-offset: 2px; border-radius: 6px; } /* 282: no box after a mouse click */
+/* 283 (Owner 31 Dec 21:15-21:30): simpler homepage first screen - from proposals/hero_simple_3112/preview.css */
+/* Preview (Owner 31 Dec 21:15): simpler first screen */
+.hx-g { row-gap: 14px !important; }
+.hx-hd { margin-bottom: 0 !important; }
+.hx-hd .pf-sub { margin-bottom: 12px !important; }
+.hx-acts { display: flex; gap: 10px; flex-wrap: wrap; margin: 4px 0 6px; }
+.hx-acts .pf-cta, .hx-acts .pf-cta2 { padding: 10px 18px !important; font-size: 15px !important; }
+p.hx-pro { margin: 6px 0 0 !important; font-size: 13px !important; color: #B8C3DB !important; }
+/* in play now: compact */
+.hx-g .pf-next { padding: 12px 16px !important; gap: 4px !important; }
+.hx-g .pf-next .pf-nx-k { font-size: 11px !important; margin: 0 !important; }
+.hx-g .pf-next b, .hx-g .pf-next .hip-sel { font-size: 18px !important; line-height: 1.25 !important; }
+.hx-g .pf-next .pf-nx-e { font-size: 13px !important; }
+.hx-g .pf-next .pf-nx-f { font-size: 12px !important; margin: 0 !important; }
+.hx-g .pf-next .hip-next, .hx-g .pf-next [class*="nx-next"] { margin-top: 6px !important; padding-top: 6px !important; font-size: 13px !important; }
+.hx-g .hip-strip { margin-top: 6px !important; }
+/* figures */
+.hx-g .pf-stats { padding: 6px 0 !important; }
+.hx-left { gap: 12px !important; }
+.pf-rot { position: relative; }
+.pf-rot .pf-rdots { margin-top: 2px !important; }
+.hx-left { align-self: start !important; }
+.hx-left > .pf-next { flex: 0 0 auto !important; height: auto !important; min-height: 0 !important; }
+/* latest results: doubles on one line, legs on hover */
+.hx-g .pf-lr-l li { padding-top: 9px !important; padding-bottom: 9px !important; }
+.hx-g .pf-lr-l li.dbl .pf-lr-legs { display: none !important; }
+.hx-g .pf-lr-l li.dbl:hover .pf-lr-legs, .hx-g .pf-lr-l li.dbl:focus-within .pf-lr-legs { display: flex !important; }
+.hx-g .pf-lr .hx-links { margin: 10px 0 0 !important; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.08); display: flex; gap: 18px; font-size: 14px; }
+.hx-ft:empty { display: none !important; }
+/* How it works, below the first screen */
+.hx-how2 { margin-top: 18px; }
+.hx-how2 .pf-how { margin: 0 !important; }
+@media (max-width: 760px) {
+  .hx-acts .pf-cta, .hx-acts .pf-cta2 { flex: 1 1 40%; text-align: center; padding: 10px 8px !important; font-size: 14px !important; }
+  .hx-g { row-gap: 12px !important; }
+}
+
+/* rev 21:20 (Owner): no buttons on the splash; subline on one line on desktop; results rows tighter so both columns end level */
+@media (min-width: 901px) { .hx-hd .pf-sub { max-width: none !important; white-space: nowrap; } }
+.hx-g .pf-lr-l li { padding-top: 5px !important; padding-bottom: 5px !important; }
+.hx-g .pf-lr .pf-nk { margin-bottom: 4px !important; }
+.hx-g .pf-lr .pf-lr-w { margin-top: 6px !important; padding-top: 8px !important; }
+.hx-g .pf-lr { padding-top: 14px !important; padding-bottom: 14px !important; } .hx-g .pf-lr .hx-links { margin-top: 6px !important; padding-top: 6px !important; }
+.hx-how2 { margin-top: 10px !important; }
+.hx-how2 .pf-how { width: 100% !important; max-width: none !important; box-sizing: border-box; }
+@media (min-width: 761px) { .hx-how2 .pf-steps { display: grid !important; grid-template-columns: repeat(3, 1fr) !important; gap: 18px !important; } }
+.pf-in.hx-how2 { grid-template-columns: minmax(0, 1fr) !important; } .hx-how2 .pf-how { display: block !important; }
+/* rev 21:24 (Owner): How it works as one long line; both columns end level */
+.hx-how2 .pf-how { display: flex !important; flex-direction: row !important; align-items: center; gap: 20px; padding: 12px 20px !important; }
+.hx-how2 .pf-how .pf-nk { margin: 0 !important; white-space: nowrap; }
+.hx-how2 .pf-steps { display: flex !important; flex-wrap: wrap; gap: 10px 26px !important; margin: 0 !important; grid-template-columns: none !important; }
+.hx-how2 .pf-steps li { display: flex !important; align-items: center; gap: 8px; }
+.hx-how2 .pf-steps li::before { width: 22px !important; height: 22px !important; font-size: 12px !important; grid-row: auto !important; flex: 0 0 22px; margin: 0 !important; }
+.hx-how2 .pf-steps b { font-size: 14px !important; white-space: nowrap; }
+.hx-how2 .pf-steps span { display: none !important; }
+@media (min-width: 901px) {
+  .hx-g { align-items: stretch !important; }
+  .hx-left { align-self: stretch !important; display: flex !important; flex-direction: column !important; justify-content: space-between !important; }
+}
+@media (max-width: 760px) { .hx-how2 .pf-how { flex-direction: column !important; align-items: flex-start; gap: 8px; } .hx-how2 .pf-steps b { white-space: normal; } }
+/* rev 21:27: strip spread evenly, same gap above as between the columns */
+@media (min-width: 761px) { .hx-how2 .pf-steps { flex: 1 1 auto; justify-content: space-between; flex-wrap: nowrap !important; } .hx-how2 .pf-how { gap: 32px; padding: 12px 24px !important; } }
+.hx-how2 { margin-top: 0 !important; padding-top: 10px !important; }
+p.hx-pro { margin: 10px 0 0 !important; text-align: center; font-size: 13px !important; color: #B8C3DB !important; }
+.pf-in.hx-how2 { row-gap: 10px !important; gap: 10px !important; }
+p.hx-pro { margin: 0 !important; }
+.hx-g .pf-lr ul.pf-lr-l li.dbl span.pf-lr-legs { display: none !important; }
+@media (hover: hover) { .hx-g .pf-lr ul.pf-lr-l li.dbl:hover span.pf-lr-legs { display: grid !important; } }
+body[data-page="home"] .pf { padding-bottom: 18px !important; } .pf-in.hx-how2 { gap: 8px !important; }

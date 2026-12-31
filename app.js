@@ -1927,13 +1927,9 @@ window.BMLive = (function () {
           V.map(function (v, i) { return '<button type="button" class="pf-rdot' + (i ? "" : " on") + '" data-dot="' + i + '" aria-label="' + v.tag + '"><i></i><span>' + v.tag + "</span></button>"; }).join("") + "</div></div>";
       })() + /* trust_2412: all-in record line under the four figures (now inside each view) */
       /* Owner 29 Nov 13:55: the hero's news panel (news is lower down) becomes 'How it works' for newcomers */
-      '<div class="hx-card pf-how"><p class="pf-nk">How it works</p><ol class="pf-steps">' +
-        '<li><b>We price every game</b><span>Our chance comes from the sharp betting market with the bookmaker margin removed.</span></li>' +
-        '<li><b>We tip only where the price is bigger</b><span>Every tip goes out before the start with its price, our chance and the stake.</span></li>' +
-        '<li><b>Every result stays on the record</b><span>Winners and losers, settled from two sources and never edited.</span></li>' +
-      '</ol></div></div>' +
-      '<div class="hx-ft"><div class="pf-acts"><a class="pf-cta" href="/tips">See today\'s tips →</a><a class="pf-cta2" href="/meisters">Meet the Meisters</a></div><p class="pf-founders" style="margin-top:12px;font-size:14px;color:#DCE4F5">Pro tips are free for now. Founding offer from January: a one-off £1 gets you in as a founding member. Full prices from 1 April 2027.</p></div>' + (function () { /* Owner 14 Dec 12:25: fill the How it works gap - latest results, computed live from the record */
-        var D = p2Done().slice(-6).reverse(), tot = 0; if (!D.length) return "";
+      '</div>' +
+      '<div class="hx-ft"></div>' + (function () { /* Owner 14 Dec 12:25: fill the How it works gap - latest results, computed live from the record */
+        var D = p2Done().slice(-5).reverse(), tot = 0; if (!D.length) return "";
         D.forEach(function (t) { tot += profit(t); });
         var w = weekStats(p2Set()), cur = ukWeek(new Date().toISOString()), tw = 0, tn = 0;
         p2Set().forEach(function (t) { if (t.result === "open" || t.result === "void") return; if (ukWeek(t.combo && t.lastStart ? t.lastStart : t.start) === cur) { tw += profit(t); tn++; } });
@@ -1946,9 +1942,13 @@ window.BMLive = (function () {
               '<span class="pf-lr-legs">' + t.legs.map(function (l) { var m = legM(l.result); return '<span class="pf-lr-leg ' + m[0] + '"><b aria-label="' + esc(l.result || "open") + '">' + m[1] + "</b>" + esc(legSel(l)) + " <i>" + esc(spN(l.sport)) + "</i></span>"; }).join("") + "</span>"
             : '<span class="pf-lr-h"><span class="pf-lr-sp">' + esc(spN(t.sport)) + '</span><a class="pf-lr-t" href="' + tipURL(t) + '">' + esc(t.selection || t.sel || "") + "</a></span>"; /* 23 Dec draft: each latest result opens its tip page */
           return '<li class="' + c + (t.combo ? " dbl" : "") + '"><span class="pf-lr-r">' + (c === "w" ? "WON" : c === "l" ? "LOST" : "VOID") + '</span><span class="pf-lr-s">' + body + '</span><span class="pf-lr-p">' + sg(pl) + '</span></li>'; }).join("") + '</ul>' +
-          '<div class="pf-lr-w"><span>Last 6: <b class="' + (tot >= 0 ? "g" : "r") + '">' + sg(tot) + ' pts</b></span>' + (w.last != null ? '<span>Last full week: <b class="' + (w.last >= 0 ? "g" : "r") + '">' + sg(w.last) + ' pts</b></span>' : '') /* Owner 15 Dec 22:17: other cards keep the full week, labelled 'Last full week' */ + (tn ? '<span>This week: <b class="' + (tw >= 0 ? "g" : "r") + '">' + sg(tw) + ' pts</b></span>' : '') + '</div></div>' +
-          '<p class="pf-links hx-links"><a class="pf-all" href="/results">All results →</a><a class="pf-all" href="/meisters">How the Meisters work →</a></p>';
-      })() + "</div>";
+          '<div class="pf-lr-w"><span>Last 5: <b class="' + (tot >= 0 ? "g" : "r") + '">' + sg(tot) + ' pts</b></span>' + (w.last != null ? '<span>Last full week: <b class="' + (w.last >= 0 ? "g" : "r") + '">' + sg(w.last) + ' pts</b></span>' : '') /* Owner 15 Dec 22:17: other cards keep the full week, labelled 'Last full week' */ + (tn ? '<span>This week: <b class="' + (tw >= 0 ? "g" : "r") + '">' + sg(tw) + ' pts</b></span>' : '') + '</div>' + '<p class="pf-links hx-links"><a class="pf-all" href="/results">All results →</a><a class="pf-all" href="/meisters">How the Meisters work →</a></p>' + '</div>' +
+          '';
+      })() + "</div>" + '<div class="pf-in hx-how2">' + '<div class="hx-card pf-how"><p class="pf-nk">How it works</p><ol class="pf-steps">' +
+        '<li><b>We price every game</b><span>Our chance comes from the sharp betting market with the bookmaker margin removed.</span></li>' +
+        '<li><b>We tip only where the price is bigger</b><span>Every tip goes out before the start with its price, our chance and the stake.</span></li>' +
+        '<li><b>Every result stays on the record</b><span>Winners and losers, settled from two sources and never edited.</span></li>' +
+      '</ol></div>' + '<p class="pf-founders hx-pro">Pro tips are free for now<span class="hx-sep"> · </span>£1 one-off founding offer from January<span class="hx-sep"> · </span>full prices from 1 April 2027</p></div>';
   }
   /* Owner 29 Nov 13:55: Free v Pro explained on the homepage (Pro goes members-only in January 2027) */
   function freeVPro(el) {
