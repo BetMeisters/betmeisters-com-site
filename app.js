@@ -72,6 +72,12 @@ window.BMLive = (function () {
     return Promise.all([fromFeed(now), fromRaw(now), getJ("/live.json?m=" + Math.floor(now / 60000))]).then(function (r) {
       var best = null;
       r.forEach(function (j) { if (j && (!best || Date.parse(j.at) > Date.parse(best.at))) best = j; });
+      /* 272 (31 Dec): the newest file wins, but an item it shows as not started takes a live or finished reading from another file
+         no more than 10 minutes older (the VM feed reads Flashscore only; the workspace file also reads the sharp market - Ards 31 Dec showed 'not started' while live) */
+      if (best && best.items) r.forEach(function (j) {
+        if (!j || j === best || !j.items || Date.parse(best.at) - Date.parse(j.at) > 600000) return;
+        Object.keys(j.items).forEach(function (k) { var a = best.items[k], o = j.items[k]; if (o && (o.st === "live" || o.st === "ft") && (!a || a.st === "ns")) best.items[k] = o; });
+      });
       return best;
     });
   }
