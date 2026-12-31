@@ -1023,7 +1023,7 @@ window.BMLive = (function () {
       (window.BM_MERGE ? '<div class="foot-rev"><h4>News & guides</h4><ul><li><a href="/news/">Latest news</a></li><li><a href="/news/previews.html">Match previews</a></li><li><a href="/news/guides.html">Betting guides</a></li><li><a href="/news/news.html">Industry news</a></li><li><a href="/news/fpl.html">Fantasy Premier League</a></li><li><a href="/news/bookie-reviews.html">Bookmaker reviews</a></li><li><a href="/news/which-uk-bookmaker-has-the-best-odds.html">Best odds index</a></li></ul></div>' : '<div class="foot-rev"><h4>BetMeisters.news</h4><ul><li><a href="' + esc((BM.NEWSFEED && BM.NEWSFEED.base) || "#") + '" target="_blank" rel="noopener">News, previews and guides ↗</a></li><li><a href="' + esc((BM.NEWSFEED && BM.NEWSFEED.base) || "#") + '" target="_blank" rel="noopener">Bookmaker reviews ↗</a></li></ul></div>') +
       '<div><h4>About</h4><ul>' + (window.BM_MERGE ? '<li><a href="/news/about.html">About us</a></li><li><a href="/news/how-we-score.html">How we score reviews</a></li><li><a href="/news/safer-gambling.html">Safer gambling</a></li>' : '') + (window.BM_PUBLIC ? '<li><a href="/privacy">Privacy and cookies</a></li><li><a href="#" onclick="window.bmCookies&&window.bmCookies();return false">Cookie settings</a></li>' : '') + '<li><a href="mailto:tom@betmeisters.com">Contact us</a></li></ul></div></div>' +
       '<div class="rg-box"><span class="age">18+</span><p>Only bet what you can afford to lose. Our tips are opinions, not guarantees, and past results do not predict future ones. If gambling stops being fun, get free, confidential help from <a href="https://www.gambleaware.org/" target="_blank" rel="noopener">GambleAware.org</a> or the National Gambling Helpline on <span class="mono">0808 8020 133</span> (UK).</p></div>' +
-      '<div class="foot-small"><span>© 2026 BetMeisters.</span><span>' + (window.BM_PUBLIC ? "Times shown in UK time (GMT/BST), with your local time alongside if you are outside the UK." : "Times shown in UK time (GMT/BST), with your local time alongside if you are outside the UK.") + '</span><span>Contact <a href="mailto:tom@betmeisters.com">tom@betmeisters.com</a></span></div></div></footer>';
+      '<div class="foot-small"><span>© ' + new Date().getFullYear() + ' BetMeisters.</span><span>' + (window.BM_PUBLIC ? "Times shown in UK time (GMT/BST), with your local time alongside if you are outside the UK." : "Times shown in UK time (GMT/BST), with your local time alongside if you are outside the UK.") + '</span><span>Contact <a href="mailto:tom@betmeisters.com">tom@betmeisters.com</a></span></div></div></footer>';
   }
   /* ===== 23 Dec TRUST STRIP (approved Owner 23 Dec 17:01; shared change) - one slim line under the header on every page.
      Wording from the Tips page ("checked against two sources ... never edited") and the published time every tip card shows.
@@ -2592,8 +2592,8 @@ window.BMLive = (function () {
           ["No opinions on top", "No tipster opinion or team-news vetoes: the price and the edge decide, and every turned-down bet is resulted too."]
         ],
         combo: [
-          ["Every leg priced like a single", "Each leg beats our fair price on the live sharp market by 5% or more (3% for top-graded football on an Oddschecker price), priced 1.70 to 3.00."],
-          ["Two prices outside football", "Legs outside football need two bookmakers\u2019 prices; football legs can rest on one."],
+          ["Every leg priced on the live market", "Each leg beats our fair price on the live sharp market by 3% or more, with at most one leg under 5%, priced 1.70 to 3.00."],
+          ["One bookmaker is enough", "One bookmaker\u2019s price is enough for any leg; the double needs a combined chance of 25% or more and a price under 5.00."],
           ["An edge on the double", "The two legs together need a combined edge of 8% to 20% and at least a 25% chance, with at most one leg over 2.50."],
           ["Check again, then publish", "Two legs, so the combined price carries an edge too. Every leg is checked again just before the double goes out."]
         ]
@@ -2705,7 +2705,7 @@ window.BMLive = (function () {
       var ukDayShort = function (iso) { var k = dayKey(iso); return k === today ? "Today" : k === dayKey(new Date(now + 864e5).toISOString()) ? "Tomorrow" : fmtTime(iso).day; };
       /* hero */
       var fig = function (v, lab, c) { return '<div class="dx-fig"><b class="' + (c || "") + '">' + v + '</b><span>' + lab + "</span></div>"; };
-      var TD = D.filter(function (t) { return t.result === "open" || t.legs.some(function (l) { return dayKey(l.start) === today; }); });
+      var TD = D.filter(function (t) { return t.result === "open" || dayKey(tDay(t)) === today; }); /* 302: settled doubles count on the record's UK day (last leg, or first lost leg) - site audit F8 */
       var st = function (t) { if (t.result !== "open") return /won/.test(t.result) ? "won" : t.result === "void" ? "void" : "lost"; if (t.legs.some(legLive)) return "live"; if (t.legs.some(function (l) { return l.result && l.result !== "open"; })) return "wait"; return "soon"; };
       var ORD = { live: 0, wait: 1, soon: 2, won: 3, lost: 4, void: 5 };
       TD.sort(function (a, b) { var x = ORD[st(a)] - ORD[st(b)]; if (x) return x; return st(a) === "won" || st(a) === "lost" || st(a) === "void" ? new Date(b.lastStart) - new Date(a.lastStart) : new Date(nextLegStart(a)) - new Date(nextLegStart(b)); });
@@ -2715,7 +2715,7 @@ window.BMLive = (function () {
         return '<div class="dx-bar" aria-hidden="true">' + seg("won", "won") + seg("lost", "lost") + seg("void", "void") + seg("live", "in play") + seg("wait", "waiting on leg 2") + seg("soon", "to come") + "</div>"; };
       var key = function (k, lab) { return cnt[k] ? '<li class="' + k + '"><i></i><b>' + cnt[k] + "</b> " + lab + "</li>" : ""; };
       $("#dx-hero").innerHTML = '<div class="dx-hero-in"><div class="dx-hl"><h1>Doubles Meister</h1>' +
-        '<p class="dx-sub">Doubles built from two legs that each beat the fair price by 5% or more, so the combined price carries an edge too. Both legs must win.</p>' /* wording from meisters.html and the existing 'How a double works' line */ +
+        '<p class="dx-sub">Doubles built from two legs that each beat the fair price by 3% or more (at most one leg under 5%), so the combined price carries an edge too. Both legs must win.</p>' /* wording from meisters.html and the existing 'How a double works' line */ +
         '<div class="dx-figs">' + fig(pts(m.profit), "points", m.profit >= 0 ? "g" : "r") + fig(pct(m.roi, true), "return on stakes") + fig(cn(nSet), "settled doubles, voids not counted") + fig(cn(m.won), "doubles landed") + "</div>" +
         '<p class="dx-free">Pro tips are free for now. Founding offer from January: a one-off £1 gets you in as a founding member. Full prices from 1 April 2027.</p></div>' +
         '<aside class="dx-today-sum" aria-label="Today\u2019s doubles at a glance"><p class="dx-k">Today\u2019s doubles</p>' +
@@ -2814,7 +2814,7 @@ window.BMLive = (function () {
     if (!el) return;
     var D = p2().filter(function (t) { return t.meister === "combo" && t.combo && t.legs && t.legs.length === 2; }), today = dayKey(new Date().toISOString()), now = Date.now();
     var S = D.filter(function (t) { return t.result !== "open"; }), m = measures(S);
-    var TD = D.filter(function (t) { return t.result === "open" || t.legs.some(function (l) { return dayKey(l.start) === today; }); });
+    var TD = D.filter(function (t) { return t.result === "open" || dayKey(tDay(t)) === today; }); /* 302: settled doubles count on the record's UK day (last leg, or first lost leg) - site audit F8 */
     var st = function (t) { if (t.result !== "open") return /won/.test(t.result) ? "won" : t.result === "void" ? "void" : "lost"; if (t.legs.some(legLive)) return "live"; if (t.legs.some(function (l) { return l.result && l.result !== "open"; })) return "wait"; return "soon"; };
     var ORD = { live: 0, wait: 1, soon: 2, won: 3, lost: 4, void: 5 };
     TD.sort(function (a, b) { return ORD[st(a)] - ORD[st(b)] || new Date(nextLegStart(a)) - new Date(nextLegStart(b)); });
@@ -2884,13 +2884,13 @@ window.BMLive = (function () {
       .replace(/\s*\((?:[A-Za-z ]+\/)?Kambi\)/g, "").replace(/\bKambi feed\b/g, "price feed").replace(/\bKambi\b/gi, "the price feed")
       .replace(/\s*\(OddsPapi\)/g, "").replace(/\bOddsPapi\b/g, "a second odds feed");
     TP_BOOKS.forEach(function (b) { x = x.split(b).join(b === "Pinnacle" ? "the sharp market" : "a bookmaker"); });
-    return x.replace(/\bBB-NEWS:?\s*/g, "").replace(/\(quick check\)\s*/gi, "").replace(/web search\s*\d{1,2}:\d{2}\s*(UK|EAT)\s*/gi, "").replace(/not published yet on Flashscore;?\s*/gi, "")
+    return x.replace(/\bBB-NEWS:?\s*/g, "").replace(/\(quick check\)\s*/gi, "").replace(/\s*\((?:Flashscore|web search)[^)]*\d{1,2}:\d[\dx]\s*EAT[^)]*\)/gi, "").replace(/(?:web\s+)?search\s*\d{1,2}:\d[\dx]\s*(UK|EAT)\s*:?\s*/gi, "")  /* 301: also times written with an x (00:0x) and the bracketed Flashscore note */.replace(/not published yet on Flashscore;?\s*/gi, "")
       .replace(/odds-api(?:\.io)?|OddsMatrix|the odds feed/gi, "a second odds feed").replace(/\s*https?:\/\/[^\s);,]+/g, "") /* tidy_2312: bare odds-api and pasted links */.replace(/\s{2,}/g, " ").trim();
   }
   function tpCap(s) { s = String(s || "").trim().replace(/[;,.\s]+$/, ""); return s ? s.charAt(0).toUpperCase() + s.slice(1) + "." : ""; }
   /* The written case: sporting checks and the plain 'why the price' words from the tip's own note; numbers come from the tip fields */
   function tpWhy(t) {
-    var n = String(t.note || ""), out = { checks: [], form: "", why: [], rules: [] };
+    var n = String(t.note || "").replace(/\s*\((?:Flashscore|web search)[^)]*\d{1,2}:\d[\dx]\s*EAT[^)]*\)/gi, ""), out = { checks: [], form: "", why: [], rules: [] };   /* 301 re-review: Kampala-time bracket removed before the note is split */
     var ck = /Checked:\s*([\s\S]*?)(?:\s*Why the price:|$)/.exec(n);
     if (ck) out.checks = ck[1].split(/;\s*/).map(function (s) { s = tpScrub(s); var lp = /^\(([^)]+)\):\s*(.+)$/.exec(s); if (lp) s = lp[2].replace(/[.\s]+$/, "") + " (" + lp[1] + ")"; return tpCap(s); }).filter(function (s) { return s.length > 3; });
     var fm = /Form:\s*([^\n]*?)(?:\.\s|$)/.exec(n); if (fm && !ck) out.form = tpCap(tpScrub(fm[1]));

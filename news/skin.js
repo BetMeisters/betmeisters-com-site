@@ -96,7 +96,7 @@
     '<div><h4>About</h4><a href="/news/about.html">About us</a><a href="/news/how-we-score.html">How we score reviews</a><a href="/news/safer-gambling.html">Safer gambling</a><a href="/privacy">Privacy and cookies</a><a href="#" onclick="window.bmCookies&&window.bmCookies();return false">Cookie settings</a><a href="mailto:tom@betmeisters.com">Contact us</a></div></div>' +
     '<p class="mx-honest"><b>No tip is sold.</b> Every tip comes from the numbers (our Meisters) and is only published when the price has an edge. <b>No review score is for sale.</b></p>' +
     '<div class="mx-rg"><span class="mx-age">18+</span><p>Only bet what you can afford to lose. Tips are opinions, not guarantees. Free, confidential help: <a href="https://www.gambleaware.org" rel="noopener">GambleAware.org</a> or the National Gambling Helpline on 0808 8020 133 (UK); 1-800-GAMBLER (US).</p></div>' +
-    '<p class="mx-small">© 2026 BetMeisters. Times are UK time unless stated.</p></div></footer>';
+    '<p class="mx-small">© ' + new Date().getFullYear() + ' BetMeisters. Times are UK time unless stated.</p></div></footer>';
   if (/^(review|reviews|how-we-score)$/.test(page)) {
     var main = document.getElementById('main');
     if (main && !main.querySelector('.mx-note')) { var n = document.createElement('p'); n.className = 'mx-note';
