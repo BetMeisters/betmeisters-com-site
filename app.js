@@ -1039,6 +1039,7 @@ window.BMLive = (function () {
     });
     var openFor = function (id) { var h = id && document.getElementById(id.replace(/^#/, "")); var sec = h && h.closest("section"); var d = sec && sec.querySelector(":scope > details.pf-fold"); if (d && !d.open) d.open = true; };
     if (!document.__pfFold) { document.__pfFold = 1;
+      document.addEventListener("toggle", function (e) { if (e.target && e.target.open && e.target.tagName === "DETAILS") setTimeout(function () { window.dispatchEvent(new Event("resize")); }, 30); }, true); /* 291: charts inside any opened section redraw at full width */
       document.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest('a[href^="#h-"]'); if (a) openFor(a.getAttribute("href")); });
       window.addEventListener("hashchange", function () { openFor(location.hash); }); }
     openFor(location.hash);

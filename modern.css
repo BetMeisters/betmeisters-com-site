@@ -2020,3 +2020,14 @@ details.pf-fold > summary:hover { border-color: var(--yellow, #FFC72C); }
 /* 286 review note: highlighted pill clearer in dark theme */
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tjump a.tj-on { background: #FFC72C; color: #0B1A3A; border-color: #FFC72C; } :root:not([data-theme="light"]) .tjump a.tj-on b { color: #0B1A3A; } }
 :root[data-theme="dark"] .tjump a.tj-on { background: #FFC72C; color: #0B1A3A; border-color: #FFC72C; } :root[data-theme="dark"] .tjump a.tj-on b { color: #0B1A3A; }
+/* 291 (Owner 31 Dec 22:22 'fix'): three phone faults found by the 284/288 reviews.
+   1 Pro page: the two buttons no longer push the page wider than the screen (they wrap).
+   2+3 Performance: sections hidden on phones (Results by Meister, Every number, the closing-price charts) now show inside their
+   fold bars (288), so the top pills land on a real section and the charts draw at full width when opened. Nothing else changes. */
+@media (max-width: 760px) {
+  body[data-page="pro"] .pf-acts { flex-wrap: wrap; }
+  body[data-page="performance"] section[aria-labelledby="h-mrec"], body[data-page="performance"] section[aria-labelledby="h-stat"] { display: block !important; }
+  body[data-page="performance"] details.pf-fold .gl-chart-panel { display: block !important; }
+  body[data-page="performance"] details.pf-fold #pf-clv .hl-grid > *:nth-child(n+2), body[data-page="performance"] details.pf-fold #pf-clv details { display: block !important; }
+}
+/* 290: Results filters sit under the sport chips */ .rs-filt { margin: 10px 0 18px; }
