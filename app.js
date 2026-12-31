@@ -1040,7 +1040,7 @@ window.BMLive = (function () {
   /* ===== end TRUST STRIP ===== */
   function mountChrome() {
     var h = $("#bm-header"), f = $("#bm-footer");
-    if (h) h.outerHTML = header() + trustStrip(); /* 23 Dec (draft) TRUST STRIP: slim line under the header, every page */
+    if (h) h.outerHTML = header() + ((document.body && document.body.getAttribute("data-page")) === "results" ? trustStrip() : ""); /* 284 (Owner 31 Dec 21:33): trust strip on the Results page only - frees space on the homepage and every other page */ /* 23 Dec (draft) TRUST STRIP: slim line under the header, every page */
     if (f) f.outerHTML = footer();
     var mast = $("#mast"), btn = $(".menu-btn");
     if (btn) btn.addEventListener("click", function () { var o = mast.getAttribute("data-open") === "true"; mast.setAttribute("data-open", String(!o)); btn.setAttribute("aria-expanded", String(!o)); });
