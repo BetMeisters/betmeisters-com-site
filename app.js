@@ -803,9 +803,20 @@ window.BMLive = (function () {
     multiChart(el, MEISTERS.map(function (m) { return { name: MSHORT[m.id], color: MCOLOR[m.id], test: function (t) { return t.meister === m.id; } }; })
       .concat([{ name: MSHORT.close, color: MCOLOR.close, from: CM_FROM, test: function (t) { return t.meister === "close"; } }]), withAll());
   }
+  /* Owner 31 Dec 21:00 (281): year switch (All time / 2026 / 2027 so far) on the running-profit charts of Performance and Meisters. Year = UK day of the tip (tDay; a double = its last leg), same as the homepage hero (280). Display only. */
+  function yearTabsOn(el) { var pg = document.body && document.body.getAttribute("data-page"); return !!el && (pg === "performance" || pg === "meisters") && !el.hasAttribute("data-noyears"); }
+  function yearTabs(el) {
+    var y = el.__bmYear || "all";
+    return '<div class="yr-tabs" role="group" aria-label="Period">' + [["all", "All time"], ["2026", "2026"], ["2027", "2027 so far"]].map(function (o) { return '<button type="button" class="yr-tab' + (o[0] === y ? " on" : "") + '" data-yr="' + o[0] + '" aria-pressed="' + (o[0] === y) + '">' + o[1] + "</button>"; }).join("") + "</div>";
+  }
+  function yearWire(el, series, pool) {
+    $$(".yr-tab", el).forEach(function (b) { b.addEventListener("click", function () { el.__bmYear = b.getAttribute("data-yr"); multiChart(el, series, pool); }); });
+  }
   function multiChart(el, series, pool) {
-    var list = (pool || TIPS).filter(function (t) { return t.result !== "open"; }).sort(byStart);
-    if (!list.length) { el.innerHTML = '<p class="empty">The profit lines start with the first settled tip.</p>'; return; }
+    if (!el) return;
+    var yrOn = yearTabsOn(el), yr = el.__bmYear || "all";
+    var list = (pool || TIPS).filter(function (t) { return t.result !== "open" && (yr === "all" || dayKey(tDay(t)).slice(0, 4) === yr); }).sort(byStart);
+    if (!list.length) { el.innerHTML = (yrOn ? yearTabs(el) : "") + '<p class="empty">' + (yr === "all" ? "The profit lines start with the first settled tip." : "The " + yr + " lines start with the first tip settled in " + yr + " (UK time).") + "</p>"; if (yrOn) yearWire(el, series, pool); return; }
     var W = Math.max(320, Math.round(el.clientWidth || 600)), H = el.getAttribute("data-h") ? Math.min(+el.getAttribute("data-h"), Math.round(W * 0.55)) : W > 700 ? 300 : Math.round(W * 0.55), L = 50, R = 80, T = 14, B = 30;
     if (!el.__bmMResize) { el.__bmMResize = true; var rt2; window.addEventListener("resize", function () { clearTimeout(rt2); rt2 = setTimeout(function () { multiChart(el, series, pool); }, 150); }); }
     var vals = series.map(function (sr) { var run = 0; return [0].concat(list.map(function (t) { if (sr.test(t)) run += (sr.pf || profit)(t); return run; })); });
@@ -826,9 +837,10 @@ window.BMLive = (function () {
     }).join("");
     var labels = series.length > 6 ? "" : ends.map(function (e) { var sr = series[e.k]; return '<text x="' + (x(n) + 10) + '" y="' + (e.y + 5) + '" style="fill:' + sr.color + ';font:700 13px var(--f-data)">' + pts(e.v) + "</text>"; }).join("");
     var legend = '<div class="mlegend">' + series.map(function (sr, k) { return '<span><i style="background:' + sr.color + (sr.dash ? ";background:repeating-linear-gradient(90deg," + sr.color + " 0 6px,transparent 6px 10px)" : "") + '"></i>' + esc(sr.name) + " <b class=\"pts " + cls(vals[k][n]) + '">' + pts(vals[k][n]) + "</b></span>"; }).join("") + "</div>";
-    el.innerHTML = '<div class="chart-wrap"><svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Running profit lines: ' + esc(series.map(function (sr, k) { return sr.name + " " + pts(vals[k][n]); }).join(", ")) + '">' + grid + paths + labels +
+    el.innerHTML = (yrOn ? yearTabs(el) : "") + '<div class="chart-wrap"><svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Running profit lines: ' + esc(series.map(function (sr, k) { return sr.name + " " + pts(vals[k][n]); }).join(", ")) + '">' + grid + paths + labels +
       '<text class="axis" x="' + L + '" y="' + (H - 8) + '">' + fmtTime(list[0].start).day + '</text><text class="axis" x="' + (W - R) + '" y="' + (H - 8) + '" text-anchor="end">' + fmtTime(list[n - 1].start).day + "</text>" +
       '<line class="xh" x1="0" x2="0" y1="' + T + '" y2="' + (H - B) + '" style="stroke:var(--ink-3)" stroke-dasharray="3 3" visibility="hidden"/><rect x="' + L + '" y="0" width="' + (W - L - R) + '" height="' + H + '" fill="transparent"/></svg><div class="chart-tip" hidden></div></div>' + legend;
+    if (yrOn) yearWire(el, series, pool);
     var svg = $("svg", el), tip = $(".chart-tip", el), xh = $(".xh", el);
     svg.addEventListener("mousemove", function (evt) {
       var r = svg.getBoundingClientRect(), sx = (evt.clientX - r.left) * W / r.width;
@@ -1873,6 +1885,15 @@ window.BMLive = (function () {
       var D = p2Done(); var z = D[D.length - 1]; if (!z) return "";
       return '<a class="pf-next" href="' + tipURL(z) + '"><span class="pf-nx-k">Latest result \u00b7 ' + esc(z.sport || (z.combo ? "Double" : "")) + '</span><b>' + esc(z.combo ? "Double" : (z.selection || z.sel || "")) + ' <em>' + (profit(z) >= 0 ? "+" : "\u2212") + Math.abs(profit(z)).toFixed(2) + ' pts</em></b><span class="pf-nx-e">' + esc(z.event || "") + '</span><span class="pf-nx-f">No tip open right now \u00b7 we scan every hour and post the moment a price is worth it \u00b7 All results \u2192</span></a>'; } var tm = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(t.start));
     return /* 23 Dec draft: tip pages */ '<a class="pf-next" href="' + tipURL(t) + '"><span class="pf-nx-k">Next tip \u00b7 ' + esc(tm) + ' UK \u00b7 ' + esc(t.sport || "") + '</span><b>' + esc(t.selection || t.sel || "") + ' <em>@ ' + Number(t.price).toFixed(2) + '</em></b><span class="pf-nx-e">' + esc(t.event || "") + '</span><span class="pf-nx-f">' + tierWord(t) + (O.length > 1 ? ' \u00b7 +' + (O.length - 1) + ' more today' : '') + ' \u00b7 See the full case \u2192</span></a>'; }
+  function rotWire() {   /* Owner 31 Dec: auto-rotate the hero figures every 6 s; a dot jumps to its view; hover/focus pauses */
+    var r = document.getElementById("pf-rot"); if (!r || r.__w) return; r.__w = 1;
+    var S = r.querySelectorAll(".pf-slide"), D = r.querySelectorAll(".pf-rdot"), cur = 0, hold = false;
+    var go = function (i) { cur = (i + S.length) % S.length; for (var k = 0; k < S.length; k++) { S[k].classList.toggle("on", k === cur); if (k === cur) S[k].removeAttribute("aria-hidden"); else S[k].setAttribute("aria-hidden", "true"); D[k].classList.toggle("on", k === cur); } };
+    for (var k = 0; k < D.length; k++) D[k].addEventListener("click", (function (i) { return function () { go(i); }; })(k));
+    r.addEventListener("mouseenter", function () { hold = true; }); r.addEventListener("mouseleave", function () { hold = false; });
+    r.addEventListener("focusin", function () { hold = true; }); r.addEventListener("focusout", function () { hold = false; });
+    setInterval(function () { if (!hold && !document.hidden) go(cur + 1); }, 6000);
+  }
   function proofStrip(el) {
     if (!el) return;
     var m = measures(p2Set()), F = BM.NEWSFEED || { articles: [] }, A = (F.articles || []).slice(0, 3), lead = A[0];
@@ -1880,8 +1901,27 @@ window.BMLive = (function () {
     /* Owner 23 Dec 15:19 (draft): hero rearranged (rev 15:37) - headline across the top; left: Next tip, the 4 figures in one row, How it works (compact); right: Latest results box (top and bottom line up with the left); bottom row: buttons + Pro line on the left, the two links on the right. Wording unchanged. */
     el.innerHTML = '<div class="pf-in hx-g"><div class="hx-hd"><h1>Every tip priced. <span>Every result kept.</span></h1>' +
       '<p class="pf-sub">Two Meisters. Every tip published before the start, with its price and our chance. Winners and losers stay on the record.</p></div><div class="hx-left">' + nextTipCard() +
-      '<div class="pf-stats">' + st(pts(m.profit), "points, Active Meisters", m.profit >= 0 ? "g" : "") + st(pct(m.roi, true), "return on stakes") +
-      (function () { var w = weekStats(p2Set(), true); return w.weeks ? st(w.up + " of " + w.weeks, "weeks in profit since 5 Nov (UK weeks)", w.up * 2 >= w.weeks ? "g" : "") : ""; })() + st(cn(p2Set().filter(function (t) { return t.result !== "void"; }).length), "settled tips, voids not counted") + "</div>" + allInLine(true) + /* trust_2412: all-in record line under the four figures */
+      /* Owner 31 Dec 20:57: the four figures rotate through 3 views with dots under them - 1 site total ever (unchanged), 2 the 2026 year
+         (to 23:59 31 Dec UK), 3 2027 so far (from 00:00 1 Jan UK) - each with its own one-line all-in record. Year = the UK day the tip is
+         settled on (tDay: a double counts on its last leg's day, as every other day figure on the site). */
+      (function () {
+        var yr = function (t) { return dayKey(tDay(t)).slice(0, 4); }, ALL = p2Set();
+        var V = [{ k: "all", tag: "All time", L: ALL, y: null },
+                 { k: "2026", tag: "2026", L: ALL.filter(function (t) { return yr(t) === "2026"; }), y: "2026" },
+                 { k: "2027", tag: "2027 so far", L: ALL.filter(function (t) { return yr(t) === "2027"; }), y: "2027" }];
+        var slide = function (v, i) {
+          var mm = measures(v.L), w = weekStats(v.L, v.y !== "2027"), n = v.L.filter(function (t) { return t.result !== "void"; }).length;
+          var lab = v.y === null ? ["points, Active Meisters", "return on stakes", "weeks in profit since 5 Nov (UK weeks)", "settled tips, voids not counted"]
+                  : v.y === "2026" ? ["points in 2026, Active Meisters", "return on stakes, 2026", "weeks in profit in 2026 (UK weeks)", "settled tips in 2026"]
+                  : ["points in 2027 so far", "return on stakes, 2027", "weeks in profit in 2027 (UK weeks)", "settled tips in 2027"];
+          return '<div class="pf-slide' + (i ? "" : " on") + '" data-slide="' + i + '"' + (i ? ' aria-hidden="true"' : "") + '><div class="pf-stats">' +
+            st(pts(mm.profit), lab[0], mm.profit >= 0 ? "g" : "") + st(n ? pct(mm.roi, true) : "–", lab[1]) +
+            st(w.weeks ? w.up + " of " + w.weeks : "0 of 0", lab[2], w.weeks && w.up * 2 >= w.weeks ? "g" : "") + st(cn(n), lab[3]) + "</div>" + allInLine(true, "ai-one", v.y) + "</div>";
+        };
+        setTimeout(rotWire, 0);
+        return '<div class="pf-rot" id="pf-rot">' + V.map(slide).join("") + '<div class="pf-rdots" role="tablist">' +
+          V.map(function (v, i) { return '<button type="button" class="pf-rdot' + (i ? "" : " on") + '" data-dot="' + i + '" aria-label="' + v.tag + '"><i></i><span>' + v.tag + "</span></button>"; }).join("") + "</div></div>";
+      })() + /* trust_2412: all-in record line under the four figures (now inside each view) */
       /* Owner 29 Nov 13:55: the hero's news panel (news is lower down) becomes 'How it works' for newcomers */
       '<div class="hx-card pf-how"><p class="pf-nk">How it works</p><ol class="pf-steps">' +
         '<li><b>We price every game</b><span>Our chance comes from the sharp betting market with the bookmaker margin removed.</span></li>' +
@@ -1920,14 +1960,18 @@ window.BMLive = (function () {
   }
   function meistersGlance(el, chartEl) {
     if (!el) return;
+    /* 281: on Performance the table and its chart follow one year switch (All time / 2026 / 2027 so far) - points, return, form for the year */
+    var yrOn = yearTabsOn(el), yr = el.__bmYear || "all", P = p2().filter(function (t) { return yr === "all" || dayKey(tDay(t)).slice(0, 4) === yr; });
     var row = function (lab, list, color, tot) {
       var m = glanceFig(list), lw = m.won + " – " + m.lost, nt = list.filter(function (t) { return t.result !== "open" && t.result !== "void"; }).length;
       return "<tr" + (tot ? ' class="gl-tot"' : "") + '><th scope="row">' + (color ? '<i class="gl-dot" style="background:' + color + '"></i>' : "") + lab + '</th><td class="pts ' + cls(m.profit) + '"><b>' + pts(m.profit) + "</b></td><td>" + pct(m.roi, true) + "</td><td>" + cn(nt) + "</td><td>" + lw + "</td><td>" + (m.avgEdgeAll != null ? pct(m.avgEdgeAll, true) : "–") +
         "</td><td>" + (m.closeN >= 5 ? Math.round(m.beat * 100) + "%" : "–") + '</td><td class="pts ' + cls(m.p7) + '">' + (m.n7 ? pts(m.p7) : "–") + "</td></tr>";
     };
-    el.innerHTML = '<div class="gl-wrap"><table class="glance"><thead><tr><th scope="col">Meister</th><th scope="col">Points</th><th scope="col">Return</th><th scope="col">Tips</th><th scope="col">Won – lost</th><th scope="col" title="Our chance times the price, minus 1, when the tip went out. +8% means about 8p extra value per £1 over time.">Avg edge <i class="gl-i" aria-hidden="true">ⓘ</i></th><th scope="col" title="How often our price was bigger than the closing price. Doubles are measured leg by leg.">Beat close <i class="gl-i" aria-hidden="true">ⓘ</i></th><th scope="col" title="Settled tips from matches played in the last 7 days (rolling)">Last 7 days <i class="gl-i" aria-hidden="true">ⓘ</i></th></tr></thead><tbody>' +
-      P2M.map(function (id) { return row('<a href="/meisters#' + id + '">' + GL_NAME[id] + "</a>", p2().filter(function (t) { return t.meister === id; }), MCOLOR[id]); }).join("") +
-      row("All Active Meisters", p2(), "", true) /* Owner 23 Dec: total row labelled Active */ + '</tbody></table></div><p class="gl-note">Settled tips at the advised stake. Avg edge = our chance × the price, minus 1, at publication. Beat close = the price we gave was bigger than the closing price (shown once a Meister has 5 or more; doubles are measured leg by leg). <a href="/performance">Every chart and table →</a></p>';
+    el.innerHTML = (yrOn ? yearTabs(el) : "") + '<div class="gl-wrap"><table class="glance"><thead><tr><th scope="col">Meister</th><th scope="col">Points</th><th scope="col">Return</th><th scope="col">Tips</th><th scope="col">Won – lost</th><th scope="col" title="Our chance times the price, minus 1, when the tip went out. +8% means about 8p extra value per £1 over time.">Avg edge <i class="gl-i" aria-hidden="true">ⓘ</i></th><th scope="col" title="How often our price was bigger than the closing price. Doubles are measured leg by leg.">Beat close <i class="gl-i" aria-hidden="true">ⓘ</i></th><th scope="col" title="Settled tips from matches played in the last 7 days (rolling)">Last 7 days <i class="gl-i" aria-hidden="true">ⓘ</i></th></tr></thead><tbody>' +
+      P2M.map(function (id) { return row('<a href="/meisters#' + id + '">' + GL_NAME[id] + "</a>", P.filter(function (t) { return t.meister === id; }), MCOLOR[id]); }).join("") +
+      row("All Active Meisters", P, "", true) /* Owner 23 Dec: total row labelled Active */ + '</tbody></table></div><p class="gl-note">Settled tips at the advised stake. Avg edge = our chance × the price, minus 1, at publication. Beat close = the price we gave was bigger than the closing price (shown once a Meister has 5 or more; doubles are measured leg by leg). <a href="/performance">Every chart and table →</a></p>';
+    if (yrOn) $$(".yr-tab", el).forEach(function (b) { b.addEventListener("click", function () { el.__bmYear = b.getAttribute("data-yr"); if (chartEl) chartEl.__bmYear = el.__bmYear; meistersGlance(el, chartEl); }); });
+    if (chartEl && yrOn) { chartEl.setAttribute("data-noyears", ""); chartEl.__bmYear = yr; }
     if (chartEl) multiChart(chartEl, P2M.map(function (id) { return { name: GL_NAME[id], color: MCOLOR[id], test: function (t) { return t.meister === id; } }; }).concat([{ name: "All Active Meisters", color: "var(--chart-line)", test: function () { return true; } }]), p2()); /* Owner 25 Nov 11:39: total line on top of the four Meister lines */
   }
   function madeVExpected(el) {
@@ -3046,8 +3090,11 @@ window.BMLive = (function () {
       if (new Date(a.publishedAt || a.published || m.start).getTime() < FROM || m.racing) return; out.push(m); });
     return out.filter(function (t) { return t.result && t.result !== "open"; });
   }
-  function allInLine(dark, cls) {
-    var A = stats(allInList()), act = stats(p2Set());
+  function allInLine(dark, cls, year) {   /* Owner 31 Dec: optional year (UK day of the tip's settling day) for the rotating hero views */
+    var inY = function (t) { return !year || dayKey(t.combo && t.lastStart ? t.lastStart : (t.lastStart || t.start)).slice(0, 4) === year; };
+    var A = stats(allInList().filter(inY)), act = stats(p2Set().filter(inY));
+    if (cls && cls.indexOf("ai-one") >= 0)   /* one line: fits under the four figures */
+      return '<p class="ai-line' + (dark ? " ai-dark" : "") + " " + cls + '" data-allin="1"><b>Active</b> ' + pts(act.profit) + '<span class="ai-u"> pts</span><span class="ai-sep" aria-hidden="true">\u00b7</span><b>All-in incl. retired</b> ' + pts(A.profit) + '<span class="ai-u"> pts</span> on ' + cn(A.settled) + '<span class="ai-u"> tips</span><a href="/performance#h-about">How it\u2019s counted</a></p>';
     return '<p class="ai-line' + (dark ? " ai-dark" : "") + (cls ? " " + cls : "") + '" data-allin="1"><b>Active Meisters</b> ' + pts(act.profit) + ' pts<span class="ai-sep" aria-hidden="true">\u00b7</span><b>All-in record</b> (incl. retired methods) <span style="white-space:nowrap">' + pts(A.profit) + " pts on " + cn(A.settled) + ' tips</span><a href="/performance#h-about">How it\u2019s counted</a></p>';
   }
   function allInAbout() {

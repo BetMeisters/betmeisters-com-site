@@ -1913,3 +1913,23 @@ p.pro-lab-note.pl-dark { color: #9FB0D2; margin: -6px 0 18px; max-width: 560px; 
 
 /* 30 Dec: How the record is counted box on Results */
 .rec-how{margin-top:12px;font-size:.92em;line-height:1.5}.rec-how summary{cursor:pointer}.rec-how ul{margin:6px 0 0 18px;padding:0}
+
+/* Owner 31 Dec 20:57: rotating hero figures (all time / 2026 / 2027 so far) with dots, one-line all-in record */
+.pf-rot { position: relative; margin-bottom: 16px; }
+.pf-rot .pf-slide { display: none; }
+.pf-rot .pf-slide.on { display: block; animation: pfFade .45s ease; }
+.pf-rot .pf-stats { margin-bottom: 8px; }
+@keyframes pfFade { from { opacity: 0; } to { opacity: 1; } }
+#proof p.ai-line.ai-one, p.ai-line.ai-one { margin: 0 0 6px; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+p.ai-line.ai-one a { font-size: 12.5px; margin-left: 10px; }
+.pf-rdots { display: flex; gap: 14px; justify-content: center; align-items: center; margin-top: 4px; }
+.pf-rdot { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; background: none; border: 0; padding: 4px 2px; cursor: pointer; color: #7F90B5; font-size: 12px; }
+.pf-rdot i { width: 8px; height: 8px; border-radius: 50%; background: #3B4C73; display: inline-block; transition: background .2s, transform .2s; }
+.pf-rdot.on { color: #DCE4F5; } .pf-rdot.on i { background: #FFC72C; transform: scale(1.25); }
+@media (max-width: 760px) { p.ai-line.ai-one { font-size: 11px; } p.ai-line.ai-one a, p.ai-line.ai-one .ai-u { display: none; } p.ai-line.ai-one .ai-sep { margin: 0 4px; } .pf-rdot span { display: none; } .pf-rdots { gap: 10px; } }
+/* 281 (Owner 31 Dec 21:00): year switch on running-profit charts (Performance, Meisters) */
+.yr-tabs { display: inline-flex; gap: 4px; margin: 0 0 10px; padding: 3px; border-radius: 999px; background: var(--grid, rgba(0,0,0,.06)); }
+.yr-tab { border: 0; background: none; padding: 5px 12px; border-radius: 999px; font-family: inherit; font-size: 13px; font-weight: 600; line-height: 1.2; color: var(--ink-2, #555); cursor: pointer; white-space: nowrap; }
+.yr-tab.on { background: var(--chart-line, #0B1A3A); color: #fff; }
+.yr-tab:focus-visible { outline: 2px solid #FFC72C; outline-offset: 1px; }
+@media (max-width: 560px) { .yr-tab { padding: 5px 10px; font-size: 12px; } }
