@@ -2454,10 +2454,10 @@ window.BMLive = (function () {
       })();
       inPlaySection($("#in-play-sec"), $("#in-play"), $("#in-play-n"), 3);
       todayStrip($("#today-strip"));
-      $("#latest-list").innerHTML = resultsList(p2Done().filter(function (t) { return !isRetired(t); }).slice(-6).reverse());
+      $("#latest-list").innerHTML = resultsList(p2Done().filter(function (t) { return !isRetired(t); }).slice(-5).reverse()); /* 289 (Owner 31 Dec 22:00): five, matching the hero panel */
       /* Owner 9 Nov 08:27: small boxes under Last six, measuring only those six tips (form and activity) */
       (function () {
-        var L6 = p2Done().filter(function (t) { return !isRetired(t); }).slice(-6), tot = 0;
+        var L6 = p2Done().filter(function (t) { return !isRetired(t); }).slice(-5), tot = 0; /* 289: last five */
         L6.forEach(function (t) { tot += profit(t); });
         var n = function (f) { return L6.filter(f).length; };
         var w = n(function (t) { return /won|placed/.test(t.result); }), l = n(function (t) { return /lost/.test(t.result); });
@@ -2465,10 +2465,10 @@ window.BMLive = (function () {
         var ncr = n(function (t) { return t.meister === "ncmr"; }), ncm = n(function (t) { return t.meister === "cruncher"; });
         var box = function (lab, big, sub, c) { return '<div class="ls-box"><p class="hl-label">' + lab + '</p><p class="ls-big ' + (c || "") + '">' + big + '</p><p class="hl-sub">' + sub + "</p></div>"; };
         $("#latest-list").insertAdjacentHTML("beforeend", '<div class="ls-boxes">' +
-          box("Last six", pts(tot), w + " won · " + l + " lost", "pts " + cls(tot)) +
-          (window.BM_HOME2 ? box("By Meister", P2M.map(function (id) { var k = n(function (t) { return t.meister === id; }); return k ? k + " " + (GL_NAME[id] || MCODE[id]) : ""; }).filter(Boolean).join(" · "), "in the last six", "ls-small") + box("Pro v Free", n(function (t) { return t.tier === "pro"; }) + " / " + n(function (t) { return t.tier === "free"; }), "every Meister, in the last six") :
-          box("NCM Pro v Free", pro + " / " + fr, "in the last six") +
-          box("NCM v DM", ncm + " / " + n(function (t) { return t.meister === "combo"; }), "in the last six")) + "</div>");
+          box("Last five", pts(tot), w + " won · " + l + " lost", "pts " + cls(tot)) +
+          (window.BM_HOME2 ? box("By Meister", P2M.map(function (id) { var k = n(function (t) { return t.meister === id; }); return k ? k + " " + (GL_NAME[id] || MCODE[id]) : ""; }).filter(Boolean).join(" · "), "in the last five", "ls-small") + box("Pro v Free", n(function (t) { return t.tier === "pro"; }) + " / " + n(function (t) { return t.tier === "free"; }), "every Meister, in the last five") :
+          box("NCM Pro v Free", pro + " / " + fr, "in the last five") +
+          box("NCM v DM", ncm + " / " + n(function (t) { return t.meister === "combo"; }), "in the last five")) + "</div>");
       })();
       /* Owner 16 Nov 11:05 (flow): latest settled combo and acca under Last six, each linking to its own record */
       (function () {

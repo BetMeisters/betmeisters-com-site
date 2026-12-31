@@ -555,7 +555,7 @@ a.sec-tag.sec-link:hover { text-decoration: underline; }
 @media (max-width:760px){
   #news-block .nh-dek,#news-block .nh-idek{display:none}
   #news-block .nh-list .nh-item:nth-child(n+3){display:none}
-  #latest-list .res-list li:nth-child(n+5){display:none}
+  #latest-list .res-list li:nth-child(n+6){display:none} /* 289: five on phones too */
   .who-box .sec-title{font-size:24px}
   .who-box .who-in{padding:18px}
 }
@@ -715,7 +715,7 @@ a.sec-tag.sec-link:hover { text-decoration: underline; }
 /* 15 Dec (Owner 16:21): phones show 4 results, so the heading says Last four there */
 .l4{display:none}
 .l4::after{content:"Last four"} /* 30 Dec: text lives in CSS so page text reads "Last six" once (review: "Last six Last four") */
-@media (max-width:760px){.l6{display:none}.l4{display:inline}}
+/* 289: one label, Last five, on every screen */
 
 /* Owner 18 Dec 10:17: Free and Pro pills one size - the tier word is boxed to the width of "Free" */
 .tier .tw { display: inline-grid; justify-items: start; }
