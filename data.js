@@ -86,10 +86,10 @@ BM.MEISTERS = [
     initials: "DM",
     who: "AI-assisted Meister · doubles",
     role: "Doubles with edge · its own record",
-    bio: "The Doubles Meister builds doubles from two legs that are each priced above our fair price, so the whole double carries an edge. Every figure on this site is its doubles record. Every double is a tip: published before the first leg starts, with its combined price, its chance and its result kept on the record. Each leg beats our fair price by 5% to 12% (3% for top-graded football on an Oddschecker price) at 1.70 to 3.00, and every leg is checked again just before the double is published.",
+    bio: "The Doubles Meister builds doubles from two legs that are each priced above our fair price, so the whole double carries an edge. Every figure on this site is its doubles record. Every double is a tip: published before the first leg starts, with its combined price, its chance and its result kept on the record. Each leg beats our fair price by 3% to 12% (at most one leg under 5%) at 1.70 to 3.00, the double is priced under 5.00, and every leg is checked again just before the double is published.",
     specialities: ["Doubles", "An edge on every leg", "Football", "Basketball"],
     method: [
-      "Every leg beats our fair price on the live sharp market by 5% or more (3% for top-graded football on an Oddschecker price), up to 12%. Legs priced 1.70 to 3.00 with at least a 40% chance (35% above 2.50). The double needs a combined edge of 8% to 20% and at least a 25% chance, with at most one leg over 2.50. Free under 3.50, Pro at 3.50 and above.",
+      "Every leg beats our fair price on the live sharp market by 3% or more, up to 12%, and at most one leg in a double is under 5%. Legs priced 1.70 to 3.00 with at least a 40% chance (35% above 2.50). The double needs a combined edge of 8% to 20%, at least a 25% chance and a price under 5.00, with at most one leg over 2.50. Free under 3.50, Pro at 3.50 and above.",
       "Every double at 1 point; combined edge shown on every double",
       "One bookmaker's price is enough for any leg; every leg checked again on the live market before publishing",
       "Doubles only, with its own record"
