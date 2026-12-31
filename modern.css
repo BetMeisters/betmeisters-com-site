@@ -2003,3 +2003,20 @@ p.hx-pro { margin: 0 !important; }
 .hx-g .pf-lr ul.pf-lr-l li.dbl span.pf-lr-legs { display: none !important; }
 @media (hover: hover) { .hx-g .pf-lr ul.pf-lr-l li.dbl:hover span.pf-lr-legs { display: grid !important; } }
 body[data-page="home"] .pf { padding-bottom: 18px !important; } .pf-in.hx-how2 { gap: 8px !important; }
+/* 286 (Owner 31 Dec 21:45): Tips jump pills sticky + section in view highlighted */
+.tjump { position: sticky; top: 0; z-index: 30; background: var(--bg, #F4F6FA); padding: 10px 0; margin-bottom: 0 !important; flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; box-shadow: 0 6px 10px -10px rgba(11,26,58,.35); }
+.tjump::-webkit-scrollbar { display: none; }
+.tjump a { white-space: nowrap; flex: 0 0 auto; }
+.tjump a.tj-on { background: #0B1A3A; color: #fff; border-color: #0B1A3A; } .tjump a.tj-on b { color: #FFC72C; }
+#h-open, #in-play-sec, #open-wait-sec, #h-settled { scroll-margin-top: 70px; }
+@media (max-width: 560px) { .tjump .tj-x { display: none; } .tjump { gap: 5px !important; } .tjump a { padding: 6px 9px !important; font-size: 13px !important; gap: 5px !important; } }
+/* 288 (Owner 31 Dec 21:45): Performance - long sections fold behind a one-line Show bar */
+details.pf-fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink-2); font-size: 15px; }
+details.pf-fold > summary::-webkit-details-marker { display: none; }
+details.pf-fold > summary b { font-weight: 700; color: var(--ink); white-space: nowrap; } details.pf-fold > summary b::after { content: " \25BE"; }
+details.pf-fold .pf-fold-c { display: none; } details.pf-fold[open] .pf-fold-o { display: none; } details.pf-fold[open] .pf-fold-c { display: inline; }
+details.pf-fold[open] > summary { margin-bottom: 14px; } details.pf-fold[open] > summary b::after { content: " \25B4"; }
+details.pf-fold > summary:hover { border-color: var(--yellow, #FFC72C); }
+/* 286 review note: highlighted pill clearer in dark theme */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tjump a.tj-on { background: #FFC72C; color: #0B1A3A; border-color: #FFC72C; } :root:not([data-theme="light"]) .tjump a.tj-on b { color: #0B1A3A; } }
+:root[data-theme="dark"] .tjump a.tj-on { background: #FFC72C; color: #0B1A3A; border-color: #FFC72C; } :root[data-theme="dark"] .tjump a.tj-on b { color: #0B1A3A; }

@@ -1028,6 +1028,21 @@ window.BMLive = (function () {
   /* ===== 23 Dec TRUST STRIP (approved Owner 23 Dec 17:01; shared change) - one slim line under the header on every page.
      Wording from the Tips page ("checked against two sources ... never edited") and the published time every tip card shows.
      The last settle time is the latest settledAt among the Active Meisters' settled tips and doubles (p2(): racing and retired Meisters out). ===== */
+  /* 288: fold the long Performance sections behind a one-line "Show" bar. Nothing removed; a link or hash to a section opens it; charts redraw at full width when opened. */
+  function perfFold() {
+    var F = [["h-each", "Pro and Free for each Meister: points, return, tips"], ["h-mrec", "Every Meister day by day, month by month and to date"], ["h-clv", "How often our price beat the closing price, with charts"], ["h-charts", "Running profit charts for each sport"]];
+    F.forEach(function (f) {
+      var h = document.getElementById(f[0]); if (!h) return; var sec = h.closest("section"); if (!sec || sec.querySelector(":scope > details.pf-fold")) return;
+      var d = document.createElement("details"); d.className = "pf-fold"; d.innerHTML = '<summary><span>' + esc(f[1]) + '</span><b class="pf-fold-o">Show</b><b class="pf-fold-c">Hide</b></summary>';
+      var kids = [].slice.call(sec.children).filter(function (c) { return !c.classList.contains("sec-head"); }); kids.forEach(function (c) { d.appendChild(c); }); sec.appendChild(d);
+      d.addEventListener("toggle", function () { if (d.open) setTimeout(function () { window.dispatchEvent(new Event("resize")); }, 30); });
+    });
+    var openFor = function (id) { var h = id && document.getElementById(id.replace(/^#/, "")); var sec = h && h.closest("section"); var d = sec && sec.querySelector(":scope > details.pf-fold"); if (d && !d.open) d.open = true; };
+    if (!document.__pfFold) { document.__pfFold = 1;
+      document.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest('a[href^="#h-"]'); if (a) openFor(a.getAttribute("href")); });
+      window.addEventListener("hashchange", function () { openFor(location.hash); }); }
+    openFor(location.hash);
+  }
   function trustStrip() {
     var last = 0;
     p2().forEach(function (t) { if (t.result !== "open" && t.settledAt) { var x = new Date(t.settledAt).getTime(); if (x > last && x <= Date.now() + 6e4) last = x; } });
@@ -2351,8 +2366,18 @@ window.BMLive = (function () {
     var tdH = '<a class="nb-c nb-today" href="#h-settled"><span class="nb-k">Today so far \u00b7 UK day</span><b class="nb-n pts ' + cls(sp) + '">' + (S.length ? trSg(sp) : "0.00") + '<small> pts</small></b><span class="nb-s">' + (S.length ? w + " won \u00b7 " + lo + " lost" + (S.length - w - lo ? " \u00b7 " + (S.length - w - lo) + " void" : "") : "Nothing settled yet today") + "</span>" +
       '<span class="nb-sub">' + cn(L.length) + " on today\u2019s card \u00b7 " + toGo + " still running or to start</span></a>";
     box.innerHTML = nxH + ipH + tdH;
-    var jump = $("#tips-jump"); if (jump) jump.innerHTML = [["#h-open", "Coming up", upcoming().length], ["#in-play-sec", "In play", LV.length, LV.length ? "live" : ""], ["#open-wait-sec", "Open", W.length], ["#h-settled", "Results", null]].map(function (x) { return '<a href="' + x[0] + '"' + (x[3] ? ' class="on-live"' : "") + ">" + (x[3] ? '<i class="tcx-dot"></i>' : "") + x[1] + (x[2] != null ? " <b>" + cn(x[2]) + "</b>" : "") + "</a>"; }).join("");
+    var jump = $("#tips-jump"); tjWire(jump); if (jump) jump.innerHTML = [["#h-open", "Coming up", upcoming().length], ["#in-play-sec", "In play", LV.length, LV.length ? "live" : ""], ["#open-wait-sec", "Open", W.length], ["#h-settled", "Settled<span class=\"tj-x\"> today</span>", S.length]].map(function (x) { return '<a href="' + x[0] + '" data-tj="' + x[0] + '"' + (x[3] || jump.__cur === x[0] ? ' class="' + (x[3] ? "on-live" : "") + (jump.__cur === x[0] ? " tj-on" : "") + '"' : "") + ">" + (x[3] ? '<i class="tcx-dot"></i>' : "") + x[1] + (x[2] != null ? " <b>" + cn(x[2]) + "</b>" : "") + "</a>"; }).join("");
   }
+  /* 286 (Owner 31 Dec 21:45): the Tips jump pills stay on screen while scrolling (sticky) and light up the section in view. Nothing hidden. */
+  function tjWire(jump) {
+    if (!jump || jump.__tj || !("IntersectionObserver" in window)) return; jump.__tj = 1;
+    var ids = ["#h-open", "#in-play-sec", "#open-wait-sec", "#h-settled"], vis = {}, secOf = {};
+    var mark = function () { var cur = null; ids.forEach(function (id) { if (!cur && vis[id]) cur = id; }); if (!cur) return; jump.__cur = cur; $$("a[data-tj]", jump).forEach(function (a) { a.classList.toggle("tj-on", a.getAttribute("data-tj") === cur); }); };
+    jump.__mark = mark;
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { vis[secOf[e.target.__tjk]] = e.isIntersecting; }); mark(); }, { rootMargin: "-80px 0px -55% 0px" });
+    ids.forEach(function (id, k) { var el = $(id); if (!el) return; var sec = el.tagName === "SECTION" ? el : (el.closest("section") || el); sec.__tjk = k; secOf[k] = id; io.observe(sec); });
+  }
+
   setInterval(function () { $$("[data-trcd]").forEach(function (el) { el.textContent = trCd(el.getAttribute("data-trcd")); }); }, 1000);
   /* Menu: In play and Open with their live counts (same lists as the Tips page sections) */
   /* Owner 23 Dec 19:52: Up next (n) first = the Tips page Coming up section (upcoming(), same count as its jump bar), then In play, then Open - the page's own order */
@@ -2511,6 +2536,7 @@ window.BMLive = (function () {
       if ($("#pf-allin-about")) $("#pf-allin-about").innerHTML = allInAbout(); /* trust_2412: How the record is counted */
       if (window.BM_PERF2) perfTierTable($("#scorecards")); else p2Board($("#scorecards"));
       if (window.BM_PERF2) { meistersGlance($("#glance"), $("#glance-chart")); madeVExpected($("#mve")); }
+      if (window.BM_PERF2) perfFold(); /* 288 (Owner 31 Dec 21:45): lead with The numbers + Meister v Meister + Pro v Free; the long tables and chart sets fold away */
       if ($("#pf-mrec")) meisterRecord($("#pf-mrec"));
       if ($("#pf-pvf")) ["cruncher", "combo"].forEach(function (id) { pvfChart($('[data-pvfp="' + id + '"]'), id); }); /* Owner 26 Nov 11:06 */
       if ($("#pf-clv")) clvBoard($("#pf-clv"));
