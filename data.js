@@ -91,7 +91,7 @@ BM.MEISTERS = [
     method: [
       "Every leg beats our fair price on the live sharp market by 5% or more (3% for top-graded football on an Oddschecker price), up to 12%. Legs priced 1.70 to 3.00 with at least a 40% chance (35% above 2.50). The double needs a combined edge of 8% to 20% and at least a 25% chance, with at most one leg over 2.50. Free under 3.50, Pro at 3.50 and above.",
       "Every double at 1 point; combined edge shown on every double",
-      "Legs outside football need two bookmakers' prices; football legs can rest on one; every leg checked again on the live market before publishing",
+      "One bookmaker's price is enough for any leg; every leg checked again on the live market before publishing",
       "Doubles only, with its own record"
     ]
   },
