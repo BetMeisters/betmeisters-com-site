@@ -2306,16 +2306,16 @@ window.BMLive = (function () {
     return '<a class="' + (cls0 || "gn-live") + '" href="/tips#h-open"><i class="tcx-clock" aria-hidden="true"></i>Up next <b data-navc="up">(' + cn(u) + ')</b></a><a class="' + (cls0 || "gn-live") + '" href="/tips#in-play-sec"><i class="tcx-dot' + (a ? "" : " off") + '" aria-hidden="true"></i>In play <b data-navc="ip" title="' + ipWords(live()) + ' in play">(' + cn(a) + ')</b></a><a class="' + (cls0 || "gn-live") + '" href="/tips#open-wait-sec"><i class="tcx-ring" aria-hidden="true"></i>Open <b data-navc="op">(' + cn(b) + ")</b></a>"; }
   function navCounts() { var a = "(" + cn(live().length) + ")", b = "(" + cn(waiting().length) + ")", at = ipWords(live()) + " in play"; $$('[data-navc="ip"]').forEach(function (e) { e.textContent = a; e.title = at; }); $$('[data-navc="op"]').forEach(function (e) { e.textContent = b; }); var u = "(" + cn(upcoming().length) + ")"; $$('[data-navc="up"]').forEach(function (e) { e.textContent = u; }); }
   /* Results page: sport chips (current sports, plus Retired sports for past results from sports we no longer tip) */
-  var TR_SP = [["all", "All sports"], ["Football", "Football"], ["Basketball", "Basketball"], ["American football", "NFL"], ["Tennis", "Tennis"], ["Esports", "eSports"], ["mixed", "Mixed doubles"], ["retired", "Retired sports"]];
+  var TR_SP = [["all", "All sports"], ["Football", "Football"], ["Basketball", "Basketball"], ["American football", "NFL"], ["Tennis", "Tennis"], ["Esports", "eSports"], ["Ice hockey", "Ice hockey"], ["mixed", "Mixed doubles"], ["retired", "Retired sports"]]; /* 31 Dec audit fix: ice hockey is tipped again (V82) - its own chip, not Retired */
   /* every settled tip or double sits under exactly one chip, so the chips add up to All: a double goes under its sport when both legs share it
      (the double's own sport field, set from its legs), a double with legs in different sports under Mixed doubles; anything else is Retired sports */
-  function trChipOf(t) { if (t.combo && (!t.sport || t.sport === "Multiple sports" || t.sport === "Mixed")) return "mixed"; /* integration 23 Dec: "Mixed" after sweep fix M1 */ for (var i = 1; i < 6; i++) if (TR_SP[i][0] === t.sport) return t.sport; return "retired"; }
+  function trChipOf(t) { if (t.combo && (!t.sport || t.sport === "Multiple sports" || t.sport === "Mixed")) return "mixed"; /* integration 23 Dec: "Mixed" after sweep fix M1 */ for (var i = 1; i < 7; i++) if (TR_SP[i][0] === t.sport) return t.sport; return "retired"; }
   function trSpMatch(t, k) { return k === "all" || trChipOf(t) === k; }
   function sportChips(el, list, onChange) {
     if (!el) return;
     el.innerHTML = '<div class="rsc" role="group" aria-label="Show results for">' + TR_SP.map(function (x) { var n = stats(list.filter(function (t) { return trSpMatch(t, x[0]); })).settled; /* settled = won + lost, voids out, as the summary line */ if (!n && x[0] !== "all" && TRX.sp !== x[0]) return "";
       return '<button type="button" class="rsc-b' + (x[0] === "retired" ? " ret" : "") + '" data-rsc="' + x[0] + '" aria-pressed="' + (TRX.sp === x[0]) + '">' + x[1] + " <b>" + cn(n) + "</b></button>"; }).join("") + "</div>" +
-      (TRX.sp === "retired" ? '<p class="rsc-note">Past results from sports we no longer tip (ice hockey, darts, snooker, handball, volleyball and others). They stay on the record; there are no new tips in them.</p>' : TRX.sp === "mixed" ? '<p class="rsc-note">Doubles with legs in two different sports. A double with both legs in one sport is under that sport.</p>' : "");
+      (TRX.sp === "retired" ? '<p class="rsc-note">Past results from sports we no longer tip (darts, snooker, handball, volleyball and others). They stay on the record; there are no new tips in them.</p>' : TRX.sp === "mixed" ? '<p class="rsc-note">Doubles with legs in two different sports. A double with both legs in one sport is under that sport.</p>' : "");
     $$("[data-rsc]", el).forEach(function (b) { b.addEventListener("click", function () { TRX.sp = b.getAttribute("data-rsc"); onChange(); }); });
   }
   /* Results story: this week day by day (UK days), best recent winners, and the month view (summary + heat calendar) */
@@ -2523,7 +2523,7 @@ window.BMLive = (function () {
       };
       var WHAT = { cruncher: "Value tips priced against the sharp market: the price and the edge decide.", combo: "Doubles where every leg has its own edge and the double has a combined edge." };
       /* groups: every settled bet falls in exactly one row, so the rows add up to the Meister's total */
-      var SPN = { "Football": "Football", "Basketball": "Basketball", "American football": "NFL", "Tennis": "Tennis", "Esports": "eSports" };
+      var SPN = { "Football": "Football", "Basketball": "Basketball", "American football": "NFL", "Tennis": "Tennis", "Esports": "eSports", "Ice hockey": "Ice hockey" }; /* 31 Dec audit fix */
       var sportG = function (t) { if (t.combo && (t.sport === "Multiple sports" || t.sport === "Mixed")) return "Mixed sports"; /* integration 23 Dec: "Mixed" after sweep fix M1 */ return SPN[t.sport] || "Retired sports"; };
       var btS = function (t) { return ((t.betType || "") + " " + (t.market || "")).toLowerCase(); };
       var typeS = function (t) { var b = btS(t); return /handicap|spread/.test(b) ? "Handicaps" : /total|over|under/.test(b) ? "Over / under" : /match result|match winner|money line|^win\b|draw no bet/.test(b) ? "Win bets" : "Other markets"; };
