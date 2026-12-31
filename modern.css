@@ -1932,4 +1932,5 @@ p.ai-line.ai-one a { font-size: 12.5px; margin-left: 10px; }
 .yr-tab { border: 0; background: none; padding: 5px 12px; border-radius: 999px; font-family: inherit; font-size: 13px; font-weight: 600; line-height: 1.2; color: var(--ink-2, #555); cursor: pointer; white-space: nowrap; }
 .yr-tab.on { background: var(--chart-line, #0B1A3A); color: #fff; }
 .yr-tab:focus-visible { outline: 2px solid #FFC72C; outline-offset: 1px; }
-@media (max-width: 560px) { .yr-tab { padding: 5px 10px; font-size: 12px; } }
+@media (max-width: 560px) { .yr-tabs { flex-wrap: wrap; border-radius: 14px; } .yr-tab { padding: 5px 8px; font-size: 12px; } }
+.pf-rdot:focus:not(:focus-visible), .yr-tab:focus:not(:focus-visible) { outline: none; } .pf-rdot:focus-visible { outline: 2px solid #FFC72C; outline-offset: 2px; border-radius: 6px; } /* 282: no box after a mouse click */

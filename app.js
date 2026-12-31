@@ -804,10 +804,12 @@ window.BMLive = (function () {
       .concat([{ name: MSHORT.close, color: MCOLOR.close, from: CM_FROM, test: function (t) { return t.meister === "close"; } }]), withAll());
   }
   /* Owner 31 Dec 21:00 (281): year switch (All time / 2026 / 2027 so far) on the running-profit charts of Performance and Meisters. Year = UK day of the tip (tDay; a double = its last leg), same as the homepage hero (280). Display only. */
+  /* 282 (Owner 31 Dec 21:06): "Last 30 days" option = tips whose UK day is within the last 30 UK days, today included (current form) */
+  function yrMatch(t, yr) { if (yr === "all") return true; var k = dayKey(tDay(t)); if (yr === "30") return k >= dayKey(Date.now() - 29 * 864e5); return k.slice(0, 4) === yr; }
   function yearTabsOn(el) { var pg = document.body && document.body.getAttribute("data-page"); return !!el && (pg === "performance" || pg === "meisters") && !el.hasAttribute("data-noyears"); }
   function yearTabs(el) {
     var y = el.__bmYear || "all";
-    return '<div class="yr-tabs" role="group" aria-label="Period">' + [["all", "All time"], ["2026", "2026"], ["2027", "2027 so far"]].map(function (o) { return '<button type="button" class="yr-tab' + (o[0] === y ? " on" : "") + '" data-yr="' + o[0] + '" aria-pressed="' + (o[0] === y) + '">' + o[1] + "</button>"; }).join("") + "</div>";
+    return '<div class="yr-tabs" role="group" aria-label="Period">' + [["all", "All time"], ["2026", "2026"], ["2027", "2027 so far"], ["30", "Last 30 days"]].map(function (o) { return '<button type="button" class="yr-tab' + (o[0] === y ? " on" : "") + '" data-yr="' + o[0] + '" aria-pressed="' + (o[0] === y) + '">' + o[1] + "</button>"; }).join("") + "</div>";
   }
   function yearWire(el, series, pool) {
     $$(".yr-tab", el).forEach(function (b) { b.addEventListener("click", function () { el.__bmYear = b.getAttribute("data-yr"); multiChart(el, series, pool); }); });
@@ -815,8 +817,8 @@ window.BMLive = (function () {
   function multiChart(el, series, pool) {
     if (!el) return;
     var yrOn = yearTabsOn(el), yr = el.__bmYear || "all";
-    var list = (pool || TIPS).filter(function (t) { return t.result !== "open" && (yr === "all" || dayKey(tDay(t)).slice(0, 4) === yr); }).sort(byStart);
-    if (!list.length) { el.innerHTML = (yrOn ? yearTabs(el) : "") + '<p class="empty">' + (yr === "all" ? "The profit lines start with the first settled tip." : "The " + yr + " lines start with the first tip settled in " + yr + " (UK time).") + "</p>"; if (yrOn) yearWire(el, series, pool); return; }
+    var list = (pool || TIPS).filter(function (t) { return t.result !== "open" && yrMatch(t, yr); }).sort(byStart);
+    if (!list.length) { el.innerHTML = (yrOn ? yearTabs(el) : "") + '<p class="empty">' + (yr === "all" ? "The profit lines start with the first settled tip." : (yr === "30" ? "No tips settled in the last 30 days." : "The " + yr + " lines start with the first tip settled in " + yr + " (UK time).")) + "</p>"; if (yrOn) yearWire(el, series, pool); return; }
     var W = Math.max(320, Math.round(el.clientWidth || 600)), H = el.getAttribute("data-h") ? Math.min(+el.getAttribute("data-h"), Math.round(W * 0.55)) : W > 700 ? 300 : Math.round(W * 0.55), L = 50, R = 80, T = 14, B = 30;
     if (!el.__bmMResize) { el.__bmMResize = true; var rt2; window.addEventListener("resize", function () { clearTimeout(rt2); rt2 = setTimeout(function () { multiChart(el, series, pool); }, 150); }); }
     var vals = series.map(function (sr) { var run = 0; return [0].concat(list.map(function (t) { if (sr.test(t)) run += (sr.pf || profit)(t); return run; })); });
@@ -1908,11 +1910,13 @@ window.BMLive = (function () {
         var yr = function (t) { return dayKey(tDay(t)).slice(0, 4); }, ALL = p2Set();
         var V = [{ k: "all", tag: "All time", L: ALL, y: null },
                  { k: "2026", tag: "2026", L: ALL.filter(function (t) { return yr(t) === "2026"; }), y: "2026" },
-                 { k: "2027", tag: "2027 so far", L: ALL.filter(function (t) { return yr(t) === "2027"; }), y: "2027" }];
+                 { k: "2027", tag: "2027 so far", L: ALL.filter(function (t) { return yr(t) === "2027"; }), y: "2027" },
+                 { k: "30", tag: "Last 30 days", L: ALL.filter(function (t) { return yrMatch(t, "30"); }), y: "30" }]; /* 282 (Owner 21:17): 4th view, last 30 UK days incl. today */
         var slide = function (v, i) {
-          var mm = measures(v.L), w = weekStats(v.L, v.y !== "2027"), n = v.L.filter(function (t) { return t.result !== "void"; }).length;
+          var mm = measures(v.L), w = weekStats(v.L, v.y !== "2027" && v.y !== "30"), n = v.L.filter(function (t) { return t.result !== "void"; }).length;
           var lab = v.y === null ? ["points, Active Meisters", "return on stakes", "weeks in profit since 5 Nov (UK weeks)", "settled tips, voids not counted"]
                   : v.y === "2026" ? ["points in 2026, Active Meisters", "return on stakes, 2026", "weeks in profit in 2026 (UK weeks)", "settled tips in 2026"]
+                  : v.y === "30" ? ["points, last 30 days", "return on stakes, last 30 days", "full UK weeks in profit, last 30 days", "settled tips, last 30 days"]
                   : ["points in 2027 so far", "return on stakes, 2027", "weeks in profit in 2027 (UK weeks)", "settled tips in 2027"];
           return '<div class="pf-slide' + (i ? "" : " on") + '" data-slide="' + i + '"' + (i ? ' aria-hidden="true"' : "") + '><div class="pf-stats">' +
             st(pts(mm.profit), lab[0], mm.profit >= 0 ? "g" : "") + st(n ? pct(mm.roi, true) : "–", lab[1]) +
@@ -1961,7 +1965,7 @@ window.BMLive = (function () {
   function meistersGlance(el, chartEl) {
     if (!el) return;
     /* 281: on Performance the table and its chart follow one year switch (All time / 2026 / 2027 so far) - points, return, form for the year */
-    var yrOn = yearTabsOn(el), yr = el.__bmYear || "all", P = p2().filter(function (t) { return yr === "all" || dayKey(tDay(t)).slice(0, 4) === yr; });
+    var yrOn = yearTabsOn(el), yr = el.__bmYear || "all", P = p2().filter(function (t) { return yrMatch(t, yr); });
     var row = function (lab, list, color, tot) {
       var m = glanceFig(list), lw = m.won + " – " + m.lost, nt = list.filter(function (t) { return t.result !== "open" && t.result !== "void"; }).length;
       return "<tr" + (tot ? ' class="gl-tot"' : "") + '><th scope="row">' + (color ? '<i class="gl-dot" style="background:' + color + '"></i>' : "") + lab + '</th><td class="pts ' + cls(m.profit) + '"><b>' + pts(m.profit) + "</b></td><td>" + pct(m.roi, true) + "</td><td>" + cn(nt) + "</td><td>" + lw + "</td><td>" + (m.avgEdgeAll != null ? pct(m.avgEdgeAll, true) : "–") +
@@ -3091,7 +3095,7 @@ window.BMLive = (function () {
     return out.filter(function (t) { return t.result && t.result !== "open"; });
   }
   function allInLine(dark, cls, year) {   /* Owner 31 Dec: optional year (UK day of the tip's settling day) for the rotating hero views */
-    var inY = function (t) { return !year || dayKey(t.combo && t.lastStart ? t.lastStart : (t.lastStart || t.start)).slice(0, 4) === year; };
+    var inY = function (t) { if (!year) return true; var k = dayKey(t.combo && t.lastStart ? t.lastStart : (t.lastStart || t.start)); return year === "30" ? k >= dayKey(Date.now() - 29 * 864e5) : k.slice(0, 4) === year; };
     var A = stats(allInList().filter(inY)), act = stats(p2Set().filter(inY));
     if (cls && cls.indexOf("ai-one") >= 0)   /* one line: fits under the four figures */
       return '<p class="ai-line' + (dark ? " ai-dark" : "") + " " + cls + '" data-allin="1"><b>Active</b> ' + pts(act.profit) + '<span class="ai-u"> pts</span><span class="ai-sep" aria-hidden="true">\u00b7</span><b>All-in incl. retired</b> ' + pts(A.profit) + '<span class="ai-u"> pts</span> on ' + cn(A.settled) + '<span class="ai-u"> tips</span><a href="/performance#h-about">How it\u2019s counted</a></p>';
