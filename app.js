@@ -600,7 +600,7 @@ window.BMLive = (function () {
     var c = String(t.comp || t.event || "").trim();
     return IRE_COURSES.test(c) ? "Ireland" : FR_COURSES.test(c) || /\(FR\)/.test(c) ? "France" : "UK";
   }
-  var SPORT_HUB = { "Football": "/football-tips", "Tennis": "/tennis-tips", "Basketball": "/basketball-tips", "American football": "/nfl-tips", "Esports": "/esports-tips" }; /* 23 Dec (draft, sports_2312): dropped sports (racing, ice hockey, darts, snooker) no longer link to a sport page - those URLs redirect to /tips */ /* Owner 23 Dec (draft): eSports page */
+  var SPORT_HUB = { "Football": "/football-tips", "Tennis": "/tennis-tips", "Basketball": "/basketball-tips", "Ice hockey": "/ice-hockey-tips", "American football": "/nfl-tips", "Esports": "/esports-tips" }; /* 1 Jan (audit I1): ice hockey back */ /* 23 Dec (draft, sports_2312): dropped sports (racing, ice hockey, darts, snooker) no longer link to a sport page - those URLs redirect to /tips */ /* Owner 23 Dec (draft): eSports page */
   function sportHub(t) { return SPORT_HUB[t.sport] || ""; }
   function ctryTag(t) { var c = ctryOf(t); if (!c) return ""; var k = c === "Ireland" ? "IRE" : c === "France" ? "FR" : "UK"; return '<span class="sec-tag ctry" title="Racing in ' + esc(c) + '"><b>' + k + "</b></span>"; }
   function secTag(t) {
@@ -981,7 +981,7 @@ window.BMLive = (function () {
     ["pro", "/pro", "Pro", []]]; /* [SHARED CHANGE pro_2312] Owner 23 Dec (draft): Pro page in the menu, its own gold item at the end (no drop-down) */
   var activeNav = window.BM_MERGE ? ({ hub: "tips", doubles: "m-dm" /* SHARED CHANGE (doubles_2312) */ }[page] || page) : ({ article: "news", review: "reviews", propicks: "tips", pricecharts: "tips" }[page] || page);
   /* Owner 30 Nov 22:17: sport pages in the Tips menu. Desktop: a "By sport" block (2 columns). Mobile: a "By sport" fold-out inside Tips. */
-  var SPORT_PAGES = [["Football", "/football-tips"], ["Basketball", "/basketball-tips"], ["NFL", "/nfl-tips"], ["Tennis", "/tennis-tips"], ["eSports", "/esports-tips"]]; /* Owner 23 Dec (draft): the sports we tip now */
+  var SPORT_PAGES = [["Football", "/football-tips"], ["Basketball", "/basketball-tips"], ["Ice hockey", "/ice-hockey-tips"], ["NFL", "/nfl-tips"], ["Tennis", "/tennis-tips"], ["eSports", "/esports-tips"]]; /* Owner 23 Dec (draft): the sports we tip now */
   function sportsMenu() { var here = location.pathname.replace(/\.html$/, "").replace(/\/$/, "");
     var links = SPORT_PAGES.map(function (x) { return '<a href="' + x[1] + '"' + (here === x[1] ? ' class="on"' : "") + ">" + x[0] + "</a>"; }).join("");
     return '<span class="gn-sp"><span class="gn-mh">By sport</span><span class="gn-sp-g">' + links + "</span></span>"; } /* Owner 23 Dec (draft): one level only on phones (was a fold-out inside the Tips fold-out) */
@@ -1985,7 +1985,7 @@ window.BMLive = (function () {
     var row = function (lab, list, color, tot) {
       var m = glanceFig(list), lw = m.won + " – " + m.lost, nt = list.filter(function (t) { return t.result !== "open" && t.result !== "void"; }).length;
       return "<tr" + (tot ? ' class="gl-tot"' : "") + '><th scope="row">' + (color ? '<i class="gl-dot" style="background:' + color + '"></i>' : "") + lab + '</th><td class="pts ' + cls(m.profit) + '"><b>' + pts(m.profit) + "</b></td><td>" + pct(m.roi, true) + "</td><td>" + cn(nt) + "</td><td>" + lw + "</td><td>" + (m.avgEdgeAll != null ? pct(m.avgEdgeAll, true) : "–") +
-        "</td><td>" + (m.closeN >= 5 ? Math.round(m.beat * 100) + "%" : "–") + '</td><td class="pts ' + cls(m.p7) + '">' + (m.n7 ? pts(m.p7) : "–") + "</td></tr>";
+        "</td><td>" + (m.closeN >= 5 ? pct(m.beat) : "–") /* 1 Jan (audit I5): one decimal, as everywhere else */ + '</td><td class="pts ' + cls(m.p7) + '">' + (m.n7 ? pts(m.p7) : "–") + "</td></tr>";
     };
     el.innerHTML = (yrOn ? yearTabs(el) : "") + '<div class="gl-wrap"><table class="glance"><thead><tr><th scope="col">Meister</th><th scope="col">Points</th><th scope="col">Return</th><th scope="col">Tips</th><th scope="col">Won – lost</th><th scope="col" title="Our chance times the price, minus 1, when the tip went out. +8% means about 8p extra value per £1 over time.">Avg edge <i class="gl-i" aria-hidden="true">ⓘ</i></th><th scope="col" title="How often our price was bigger than the closing price. Doubles are measured leg by leg.">Beat close <i class="gl-i" aria-hidden="true">ⓘ</i></th><th scope="col" title="Settled tips from matches played in the last 7 days (rolling)">Last 7 days <i class="gl-i" aria-hidden="true">ⓘ</i></th></tr></thead><tbody>' +
       P2M.map(function (id) { return row('<a href="/meisters#' + id + '">' + GL_NAME[id] + "</a>", P.filter(function (t) { return t.meister === id; }), MCOLOR[id]); }).join("") +
@@ -2001,7 +2001,7 @@ window.BMLive = (function () {
       /* Owner 25 Nov 12:08: every live Meister always has a row (Premium Events shows zeros until its first result) */
       return "<tr" + (id === "all" ? ' class="gl-tot"' : "") + '><th scope="row">' + (id === "all" ? "All" : '<i class="gl-dot" style="background:' + MCOLOR[id] + '"></i>' + GL_NAME[id]) + '</th><td class="pts ' + cls(m.exp) + '">' + pts(m.exp) + '</td><td class="pts ' + cls(m.profit) + '"><b>' + pts(m.profit) + "</b></td><td>" + Math.round(m.expW) + " → " + m.wins + "</td></tr>";
     }).join("");
-    var a = measures(p2Set()), d = a.profit - a.exp;
+    var a = measures(p2Set()), d = Math.round(a.profit * 100) / 100 - Math.round(a.exp * 100) / 100;   /* 1 Jan (audit I5): the gap is worked out from the two figures as shown, so it adds up on the page */
     el.innerHTML = '<p class="mve-lead">The edge on our tips said <b>' + pts(a.exp) + "</b> points. We have made <b class=\"pts " + cls(a.profit) + '">' + pts(a.profit) + "</b>, " + (d >= 0 ? "<b>" + pts(d) + "</b> more than expected: some of that is luck, and luck can turn." : "<b>" + pts(-d).replace("+", "") + "</b> less than expected: that is bad luck, and the edge is what we control.") + "</p>" + '<p class="mve-note">Each tip\'s edge (our chance × price, minus 1) times its stake gives the points we expect over time. Short runs swing either way; actual and expected results can differ for long spells even when the prices are right, and the gap narrows slowly.</p>' +
       '<div class="gl-wrap"><table class="glance mve"><thead><tr><th scope="col">Meister</th><th scope="col">Edge said</th><th scope="col">Made</th><th scope="col">Winners (exp → won)</th></tr></thead><tbody>' + rows + "</tbody></table></div>" +
       '<div class="mve-chart"><p class="mve-ck">Made v expected, tip by tip</p><div id="mve-chart" data-h="190"></div></div>';
@@ -2680,7 +2680,7 @@ window.BMLive = (function () {
         return out;
       })();
       var RS = RET.filter(function (t) { return t.result !== "open"; }), rs = stats(RS);
-      var retired = '<section class="mp-ret" id="retired" aria-labelledby="h-retired"><span class="mp-ret-mark" aria-hidden="true">' + shield("#9AA3B5") + '</span><div class="mp-ret-t"><h2 id="h-retired">Retired Meisters</h2><p>Methods we tested and retired, grouped as one. Every bet stays on the record and none of it counts in the Active Meisters\u2019 figures above.</p></div>' +
+      var retired = '<section class="mp-ret" id="retired" aria-labelledby="h-retired"><span class="mp-ret-mark" aria-hidden="true">' + shield("#9AA3B5") + '</span><div class="mp-ret-t"><h2 id="h-retired">Retired Meisters</h2><p>Methods we tested and retired, grouped as one. Every bet stays on the record and none of it counts in the Active Meisters\u2019 figures above. This block covers every bet since launch, before 5 Nov too, so it covers more bets than the retired share of the since-5-Nov All-in line.</p></div>' +
         '<div class="mp-ret-f">' + figs(RS) + "</div></section>";
       var pick = '<section aria-labelledby="h-mvm"><div class="sec-head"><div><p class="eyebrow">Two Active Meisters, plus Retired Meisters</p><h2 class="sec-title" id="h-mvm">Choose a Meister</h2></div><a class="more" href="/performance#h-mvm">Side by side on Performance</a></div>' +
         '<div class="mcards mp-pick">' + MS.map(function (m) { var id = m.id, l = p2().filter(function (t) { return t.meister === id; }), g = glanceFig(l), n = l.filter(function (t) { return t.result !== "open" && t.result !== "void"; }).length;
