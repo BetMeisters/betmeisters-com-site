@@ -1607,7 +1607,7 @@ window.BMLive = (function () {
       if (t.result === "open" || t.result === "void") return;
       if (e != null) exp += t.stake * e;
       if (t.prob) expW += t.prob;
-      if (t.result === "won") wins++;
+      if (t.result === "won" || t.result === "half-won") wins++;   /* 1 Jan fault fix (audit I4): half-wins counted as wins, as the won column everywhere else */
       if (!t.combo && typeof t.close === "number") { cl++; if (t.close < t.price) beat++; }
     });
     s.exp = exp; s.expW = expW; s.wins = wins; s.avgEdge = ne ? ed / ne : null; s.closeN = cl; s.beat = cl ? beat / cl : null;
