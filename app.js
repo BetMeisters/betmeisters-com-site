@@ -2587,13 +2587,13 @@ window.BMLive = (function () {
       var STEPS = {
         cruncher: [
           ["Price every game", "A fair chance for each selection from the sharp market and the exchanges, with the bookmaker margin taken out. Fair price = 1 \u00f7 chance."],
-          ["Look only where the price is bigger", "We tip when the best UK price (Oddschecker first) beats the fair price by 5% or more (3% in our top-graded football leagues on an Oddschecker price), checked again on the live market just before it goes out."],
-          ["Keep the price honest", "One bookmaker is enough, but a price more than 8% above the next bookmaker is published at that next price, and nothing older than 15 minutes is used."],
+          ["Look only where the price is bigger", "We tip when the best UK price (Oddschecker first) beats the fair price by 5% or more (3% on an Oddschecker price, any sport except tennis), checked again on the live market just before it goes out."],
+          ["Keep the price honest", "One bookmaker only: if another bookmaker or an exchange is within 10% of the price we leave it, and nothing older than 15 minutes is used."],
           ["No opinions on top", "No tipster opinion or team-news vetoes: the price and the edge decide, and every turned-down bet is resulted too."]
         ],
         combo: [
-          ["Every leg priced on the live market", "Each leg beats our fair price on the live sharp market by 3% or more, with at most one leg under 5%, priced 1.70 to 3.00."],
-          ["One bookmaker is enough", "One bookmaker\u2019s price is enough for any leg; the double needs a combined chance of 25% or more and a price under 5.00."],
+          ["Every leg priced on the live market", "Each leg beats our fair price on the live sharp market by 3% or more, priced 1.70 to 3.00."],
+          ["One leg stands alone", "At least one leg must be a price only one bookmaker offers; the double needs a combined chance of 25% or more."],
           ["An edge on the double", "The two legs together need a combined edge of 8% to 20% and at least a 25% chance, with at most one leg over 2.50."],
           ["Check again, then publish", "Two legs, so the combined price carries an edge too. Every leg is checked again just before the double goes out."]
         ]
@@ -2715,7 +2715,7 @@ window.BMLive = (function () {
         return '<div class="dx-bar" aria-hidden="true">' + seg("won", "won") + seg("lost", "lost") + seg("void", "void") + seg("live", "in play") + seg("wait", "waiting on leg 2") + seg("soon", "to come") + "</div>"; };
       var key = function (k, lab) { return cnt[k] ? '<li class="' + k + '"><i></i><b>' + cnt[k] + "</b> " + lab + "</li>" : ""; };
       $("#dx-hero").innerHTML = '<div class="dx-hero-in"><div class="dx-hl"><h1>Doubles Meister</h1>' +
-        '<p class="dx-sub">Doubles built from two legs that each beat the fair price by 3% or more (at most one leg under 5%), so the combined price carries an edge too. Both legs must win.</p>' /* wording from meisters.html and the existing 'How a double works' line */ +
+        '<p class="dx-sub">Doubles built from two legs that each beat the fair price by 3% or more, so the combined price carries an edge too. Both legs must win.</p>' /* wording from meisters.html and the existing 'How a double works' line */ +
         '<div class="dx-figs">' + fig(pts(m.profit), "points", m.profit >= 0 ? "g" : "r") + fig(pct(m.roi, true), "return on stakes") + fig(cn(nSet), "settled doubles, voids not counted") + fig(cn(m.won), "doubles landed") + "</div>" +
         '<p class="dx-free">Pro tips are free for now. Founding offer from January: a one-off £1 gets you in as a founding member. Full prices from 1 April 2027.</p></div>' +
         '<aside class="dx-today-sum" aria-label="Today\u2019s doubles at a glance"><p class="dx-k">Today\u2019s doubles</p>' +
