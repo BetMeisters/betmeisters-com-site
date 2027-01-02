@@ -2587,7 +2587,7 @@ window.BMLive = (function () {
       var STEPS = {
         cruncher: [
           ["Price every game", "A fair chance for each selection from the sharp market and the exchanges, with the bookmaker margin taken out. Fair price = 1 \u00f7 chance."],
-          ["Look only where the price is bigger", "We tip when the best UK price (Oddschecker first) beats the fair price by 5% or more (3% on an Oddschecker price, any sport except tennis), checked again on the live market just before it goes out."],
+          ["Look only where the price is bigger", "We tip when the best UK price from our odds feeds beats the fair price by 5% or more, checked again on the live market just before it goes out."],
           ["Keep the price honest", "One bookmaker only: if another bookmaker or an exchange is within 10% of the price we leave it, and nothing older than 15 minutes is used."],
           ["No opinions on top", "No tipster opinion or team-news vetoes: the price and the edge decide, and every turned-down bet is resulted too."]
         ],
